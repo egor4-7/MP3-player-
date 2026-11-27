@@ -1,0 +1,19 @@
+{
+  "name": "VinylPod Player",
+  "short_name": "VinylPod",
+  "description": "Офлайн виниловый плеер для iPhone",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f2f7",
+  "theme_color": "#f4f2f7",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%238c7ae6'/%3E%3Ccircle cx='256' cy='256' r='186' fill='%23111114'/%3E%3Ccircle cx='256' cy='256' r='148' fill='none' stroke='%23282830' stroke-width='4'/%3E%3Ccircle cx='256' cy='256' r='112' fill='none' stroke='%23282830' stroke-width='4'/%3E%3Ccircle cx='256' cy='256' r='74' fill='%23f78fb3'/%3E%3Ccircle cx='256' cy='256' r='16' fill='%23111114'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
