@@ -149,7 +149,7 @@
       width: 100%;
       max-width: 430px;
       height: 100dvh;
-      padding: calc(var(--safe-top) + 10px) 24px calc(var(--safe-bottom) + 26px);
+      padding: calc(var(--safe-top) + 10px) 24px calc(var(--safe-bottom) + 22px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -215,7 +215,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 0;
+      padding: 6px 0;
       overflow: visible;
     }
 
@@ -368,65 +368,86 @@
       transform: rotate(22deg);
     }
 
-    /* === 2. КАССЕТНЫЙ ИНТЕРФЕЙС === */
-    .cassette-deck {
+    /* === 2. РЕАЛИСТИЧНЫЙ КАССЕТНЫЙ ИНТЕРФЕЙС С КНОПКАМИ === */
+    .cassette-stage {
       display: none;
-      position: relative;
-      width: min(86vw, 344px);
-      aspect-ratio: 1.56 / 1;
-      border-radius: 22px;
-      background: linear-gradient(145deg, #25262b, #151619);
-      box-shadow:
-        0 26px 56px rgba(0, 0, 0, 0.6),
-        inset 0 1px 1px rgba(255, 255, 255, 0.16),
-        inset 0 -3px 8px rgba(0, 0, 0, 0.65);
-      padding: 15px 16px 12px;
+      width: 100%;
       flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
+      align-items: center;
+      gap: 14px;
     }
 
     .player-shell.mode-cassette .turntable {
       display: none;
     }
 
-    .player-shell.mode-cassette .cassette-deck {
+    .player-shell.mode-cassette .cassette-stage {
       display: flex;
     }
 
-    .cassette-screw {
-      position: absolute;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #6e6e73, #2c2c2e);
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+    .player-shell.mode-cassette .player-bottom .controls-row {
+      display: none;
     }
-    .cassette-screw.tl { top: 8px; left: 8px; }
-    .cassette-screw.tr { top: 8px; right: 8px; }
-    .cassette-screw.bl { bottom: 8px; left: 8px; }
-    .cassette-screw.br { bottom: 8px; right: 8px; }
 
-    .cassette-sticker {
+    .cassette-deck {
       position: relative;
-      flex: 1;
-      border-radius: 13px;
-      background: linear-gradient(135deg, var(--c1), var(--c2));
-      background-size: cover;
-      background-position: center;
-      padding: 10px 14px;
+      width: min(90vw, 356px);
+      border-radius: 22px;
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(0, 0, 0, 0.35)),
+        linear-gradient(145deg, #27282e, #141518);
+      box-shadow:
+        0 26px 56px rgba(0, 0, 0, 0.62),
+        inset 0 1px 1px rgba(255, 255, 255, 0.18),
+        inset 0 -3px 10px rgba(0, 0, 0, 0.72);
+      padding: 15px 15px 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    }
+
+    .cassette-screw {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #78787e, #242428);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85), 0 1px 1px rgba(255, 255, 255, 0.08);
+      display: grid;
+      place-items: center;
+    }
+    .cassette-screw::after {
+      content: "";
+      width: 6px;
+      height: 1.5px;
+      background: rgba(0, 0, 0, 0.65);
+      transform: rotate(28deg);
+    }
+    .cassette-screw.tl { top: 8px; left: 8px; }
+    .cassette-screw.tr { top: 8px; right: 8px; }
+    .cassette-screw.bl { bottom: 32px; left: 8px; }
+    .cassette-screw.br { bottom: 32px; right: 8px; }
+
+    .cassette-sticker {
+      position: relative;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--c1), var(--c2));
+      background-size: cover;
+      background-position: center;
+      padding: 10px 13px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
     }
 
     .cassette-sticker::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.55) 100%);
+      background: linear-gradient(180deg, rgba(12, 12, 16, 0.36) 0%, rgba(12, 12, 16, 0.62) 100%);
       pointer-events: none;
     }
 
@@ -436,61 +457,85 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.9);
+      color: rgba(255, 255, 255, 0.94);
     }
 
     .cassette-badge {
       padding: 2px 6px;
-      border-radius: 4px;
+      border-radius: 5px;
       background: rgba(255, 255, 255, 0.2);
       backdrop-filter: blur(6px);
+      flex-shrink: 0;
     }
 
     .cassette-label-name {
-      max-width: 68%;
+      flex: 1;
+      text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Прозрачное окошко с плёнкой и катушками */
+    /* Прозрачное окошко с лентой и катушками */
     .cassette-window {
       position: relative;
       z-index: 1;
-      width: 82%;
-      height: 62px;
-      margin: 4px auto;
-      border-radius: 10px;
-      background: rgba(14, 14, 18, 0.88);
+      width: 100%;
+      height: 66px;
+      border-radius: 11px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.01) 45%, rgba(0, 0, 0, 0.35) 100%),
+        rgba(12, 12, 15, 0.92);
       border: 1.5px solid rgba(255, 255, 255, 0.2);
-      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.85);
+      box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.9);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 16px;
+      padding: 0 18px;
       overflow: hidden;
+    }
+
+    .tape-pack {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 132px;
+      height: 34px;
+      border-radius: 18px;
+      background: repeating-linear-gradient(
+        90deg,
+        #2d190f 0px,
+        #3b2215 2px,
+        #1e1009 4px
+      );
+      opacity: 0.75;
+      pointer-events: none;
     }
 
     .tape-spool {
       position: relative;
-      width: 44px;
-      height: 44px;
+      z-index: 2;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
-      background: radial-gradient(circle, transparent 15px, #3b2316 16px, #24130a 22px);
+      background: radial-gradient(circle, transparent 15px, #3b2316 16px, #211109 23px);
       display: grid;
       place-items: center;
     }
 
     .tape-hub {
-      width: 30px;
-      height: 30px;
+      width: 31px;
+      height: 31px;
       border-radius: 50%;
-      background: #e5e5ea;
-      border: 3px solid #1c1c1e;
+      background: linear-gradient(145deg, #f2f2f7, #b8b8c2);
+      border: 3px solid #18181c;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
       display: grid;
       place-items: center;
       animation: spin 3.2s linear infinite;
@@ -502,54 +547,134 @@
     }
 
     .tape-teeth {
-      width: 12px;
-      height: 12px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
-      border: 2.5px dashed #1c1c1e;
+      border: 2.5px dashed #18181c;
     }
 
-    .tape-bridge {
-      flex: 1;
-      height: 22px;
-      margin: 0 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 9px;
-      letter-spacing: 1px;
-      color: rgba(255, 255, 255, 0.45);
-    }
-
-    .cassette-bottom {
+    .tape-center-scale {
       position: relative;
-      height: 22px;
-      margin-top: 8px;
-      margin-inline: 18px;
-      background: #101013;
-      border-radius: 6px 6px 0 0;
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9);
+      z-index: 2;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-around;
-      padding: 0 22px;
+      gap: 3px;
+      color: rgba(255, 255, 255, 0.62);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
     }
 
-    .cassette-hole {
+    .tape-ticks {
+      display: flex;
+      gap: 3px;
+      opacity: 0.65;
+    }
+    .tape-ticks i {
+      display: block;
+      width: 1px;
+      height: 6px;
+      background: #ffffff;
+    }
+
+    .cassette-line-info {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    /* Трапециевидная нижняя часть кассеты */
+    .cassette-bridge-well {
+      position: relative;
+      margin: 10px 14px 0;
+      height: 26px;
+      background: #0e0e11;
+      border-radius: 8px 8px 0 0;
+      box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 0 18px;
+    }
+
+    .cassette-capstan {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #c7c7cc;
+      box-shadow: 0 0 4px rgba(255, 255, 255, 0.25);
+    }
+
+    .cassette-guide-hole {
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: #2c2c30;
+      background: #252529;
+    }
+
+    /* Механические клавиши управления прямо под кассетой */
+    .cassette-keys {
+      width: min(90vw, 356px);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 18px;
+      background: rgba(20, 20, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .deck-key {
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+    }
+
+    .deck-key:active,
+    .deck-key.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), inset 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .deck-key.subtle {
+      color: rgba(255, 255, 255, 0.52);
+    }
+
+    .deck-key.subtle.active {
+      color: #ff2d55;
+      border-color: rgba(255, 45, 85, 0.5);
+      background: rgba(255, 45, 85, 0.16);
+    }
+
+    .deck-key.play-key {
+      background: linear-gradient(180deg, #ff4569, #d91e43);
+      border-color: rgba(255, 255, 255, 0.28);
     }
 
     /* Нижний блок управления */
     .player-bottom {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
       flex-shrink: 0;
-      padding-bottom: 8px;
+      padding-bottom: 6px;
     }
 
     .track-header {
@@ -638,7 +763,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 2px 8px;
+      padding: 4px 2px 6px;
     }
 
     .ctrl-btn {
@@ -687,11 +812,11 @@
       transform: translate(-50%, 105%);
       width: 100%;
       max-width: 430px;
-      max-height: 84dvh;
+      max-height: 86dvh;
       background: #ffffff;
       color: #1c1c1e;
       border-radius: 28px 28px 0 0;
-      padding: 18px 20px calc(var(--safe-bottom) + 22px);
+      padding: 18px 20px calc(var(--safe-bottom) + 24px);
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -704,7 +829,6 @@
       transform: translate(-50%, 0);
     }
 
-    /* Тёмная шторка эквалайзера в стиле скриншота iOS */
     .drawer.eq-drawer {
       background: #242426;
       color: #ffffff;
@@ -721,7 +845,7 @@
       font-size: 20px;
     }
 
-    /* Стили эквалайзера */
+    /* Эквалайзер */
     .eq-presets {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -870,6 +994,72 @@
       cursor: pointer;
     }
 
+    /* Секции и эффекты в настройках */
+    .settings-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #8e8e93;
+      margin: 14px 0 4px;
+    }
+
+    .effect-block {
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .effect-block:last-child {
+      border-bottom: none;
+    }
+
+    .effect-sub {
+      font-size: 12px;
+      line-height: 1.38;
+      color: #8e8e93;
+      margin: 0;
+    }
+
+    .reverb-panel {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #f5f5f7;
+    }
+
+    .reverb-panel.open {
+      display: flex;
+    }
+
+    .room-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .room-pill {
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: #ffffff;
+      color: #1c1c1e;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .room-pill.active {
+      background: #0a84ff;
+      color: #ffffff;
+      border-color: #0a84ff;
+    }
+
     /* Сегментный переключатель Винил / Кассета */
     .mode-segment {
       display: grid;
@@ -971,7 +1161,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 11px 0;
+      padding: 10px 0;
       border-bottom: 1px solid rgba(0, 0, 0, 0.06);
       font-size: 15px;
       font-weight: 500;
@@ -1003,7 +1193,7 @@
       font-size: 12px;
       color: #8e8e93;
       text-align: center;
-      padding-top: 2px;
+      padding-top: 4px;
     }
 
     .switch {
@@ -1157,7 +1347,6 @@
       <header class="top-bar">
         <h1>VinylPod</h1>
         <div class="top-actions">
-          <!-- Эквалайзер наверху -->
           <button class="icon-btn" id="openEqTop" aria-label="Эквалайзер" title="Эквалайзер">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
               <line x1="6" y1="4" x2="6" y2="20"></line>
@@ -1168,7 +1357,6 @@
               <circle cx="18" cy="10" r="2.2" fill="currentColor"></circle>
             </svg>
           </button>
-          <!-- Медиатека -->
           <button class="icon-btn" id="openLibraryTop" aria-label="Медиатека" title="Медиатека">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 18V5l12-2v13"></path>
@@ -1176,7 +1364,6 @@
               <circle cx="18" cy="16" r="3"></circle>
             </svg>
           </button>
-          <!-- Настройки -->
           <button class="icon-btn" id="openSettingsTop" aria-label="Настройки" title="Настройки">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"></circle>
@@ -1201,34 +1388,85 @@
           </div>
         </div>
 
-        <!-- Режим 2: Аудиокассета -->
-        <div class="cassette-deck" id="cassetteDeck" title="Нажмите для Play/Pause">
-          <span class="cassette-screw tl"></span>
-          <span class="cassette-screw tr"></span>
-          <span class="cassette-screw bl"></span>
-          <span class="cassette-screw br"></span>
+        <!-- Режим 2: Реалистичная кассета + кнопки управления на кассете -->
+        <div class="cassette-stage" id="cassetteStage">
+          <div class="cassette-deck" id="cassetteDeck" title="Нажмите для Play/Pause">
+            <span class="cassette-screw tl"></span>
+            <span class="cassette-screw tr"></span>
+            <span class="cassette-screw bl"></span>
+            <span class="cassette-screw br"></span>
 
-          <div class="cassette-sticker" id="cassetteSticker">
-            <div class="cassette-header">
-              <span class="cassette-badge">SIDE A</span>
-              <span class="cassette-label-name" id="cassetteLabelText">Pink Ocean</span>
-              <span class="cassette-badge">TYPE I</span>
+            <div class="cassette-sticker" id="cassetteSticker">
+              <div class="cassette-header">
+                <span class="cassette-badge">SIDE A</span>
+                <span class="cassette-label-name" id="cassetteLabelText">Pink Ocean</span>
+                <span class="cassette-badge">TYPE I</span>
+              </div>
+
+              <div class="cassette-window">
+                <div class="tape-pack" id="tapePack"></div>
+                <div class="tape-spool">
+                  <div class="tape-hub" id="leftSpool"><div class="tape-teeth"></div></div>
+                </div>
+                <div class="tape-center-scale">
+                  <span>STEREO</span>
+                  <div class="tape-ticks">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  </div>
+                </div>
+                <div class="tape-spool">
+                  <div class="tape-hub" id="rightSpool"><div class="tape-teeth"></div></div>
+                </div>
+              </div>
+
+              <div class="cassette-line-info">
+                <span>120µs EQ • NORMAL BIAS</span>
+                <span id="cassetteSpeedLabel">STOP</span>
+              </div>
             </div>
 
-            <div class="cassette-window">
-              <div class="tape-spool">
-                <div class="tape-hub"><div class="tape-teeth"></div></div>
-              </div>
-              <div class="tape-bridge">STEREO</div>
-              <div class="tape-spool">
-                <div class="tape-hub"><div class="tape-teeth"></div></div>
-              </div>
+            <div class="cassette-bridge-well">
+              <span class="cassette-guide-hole"></span>
+              <span class="cassette-capstan"></span>
+              <span class="cassette-capstan"></span>
+              <span class="cassette-guide-hole"></span>
             </div>
           </div>
 
-          <div class="cassette-bottom">
-            <span class="cassette-hole"></span>
-            <span class="cassette-hole"></span>
+          <!-- Клавиши управления прямо под кассетой -->
+          <div class="cassette-keys" role="group" aria-label="Управление кассетой">
+            <button class="deck-key subtle" id="deckRepeatBtn" aria-label="Повтор">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="17 1 21 5 17 9"></polyline>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                <polyline points="7 23 3 19 7 15"></polyline>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+              </svg>
+            </button>
+            <button class="deck-key" id="deckPrevBtn" aria-label="Назад">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/>
+              </svg>
+            </button>
+            <button class="deck-key play-key" id="deckPlayBtn" aria-label="Воспроизвести или пауза">
+              <svg id="deckPlayIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            </button>
+            <button class="deck-key" id="deckNextBtn" aria-label="Вперёд">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/>
+              </svg>
+            </button>
+            <button class="deck-key subtle" id="deckShuffleBtn" aria-label="Перемешать">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 3 21 3 21 8"></polyline>
+                <line x1="4" y1="20" x2="21" y2="3"></line>
+                <polyline points="21 16 21 21 16 21"></polyline>
+                <line x1="15" y1="15" x2="21" y2="21"></line>
+                <line x1="4" y1="4" x2="9" y2="9"></line>
+              </svg>
+            </button>
           </div>
         </div>
       </main>
@@ -1370,7 +1608,6 @@
       <button class="del-btn" id="closeSettingsBtn">✕</button>
     </div>
     <div>
-      <!-- Выбор интерфейса: Виниловая пластинка или Кассета -->
       <div class="setting-row">
         <span>Интерфейс</span>
         <div class="mode-segment">
@@ -1379,7 +1616,6 @@
         </div>
       </div>
 
-      <!-- Ползунок увеличения и уменьшения винила -->
       <div class="setting-row col" id="vinylScaleRow">
         <div class="setting-row-head">
           <span>Размер винила</span>
@@ -1425,6 +1661,93 @@
           <input type="checkbox" id="crackleToggle" />
           <span class="slider"></span>
         </label>
+      </div>
+
+      <div class="settings-section-title">Аудиоэффекты</div>
+
+      <div class="effect-block">
+        <div class="setting-row-head">
+          <span style="font-size:15px;font-weight:500;">Нормализация громкости</span>
+          <label class="switch">
+            <input type="checkbox" id="normToggle" />
+            <span class="slider green"></span>
+          </label>
+        </div>
+        <p class="effect-sub">Выравнивает громкость разных треков, чтобы не приходилось постоянно крутить громкость вручную.</p>
+      </div>
+
+      <div class="effect-block">
+        <div class="setting-row-head">
+          <span style="font-size:15px;font-weight:500;">Компрессор</span>
+          <label class="switch">
+            <input type="checkbox" id="compToggle" />
+            <span class="slider green"></span>
+          </label>
+        </div>
+        <p class="effect-sub">Сближает тихие и громкие фрагменты внутри трека — удобно в шумном месте или в дороге.</p>
+      </div>
+
+      <div class="effect-block">
+        <div class="setting-row-head">
+          <div>
+            <div style="font-size:15px;font-weight:500;">Реверберация</div>
+            <div class="setting-val" id="reverbSubtitle">Medium Chamber</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="reverbToggle" />
+            <span class="slider green"></span>
+          </label>
+        </div>
+        <p class="effect-sub">Создаёт ощущение звучания в комнате или зале с лёгким эхом и глубиной.</p>
+        <div class="reverb-panel" id="reverbPanel">
+          <div class="room-pills" id="roomPills">
+            <button class="room-pill" data-room="small">Small Hall</button>
+            <button class="room-pill" data-room="plate">Plate</button>
+            <button class="room-pill active" data-room="medium">Medium Chamber</button>
+            <button class="room-pill" data-room="large">Large Chamber</button>
+          </div>
+          <div class="setting-row-head" style="margin-top:2px;">
+            <span style="font-size:12px;font-weight:700;letter-spacing:0.5px;">СМЕШАТЬ</span>
+            <span class="setting-val" id="reverbMixVal">50%</span>
+          </div>
+          <input type="range" class="size-slider" id="reverbMixSlider" min="0" max="100" step="1" value="50" />
+        </div>
+      </div>
+
+      <div class="effect-block">
+        <div class="setting-row-head">
+          <div>
+            <div style="font-size:15px;font-weight:500;">Кроссфид</div>
+            <div class="setting-val">Speaker-like</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="crossfeedToggle" />
+            <span class="slider green"></span>
+          </label>
+        </div>
+        <p class="effect-sub">Немного подмешивает левый и правый каналы друг в друга — в наушниках звук ближе к колонкам.</p>
+      </div>
+
+      <div class="effect-block">
+        <div class="setting-row-head">
+          <span style="font-size:15px;font-weight:500;">Задержка</span>
+          <label class="switch">
+            <input type="checkbox" id="delayToggle" />
+            <span class="slider green"></span>
+          </label>
+        </div>
+        <p class="effect-sub">Повторяет звук с мягким эхо-откликом для объёма и насыщенности.</p>
+      </div>
+
+      <div class="effect-block">
+        <div class="setting-row-head">
+          <span style="font-size:15px;font-weight:500;">Искажение</span>
+          <label class="switch">
+            <input type="checkbox" id="distortionToggle" />
+            <span class="slider green"></span>
+          </label>
+        </div>
+        <p class="effect-sub">Добавляет лёгкий аналоговый драйв и шероховатость звучания.</p>
       </div>
     </div>
     <div class="offline-note" id="offlineStatus">Офлайн-режим готов</div>
@@ -1635,6 +1958,65 @@
       return /\.(mp3|m4a|wav|aac|flac|ogg|opus)$/i.test(file.name);
     }
 
+    // Генерация WAV-лупа демо-мелодии (играет через <audio> и не обрывается при сворачивании на iOS)
+    let demoWavUrl = null;
+    function getDemoWavUrl() {
+      if (demoWavUrl) return demoWavUrl;
+      const sampleRate = 22050;
+      const loopSec = 9.6;
+      const numSamples = Math.floor(sampleRate * loopSec);
+      const chords = [
+        [261.63, 329.63, 392.0, 493.88],
+        [220.0, 261.63, 329.63, 392.0],
+        [174.61, 220.0, 261.63, 329.63],
+        [196.0, 246.94, 293.66, 392.0]
+      ];
+      const chordDur = loopSec / chords.length;
+      const pcm = new Float32Array(numSamples);
+
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        const cIdx = Math.floor(t / chordDur) % chords.length;
+        const localT = t % chordDur;
+        const env = Math.min(1, localT / 0.35) * Math.max(0, 1 - Math.max(0, localT - 1.5) / (chordDur - 1.5));
+        let val = 0;
+        const freqs = chords[cIdx];
+        for (let f = 0; f < freqs.length; f++) {
+          val += Math.sin(2 * Math.PI * freqs[f] * t) * 0.085;
+        }
+        pcm[i] = val * env;
+      }
+
+      const wavBuffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(wavBuffer);
+      const writeStr = (off, str) => {
+        for (let j = 0; j < str.length; j++) view.setUint8(off + j, str.charCodeAt(j));
+      };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, numSamples * 2, true);
+
+      let offset = 44;
+      for (let i = 0; i < numSamples; i++) {
+        const s = Math.max(-1, Math.min(1, pcm[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        offset += 2;
+      }
+
+      demoWavUrl = URL.createObjectURL(new Blob([wavBuffer], { type: 'audio/wav' }));
+      return demoWavUrl;
+    }
+
     // Цветовая палитра
     const GRAY_PALETTE = ['#8e8e93', '#525258', '#3a3a40'];
 
@@ -1721,8 +2103,8 @@
     let smoothEnergy = 0;
     function animateLiveReactive(ts) {
       let target = 0;
-      if (isPlaying) {
-        if (currentIndex >= 0 && currentEnvelope && !audioEl.paused) {
+      if (!document.hidden && isPlaying && !audioEl.paused) {
+        if (currentEnvelope) {
           const idx = Math.floor(audioEl.currentTime * ENVELOPE_FPS);
           target = currentEnvelope[idx] || 0.25;
         } else {
@@ -1742,6 +2124,9 @@
     const cassetteDeck = document.getElementById('cassetteDeck');
     const cassetteSticker = document.getElementById('cassetteSticker');
     const cassetteLabelText = document.getElementById('cassetteLabelText');
+    const cassetteSpeedLabel = document.getElementById('cassetteSpeedLabel');
+    const leftSpool = document.getElementById('leftSpool');
+    const rightSpool = document.getElementById('rightSpool');
     const tonearmArm = document.getElementById('tonearmArm');
     const vinylLabel = document.getElementById('vinylLabel');
     const trackTitle = document.getElementById('trackTitle');
@@ -1750,14 +2135,17 @@
     const currentTimeEl = document.getElementById('currentTime');
     const durationTimeEl = document.getElementById('durationTime');
     const playIcon = document.getElementById('playIcon');
+    const deckPlayIcon = document.getElementById('deckPlayIcon');
     const trackListEl = document.getElementById('trackList');
     const libraryTitle = document.getElementById('libraryTitle');
     const repeatBtn = document.getElementById('repeatBtn');
     const shuffleBtn = document.getElementById('shuffleBtn');
+    const deckRepeatBtn = document.getElementById('deckRepeatBtn');
+    const deckShuffleBtn = document.getElementById('deckShuffleBtn');
     const openEqTopBtn = document.getElementById('openEqTop');
 
     let tracks = [];
-    let currentIndex = -1;
+    let currentIndex = -1; // -1 = демо-трек в формате WAV
     let currentObjectUrl = null;
     let isPlaying = false;
     let repeatOne = false;
@@ -1767,12 +2155,22 @@
     let playerMode = localStorage.getItem('vp_mode') || 'vinyl';
     let vinylScale = Number(localStorage.getItem('vp_vinyl_scale')) || 100;
 
-    // Web Audio API + 10-полосный эквалайзер
+    // Web Audio API: Эквалайзер + Аудиоэффекты + Треск винила
     let audioCtx = null;
     let mediaSourceNode = null;
     let preampNode = null;
     let eqFilters = [];
-    let demoInterval = null;
+    let compNode = null;
+    let normNode = null;
+    let distortionNode = null;
+    let delayNode = null;
+    let delayFeedback = null;
+    let delayWet = null;
+    let reverbNode = null;
+    let reverbWet = null;
+    let reverbDry = null;
+    let crossfeedGain = null;
+    let masterOut = null;
     let crackleNode = null;
     let crackleGain = null;
 
@@ -1785,20 +2183,70 @@
       bass:     [7.5, 6.5, 4.5, 2.0, 0.0, -1.0, 0.0, 1.0, 2.0, 2.5]
     };
 
+    const ROOM_CONFIG = {
+      small:  { label: 'Small Hall',     duration: 0.7, decay: 3.2 },
+      plate:  { label: 'Plate',          duration: 1.3, decay: 2.5 },
+      medium: { label: 'Medium Chamber', duration: 1.9, decay: 2.2 },
+      large:  { label: 'Large Chamber',  duration: 3.2, decay: 1.8 }
+    };
+
     let eqEnabled = localStorage.getItem('vp_eq_on') === '1';
     let eqGains = JSON.parse(localStorage.getItem('vp_eq_gains') || 'null') || [...EQ_PRESETS.flat];
     let preampDb = Number(localStorage.getItem('vp_eq_preamp')) || 0;
+
+    let normEnabled = localStorage.getItem('vp_fx_norm') === '1';
+    let compEnabled = localStorage.getItem('vp_fx_comp') === '1';
+    let reverbEnabled = localStorage.getItem('vp_fx_reverb') === '1';
+    let reverbRoom = localStorage.getItem('vp_fx_room') || 'medium';
+    let reverbMix = Number(localStorage.getItem('vp_fx_reverb_mix'));
+    if (!Number.isFinite(reverbMix)) reverbMix = 50;
+    let crossfeedEnabled = localStorage.getItem('vp_fx_crossfeed') === '1';
+    let delayEnabled = localStorage.getItem('vp_fx_delay') === '1';
+    let distortionEnabled = localStorage.getItem('vp_fx_dist') === '1';
+
+    function anyAudioProcessorActive() {
+      return eqEnabled || normEnabled || compEnabled || reverbEnabled || crossfeedEnabled || delayEnabled || distortionEnabled;
+    }
 
     function ensureAudioCtx() {
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         audioCtx = new Ctx();
       }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
     }
 
-    // Подключаем граф эквалайзера только когда пользователь включил эквалайзер
-    function initEQGraph() {
+    function makeDistortionCurve(amount = 38) {
+      const n = 44100;
+      const curve = new Float32Array(n);
+      const deg = Math.PI / 180;
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / n - 1;
+        curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
+      }
+      return curve;
+    }
+
+    function buildImpulseResponse(roomKey) {
+      if (!audioCtx) return null;
+      const cfg = ROOM_CONFIG[roomKey] || ROOM_CONFIG.medium;
+      const rate = audioCtx.sampleRate;
+      const length = Math.max(1, Math.floor(rate * cfg.duration));
+      const impulse = audioCtx.createBuffer(2, length, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        for (let i = 0; i < length; i++) {
+          const env = Math.pow(1 - i / length, cfg.decay);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+      }
+      return impulse;
+    }
+
+    // Подключаем WebAudio только когда активен эквалайзер или хотя бы один эффект
+    function initAudioGraph() {
       if (mediaSourceNode) return;
       ensureAudioCtx();
       try {
@@ -1812,67 +2260,137 @@
           return f;
         });
 
+        distortionNode = audioCtx.createWaveShaper();
+        distortionNode.curve = makeDistortionCurve(36);
+        distortionNode.oversample = '2x';
+
+        compNode = audioCtx.createDynamicsCompressor();
+        compNode.threshold.value = -24;
+        compNode.knee.value = 24;
+        compNode.ratio.value = 6;
+        compNode.attack.value = 0.005;
+        compNode.release.value = 0.18;
+
+        normNode = audioCtx.createDynamicsCompressor();
+        normNode.threshold.value = -16;
+        normNode.knee.value = 12;
+        normNode.ratio.value = 10;
+        normNode.attack.value = 0.003;
+        normNode.release.value = 0.25;
+
+        // Crossfeed (speaker-like)
+        const splitter = audioCtx.createChannelSplitter(2);
+        const merger = audioCtx.createChannelMerger(2);
+        const lDirect = audioCtx.createGain();
+        const rDirect = audioCtx.createGain();
+        const lToR = audioCtx.createGain();
+        const rToL = audioCtx.createGain();
+        lDirect.gain.value = 0.85;
+        rDirect.gain.value = 0.85;
+        lToR.gain.value = 0.28;
+        rToL.gain.value = 0.28;
+        crossfeedGain = audioCtx.createGain();
+        crossfeedGain.gain.value = 0;
+
+        // Delay (echo)
+        delayNode = audioCtx.createDelay(1.0);
+        delayNode.delayTime.value = 0.28;
+        delayFeedback = audioCtx.createGain();
+        delayFeedback.gain.value = 0.32;
+        delayWet = audioCtx.createGain();
+        delayWet.gain.value = 0;
+
+        // Reverb
+        reverbDry = audioCtx.createGain();
+        reverbWet = audioCtx.createGain();
+        reverbNode = audioCtx.createConvolver();
+        reverbNode.buffer = buildImpulseResponse(reverbRoom);
+
+        masterOut = audioCtx.createGain();
+        masterOut.gain.value = 1;
+
         mediaSourceNode.connect(preampNode);
         let prev = preampNode;
         eqFilters.forEach((f) => {
           prev.connect(f);
           prev = f;
         });
-        prev.connect(audioCtx.destination);
+
+        // Crossfeed параллельная ветка
+        prev.connect(splitter);
+        splitter.connect(lDirect, 0);
+        splitter.connect(rDirect, 1);
+        splitter.connect(lToR, 0);
+        splitter.connect(rToL, 1);
+        lDirect.connect(merger, 0, 0);
+        rToL.connect(merger, 0, 0);
+        rDirect.connect(merger, 0, 1);
+        lToR.connect(merger, 0, 1);
+        merger.connect(crossfeedGain);
+
+        const postCrossfeed = audioCtx.createGain();
+        prev.connect(postCrossfeed);
+        crossfeedGain.connect(postCrossfeed);
+
+        postCrossfeed.connect(distortionNode);
+        distortionNode.connect(compNode);
+        compNode.connect(normNode);
+
+        // Dry + Reverb + Delay -> Master -> Destination
+        normNode.connect(reverbDry);
+        reverbDry.connect(masterOut);
+
+        normNode.connect(reverbNode);
+        reverbNode.connect(reverbWet);
+        reverbWet.connect(masterOut);
+
+        normNode.connect(delayNode);
+        delayNode.connect(delayFeedback);
+        delayFeedback.connect(delayNode);
+        delayNode.connect(delayWet);
+        delayWet.connect(masterOut);
+
+        masterOut.connect(audioCtx.destination);
       } catch (e) {}
     }
 
-    function applyEQParameters() {
+    function applyAudioGraphParams() {
       openEqTopBtn.classList.toggle('eq-active', eqEnabled);
-      if (eqEnabled) {
-        initEQGraph();
+      if (anyAudioProcessorActive()) {
+        initAudioGraph();
       }
-      if (!mediaSourceNode || !preampNode) return;
-      const gainMult = eqEnabled ? Math.pow(10, preampDb / 20) : 1;
-      preampNode.gain.value = gainMult;
+      if (!mediaSourceNode) return;
+
+      preampNode.gain.value = eqEnabled ? Math.pow(10, preampDb / 20) : 1;
       eqFilters.forEach((f, i) => {
         f.gain.value = eqEnabled ? (eqGains[i] || 0) : 0;
       });
-    }
 
-    function startDemoLoop() {
-      ensureAudioCtx();
-      stopDemoLoop();
-      const chords = [
-        [261.63, 329.63, 392.0, 493.88],
-        [220.0, 261.63, 329.63, 392.0],
-        [174.61, 220.0, 261.63, 329.63],
-        [196.0, 246.94, 293.66, 392.0]
-      ];
-      let step = 0;
-      const playChord = () => {
-        const now = audioCtx.currentTime;
-        chords[step % chords.length].forEach((freq) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(0.045, now + 0.35);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.3);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 2.35);
-        });
-        step++;
-      };
-      playChord();
-      demoInterval = setInterval(playChord, 2400);
-    }
+      distortionNode.curve = distortionEnabled ? makeDistortionCurve(45) : makeDistortionCurve(0);
 
-    function stopDemoLoop() {
-      if (demoInterval) { clearInterval(demoInterval); demoInterval = null; }
+      compNode.threshold.value = compEnabled ? -26 : 0;
+      compNode.ratio.value = compEnabled ? 7 : 1;
+
+      normNode.threshold.value = normEnabled ? -16 : 0;
+      normNode.ratio.value = normEnabled ? 10 : 1;
+      masterOut.gain.value = normEnabled ? 1.25 : 1.0;
+
+      crossfeedGain.gain.value = crossfeedEnabled ? 1.0 : 0.0;
+      delayWet.gain.value = delayEnabled ? 0.34 : 0.0;
+
+      if (reverbEnabled) {
+        const mix = Math.max(0, Math.min(1, reverbMix / 100));
+        reverbWet.gain.value = mix * 0.85;
+        reverbDry.gain.value = 1 - mix * 0.25;
+      } else {
+        reverbWet.gain.value = 0;
+        reverbDry.gain.value = 1;
+      }
     }
 
     function updateCrackle() {
       const enabled = document.getElementById('crackleToggle').checked;
-      if (enabled && isPlaying) {
+      if (enabled && isPlaying && !document.hidden) {
         ensureAudioCtx();
         if (!crackleNode) {
           const bufferSize = audioCtx.sampleRate * 2;
@@ -1897,6 +2415,25 @@
       }
     }
 
+    // При сворачивании / скрытии страницы выключаем только треск винила, а <audio> продолжает играть в фоне
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (crackleNode) {
+          try { crackleNode.stop(); } catch {}
+          crackleNode.disconnect();
+          crackleNode = null;
+        }
+      } else {
+        setPlayUI(!audioEl.paused);
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.playbackState = !audioEl.paused ? 'playing' : 'paused';
+        }
+        if (anyAudioProcessorActive() && audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+    });
+
     async function refreshColors() {
       if (!autoColor) {
         setPalette([manualColor, manualColor, '#2c2c30']);
@@ -1909,20 +2446,36 @@
       }
     }
 
+    function updateSpoolSpeeds(playing) {
+      if (!playing) {
+        cassetteSpeedLabel.textContent = 'STOP';
+        leftSpool.style.animationDuration = '3.2s';
+        rightSpool.style.animationDuration = '3.2s';
+        return;
+      }
+      cassetteSpeedLabel.textContent = 'PLAY';
+      const ratio = audioEl.duration ? Math.min(1, Math.max(0, audioEl.currentTime / audioEl.duration)) : 0.35;
+      leftSpool.style.animationDuration = (2.2 + ratio * 2.6).toFixed(2) + 's';
+      rightSpool.style.animationDuration = (4.6 - ratio * 2.4).toFixed(2) + 's';
+    }
+
     function setPlayUI(playing) {
       isPlaying = playing;
       playerShell.classList.toggle('is-playing', playing);
       vinylDisc.classList.toggle('playing', playing);
       cassetteDeck.classList.toggle('playing', playing);
       tonearmArm.classList.toggle('active', playing);
-      playIcon.innerHTML = playing
+      updateSpoolSpeeds(playing);
+
+      const iconSvg = playing
         ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'
         : '<path d="M8 5v14l11-7z"/>';
+      playIcon.innerHTML = iconSvg;
+      deckPlayIcon.innerHTML = iconSvg;
       updateCrackle();
     }
 
     async function loadTrack(index, autoplay = false, restoreSec = 0) {
-      stopDemoLoop();
       audioEl.pause();
       if (currentObjectUrl) {
         URL.revokeObjectURL(currentObjectUrl);
@@ -1935,18 +2488,33 @@
       if (index < 0 || !tracks[index]) {
         trackTitle.textContent = 'Pink Ocean (Lo-Fi)';
         trackArtist.textContent = 'VinylPod Demo';
-        cassetteLabelText.textContent = 'Pink Ocean (Lo-Fi)';
+        cassetteLabelText.textContent = 'VinylPod Demo — Pink Ocean';
         vinylLabel.style.backgroundImage = '';
         cassetteSticker.style.backgroundImage = '';
         progressBar.value = 0;
         currentTimeEl.textContent = '0:00';
-        durationTimeEl.textContent = '0:00';
+        durationTimeEl.textContent = '0:09';
+        audioEl.loop = true;
+        audioEl.src = getDemoWavUrl();
         refreshColors();
-        if (autoplay) { startDemoLoop(); setPlayUI(true); } else { setPlayUI(false); }
         renderPlaylist();
+
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: 'Pink Ocean (Lo-Fi)',
+            artist: 'VinylPod Demo'
+          });
+        }
+
+        if (autoplay) {
+          audioEl.play().then(() => setPlayUI(true)).catch(() => setPlayUI(false));
+        } else {
+          setPlayUI(false);
+        }
         return;
       }
 
+      audioEl.loop = false;
       const item = tracks[index];
       localStorage.setItem('vp_last_id', String(item.id));
       trackTitle.textContent = item.title;
@@ -1978,7 +2546,6 @@
       }
 
       if (autoplay) {
-        if (eqEnabled) ensureAudioCtx();
         audioEl.play().then(() => setPlayUI(true)).catch(() => setPlayUI(false));
       } else {
         setPlayUI(false);
@@ -1988,22 +2555,35 @@
     }
 
     function togglePlay() {
-      if (currentIndex === -1) {
-        if (isPlaying) { stopDemoLoop(); setPlayUI(false); }
-        else { startDemoLoop(); setPlayUI(true); }
-        return;
-      }
+      if (anyAudioProcessorActive()) ensureAudioCtx();
       if (audioEl.paused) {
-        if (eqEnabled) ensureAudioCtx();
-        audioEl.play().then(() => setPlayUI(true)).catch(() => {});
+        audioEl.play().then(() => {
+          setPlayUI(true);
+          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+        }).catch(() => {});
       } else {
         audioEl.pause();
         setPlayUI(false);
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
       }
     }
 
+    audioEl.addEventListener('play', () => {
+      setPlayUI(true);
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+    });
+
+    audioEl.addEventListener('pause', () => {
+      setPlayUI(false);
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+    });
+
     function nextTrack() {
-      if (!tracks.length) return;
+      if (!tracks.length) {
+        audioEl.currentTime = 0;
+        if (isPlaying) audioEl.play().catch(() => {});
+        return;
+      }
       if (shuffleOn && tracks.length > 1) {
         let r = currentIndex;
         while (r === currentIndex) r = Math.floor(Math.random() * tracks.length);
@@ -2014,7 +2594,11 @@
     }
 
     function prevTrack() {
-      if (!tracks.length) return;
+      if (!tracks.length) {
+        audioEl.currentTime = 0;
+        if (isPlaying) audioEl.play().catch(() => {});
+        return;
+      }
       if (audioEl.currentTime > 3) {
         audioEl.currentTime = 0;
         return;
@@ -2035,7 +2619,10 @@
       currentTimeEl.textContent = formatTime(audioEl.currentTime);
       const rem = Math.max(0, audioEl.duration - audioEl.currentTime);
       durationTimeEl.textContent = '-' + formatTime(rem);
-      localStorage.setItem('vp_last_time', String(Math.floor(audioEl.currentTime)));
+      if (currentIndex >= 0) {
+        localStorage.setItem('vp_last_time', String(Math.floor(audioEl.currentTime)));
+      }
+      if (isPlaying && !document.hidden) updateSpoolSpeeds(true);
     });
 
     audioEl.addEventListener('ended', () => {
@@ -2048,20 +2635,30 @@
     });
 
     progressBar.addEventListener('input', () => {
-      if (currentIndex >= 0 && audioEl.duration) {
+      if (audioEl.duration) {
         audioEl.currentTime = (progressBar.value / 100) * audioEl.duration;
       }
     });
 
-    repeatBtn.addEventListener('click', () => {
+    function toggleRepeat() {
       repeatOne = !repeatOne;
       repeatBtn.classList.toggle('active', repeatOne);
-    });
+      deckRepeatBtn.classList.toggle('active', repeatOne);
+    }
 
-    shuffleBtn.addEventListener('click', () => {
+    function toggleShuffle() {
       shuffleOn = !shuffleOn;
       shuffleBtn.classList.toggle('active', shuffleOn);
-    });
+      deckShuffleBtn.classList.toggle('active', shuffleOn);
+    }
+
+    repeatBtn.addEventListener('click', toggleRepeat);
+    shuffleBtn.addEventListener('click', toggleShuffle);
+    deckRepeatBtn.addEventListener('click', toggleRepeat);
+    deckShuffleBtn.addEventListener('click', toggleShuffle);
+    deckPrevBtn.addEventListener('click', prevTrack);
+    deckPlayBtn.addEventListener('click', togglePlay);
+    deckNextBtn.addEventListener('click', nextTrack);
 
     if ('mediaSession' in navigator) {
       navigator.mediaSession.setActionHandler('play', togglePlay);
@@ -2211,7 +2808,7 @@
         dbSpan.textContent = formatDb(val);
         localStorage.setItem('vp_eq_gains', JSON.stringify(eqGains));
         document.querySelectorAll('.eq-preset-btn').forEach((b) => b.classList.remove('active'));
-        applyEQParameters();
+        applyAudioGraphParams();
       });
       eqSliders.push(slider);
       eqDbLabels.push(dbSpan);
@@ -2231,7 +2828,7 @@
     document.getElementById('eqToggle').addEventListener('change', (e) => {
       eqEnabled = e.target.checked;
       localStorage.setItem('vp_eq_on', eqEnabled ? '1' : '0');
-      applyEQParameters();
+      applyAudioGraphParams();
     });
 
     document.querySelectorAll('.eq-preset-btn').forEach((btn) => {
@@ -2246,7 +2843,7 @@
           localStorage.setItem('vp_eq_on', '1');
         }
         syncEQUIFromState();
-        applyEQParameters();
+        applyAudioGraphParams();
       });
     });
 
@@ -2254,12 +2851,84 @@
       preampDb = Math.max(-12, Math.min(12, Math.round(val * 2) / 2));
       localStorage.setItem('vp_eq_preamp', String(preampDb));
       syncEQUIFromState();
-      applyEQParameters();
+      applyAudioGraphParams();
     }
 
     document.getElementById('preampSlider').addEventListener('input', (e) => setPreamp(Number(e.target.value)));
     document.getElementById('preampMinus').addEventListener('click', () => setPreamp(preampDb - 0.5));
     document.getElementById('preampPlus').addEventListener('click', () => setPreamp(preampDb + 0.5));
+
+    // Настройки аудиоэффектов
+    function syncEffectsUI() {
+      document.getElementById('normToggle').checked = normEnabled;
+      document.getElementById('compToggle').checked = compEnabled;
+      document.getElementById('reverbToggle').checked = reverbEnabled;
+      document.getElementById('reverbPanel').classList.toggle('open', reverbEnabled);
+      document.getElementById('reverbSubtitle').textContent = (ROOM_CONFIG[reverbRoom] || ROOM_CONFIG.medium).label;
+      document.getElementById('reverbMixSlider').value = reverbMix;
+      document.getElementById('reverbMixVal').textContent = `${reverbMix}%`;
+      document.querySelectorAll('.room-pill').forEach((p) => {
+        p.classList.toggle('active', p.dataset.room === reverbRoom);
+      });
+      document.getElementById('crossfeedToggle').checked = crossfeedEnabled;
+      document.getElementById('delayToggle').checked = delayEnabled;
+      document.getElementById('distortionToggle').checked = distortionEnabled;
+    }
+
+    document.getElementById('normToggle').addEventListener('change', (e) => {
+      normEnabled = e.target.checked;
+      localStorage.setItem('vp_fx_norm', normEnabled ? '1' : '0');
+      applyAudioGraphParams();
+    });
+
+    document.getElementById('compToggle').addEventListener('change', (e) => {
+      compEnabled = e.target.checked;
+      localStorage.setItem('vp_fx_comp', compEnabled ? '1' : '0');
+      applyAudioGraphParams();
+    });
+
+    document.getElementById('reverbToggle').addEventListener('change', (e) => {
+      reverbEnabled = e.target.checked;
+      localStorage.setItem('vp_fx_reverb', reverbEnabled ? '1' : '0');
+      syncEffectsUI();
+      applyAudioGraphParams();
+    });
+
+    document.querySelectorAll('.room-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        reverbRoom = pill.dataset.room;
+        localStorage.setItem('vp_fx_room', reverbRoom);
+        if (reverbNode && audioCtx) {
+          reverbNode.buffer = buildImpulseResponse(reverbRoom);
+        }
+        syncEffectsUI();
+      });
+    });
+
+    document.getElementById('reverbMixSlider').addEventListener('input', (e) => {
+      reverbMix = Number(e.target.value);
+      localStorage.setItem('vp_fx_reverb_mix', String(reverbMix));
+      syncEffectsUI();
+      applyAudioGraphParams();
+    });
+
+    document.getElementById('crossfeedToggle').addEventListener('change', (e) => {
+      crossfeedEnabled = e.target.checked;
+      localStorage.setItem('vp_fx_crossfeed', crossfeedEnabled ? '1' : '0');
+      applyAudioGraphParams();
+    });
+
+    document.getElementById('delayToggle').addEventListener('change', (e) => {
+      delayEnabled = e.target.checked;
+      localStorage.setItem('vp_fx_delay', delayEnabled ? '1' : '0');
+      applyAudioGraphParams();
+    });
+
+    document.getElementById('distortionToggle').addEventListener('change', (e) => {
+      distortionEnabled = e.target.checked;
+      localStorage.setItem('vp_fx_dist', distortionEnabled ? '1' : '0');
+      applyAudioGraphParams();
+    });
 
     // Настройки интерфейса: Винил / Кассета и размер винила
     function applyPlayerMode(mode) {
@@ -2392,7 +3061,8 @@
       applyPlayerMode(playerMode);
       applyVinylScale(vinylScale);
       syncEQUIFromState();
-      if (eqEnabled) openEqTopBtn.classList.add('eq-active');
+      syncEffectsUI();
+      if (anyAudioProcessorActive()) openEqTopBtn.classList.add('eq-active');
 
       document.getElementById('autoColorToggle').checked = autoColor;
       updateManualColorUI();
