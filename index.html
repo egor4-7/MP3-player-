@@ -847,7 +847,6 @@
       font-size: 20px;
     }
 
-    /* Эквалайзер */
     .eq-preset-select-row {
       display: flex;
       align-items: center;
@@ -1402,11 +1401,11 @@
     }
 
     /* ==========================================================================
-       АДАПТАЦИЯ ПОД iPad (ПОРТРЕТНАЯ И АЛЬБОМНАЯ ОРИЕНТАЦИИ)
+       АДАПТАЦИЯ ПОД iPad
        ========================================================================== */
     @media (min-width: 768px) {
       .app {
-        max-width: 640px;
+        max-width: 660px;
         padding: calc(var(--safe-top) + 18px) 40px calc(var(--safe-bottom) + 34px);
       }
 
@@ -1424,47 +1423,47 @@
       }
 
       .turntable {
-        width: min(56vw, 410px);
-        height: min(56vw, 410px);
+        width: min(62vw, 450px);
+        height: min(62vw, 450px);
       }
 
       .tonearm-base {
-        width: 44px;
-        height: 44px;
+        width: 46px;
+        height: 46px;
       }
 
       .tonearm-arm {
-        top: 22px;
-        right: 23px;
-        width: 6.5px;
+        top: 23px;
+        right: 24px;
+        width: 7px;
       }
 
       .vinyl-hole {
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
       }
 
       .cassette-deck,
       .cassette-keys {
-        width: min(62vw, 440px);
+        width: min(64vw, 460px);
       }
 
       .cassette-window {
-        height: 82px;
+        height: 86px;
       }
 
       .tape-spool {
-        width: 58px;
-        height: 58px;
+        width: 60px;
+        height: 60px;
       }
 
       .tape-hub {
-        width: 38px;
-        height: 38px;
+        width: 40px;
+        height: 40px;
       }
 
       .deck-key {
-        height: 50px;
+        height: 52px;
       }
 
       .player-bottom {
@@ -1492,7 +1491,6 @@
         padding: 6px 12px 10px;
       }
 
-      /* Модальные окна по центру экрана на iPad */
       .drawer {
         top: 50%;
         bottom: auto;
@@ -1514,28 +1512,37 @@
       }
     }
 
-    /* Альбомная ориентация iPad: винил/кассета слева, управление справа */
     @media (min-width: 768px) and (orientation: landscape) {
       .app {
-        max-width: 1040px;
-        padding: calc(var(--safe-top) + 14px) 48px calc(var(--safe-bottom) + 24px);
+        max-width: 1120px;
+        padding: calc(var(--safe-top) + 14px) 44px calc(var(--safe-bottom) + 24px);
       }
 
       .main-layout {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1.15fr 0.85fr;
         align-items: center;
-        gap: 48px;
+        gap: 36px;
+      }
+
+      .stage {
+        justify-content: flex-start;
+        padding-left: 14px;
+        padding-top: 26px;
       }
 
       .turntable {
-        width: min(38vw, 56vh, 390px);
-        height: min(38vw, 56vh, 390px);
+        width: min(44vw, 66vh, 450px);
+        height: min(44vw, 66vh, 450px);
+      }
+
+      .cassette-stage {
+        align-items: flex-start;
       }
 
       .cassette-deck,
       .cassette-keys {
-        width: min(40vw, 420px);
+        width: min(44vw, 450px);
       }
 
       .player-bottom {
@@ -1591,7 +1598,6 @@
 
       <div class="main-layout">
         <main class="stage">
-          <!-- Режим 1: Виниловая пластинка -->
           <div class="turntable" id="turntable">
             <div class="vinyl-glow"></div>
             <div class="vinyl-disc" id="vinylDisc" title="Нажмите для Play/Pause">
@@ -1605,7 +1611,6 @@
             </div>
           </div>
 
-          <!-- Режим 2: Реалистичная кассета + кнопки управления на кассете -->
           <div class="cassette-stage" id="cassetteStage">
             <div class="cassette-deck" id="cassetteDeck" title="Нажмите для Play/Pause">
               <span class="cassette-screw tl"></span>
@@ -1755,7 +1760,6 @@
 
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
-  <!-- Шторка эквалайзера -->
   <aside class="drawer eq-drawer" id="eqDrawer">
     <div class="drawer-header">
       <h2>Эквалайзер</h2>
@@ -1814,7 +1818,6 @@
     </div>
   </aside>
 
-  <!-- Шторка медиатеки -->
   <aside class="drawer" id="libraryDrawer">
     <div class="drawer-header">
       <h2 id="libraryTitle">Моя музыка</h2>
@@ -1842,7 +1845,6 @@
     <div class="track-list" id="trackList"></div>
   </aside>
 
-  <!-- Шторка настроек -->
   <aside class="drawer" id="settingsDrawer">
     <div class="drawer-header">
       <h2>Настройки</h2>
