@@ -207,8 +207,17 @@
       box-shadow: 0 0 6px #30d158;
     }
 
+    .main-layout {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
     .stage {
       flex: 1;
+      min-height: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -242,8 +251,8 @@
 
     .vinyl-disc {
       position: relative;
-      width: min(78vw, 310px);
-      height: min(78vw, 310px);
+      width: 95%;
+      height: 95%;
       border-radius: 50%;
       background:
         repeating-radial-gradient(
@@ -311,10 +320,10 @@
 
     .tonearm-wrap {
       position: absolute;
-      top: 4px;
-      right: -8px;
-      width: 74px;
-      height: 220px;
+      top: 1.5%;
+      right: -2.5%;
+      width: 23%;
+      height: 68%;
       pointer-events: none;
       transition: opacity 0.25s ease;
     }
@@ -339,7 +348,7 @@
       top: 18px;
       right: 20px;
       width: 5.5px;
-      height: 172px;
+      height: 82%;
       border-radius: 4px;
       background: linear-gradient(90deg, #ececf0, #8e8e93, #d6d6dc);
       transform-origin: top center;
@@ -838,7 +847,7 @@
       font-size: 20px;
     }
 
-    /* Эквалайзер: выбор пресета как на скриншоте iOS */
+    /* Эквалайзер */
     .eq-preset-select-row {
       display: flex;
       align-items: center;
@@ -857,7 +866,7 @@
 
     .eq-select {
       flex: 1;
-      max-width: 210px;
+      max-width: 220px;
       background: #2c2c2e;
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -990,7 +999,6 @@
       cursor: pointer;
     }
 
-    /* Секции и эффекты в настройках */
     .settings-section-title {
       font-size: 12px;
       font-weight: 700;
@@ -1032,7 +1040,6 @@
       display: flex;
     }
 
-    /* Горизонтальная карусель пресетов комнат/эффектов */
     .pills-scroll {
       display: flex;
       gap: 6px;
@@ -1063,7 +1070,6 @@
       border-color: #0a84ff;
     }
 
-    /* Вертикальный список режимов (Кроссфид / Задержка как на скриншотах) */
     .preset-list {
       display: flex;
       flex-direction: column;
@@ -1124,7 +1130,6 @@
       transform: scale(0.88);
     }
 
-    /* Сегментный переключатель Винил / Кассета */
     .mode-segment {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1395,6 +1400,153 @@
       padding: 4px 8px;
       cursor: pointer;
     }
+
+    /* ==========================================================================
+       АДАПТАЦИЯ ПОД iPad (ПОРТРЕТНАЯ И АЛЬБОМНАЯ ОРИЕНТАЦИИ)
+       ========================================================================== */
+    @media (min-width: 768px) {
+      .app {
+        max-width: 640px;
+        padding: calc(var(--safe-top) + 18px) 40px calc(var(--safe-bottom) + 34px);
+      }
+
+      .top-bar h1 {
+        font-size: 26px;
+      }
+
+      .top-actions {
+        gap: 12px;
+      }
+
+      .icon-btn {
+        width: 46px;
+        height: 46px;
+      }
+
+      .turntable {
+        width: min(56vw, 410px);
+        height: min(56vw, 410px);
+      }
+
+      .tonearm-base {
+        width: 44px;
+        height: 44px;
+      }
+
+      .tonearm-arm {
+        top: 22px;
+        right: 23px;
+        width: 6.5px;
+      }
+
+      .vinyl-hole {
+        width: 22px;
+        height: 22px;
+      }
+
+      .cassette-deck,
+      .cassette-keys {
+        width: min(62vw, 440px);
+      }
+
+      .cassette-window {
+        height: 82px;
+      }
+
+      .tape-spool {
+        width: 58px;
+        height: 58px;
+      }
+
+      .tape-hub {
+        width: 38px;
+        height: 38px;
+      }
+
+      .deck-key {
+        height: 50px;
+      }
+
+      .player-bottom {
+        gap: 22px;
+      }
+
+      .track-title {
+        font-size: 28px;
+      }
+
+      .track-artist {
+        font-size: 18px;
+      }
+
+      .more-btn {
+        width: 40px;
+        height: 40px;
+      }
+
+      .time-row {
+        font-size: 13px;
+      }
+
+      .controls-row {
+        padding: 6px 12px 10px;
+      }
+
+      /* Модальные окна по центру экрана на iPad */
+      .drawer {
+        top: 50%;
+        bottom: auto;
+        max-width: 520px;
+        max-height: 82dvh;
+        border-radius: 28px;
+        padding: 24px 26px;
+        transform: translate(-50%, -46%) scale(0.95);
+        opacity: 0;
+        pointer-events: none;
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      }
+
+      .drawer.open {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+
+    /* Альбомная ориентация iPad: винил/кассета слева, управление справа */
+    @media (min-width: 768px) and (orientation: landscape) {
+      .app {
+        max-width: 1040px;
+        padding: calc(var(--safe-top) + 14px) 48px calc(var(--safe-bottom) + 24px);
+      }
+
+      .main-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 48px;
+      }
+
+      .turntable {
+        width: min(38vw, 56vh, 390px);
+        height: min(38vw, 56vh, 390px);
+      }
+
+      .cassette-deck,
+      .cassette-keys {
+        width: min(40vw, 420px);
+      }
+
+      .player-bottom {
+        gap: 24px;
+        padding-bottom: 0;
+      }
+
+      .controls-row {
+        padding: 6px 0 0;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1437,92 +1589,157 @@
         </div>
       </header>
 
-      <main class="stage">
-        <!-- Режим 1: Виниловая пластинка -->
-        <div class="turntable" id="turntable">
-          <div class="vinyl-glow"></div>
-          <div class="vinyl-disc" id="vinylDisc" title="Нажмите для Play/Pause">
-            <div class="vinyl-label" id="vinylLabel">
-              <div class="vinyl-hole"></div>
+      <div class="main-layout">
+        <main class="stage">
+          <!-- Режим 1: Виниловая пластинка -->
+          <div class="turntable" id="turntable">
+            <div class="vinyl-glow"></div>
+            <div class="vinyl-disc" id="vinylDisc" title="Нажмите для Play/Pause">
+              <div class="vinyl-label" id="vinylLabel">
+                <div class="vinyl-hole"></div>
+              </div>
+            </div>
+            <div class="tonearm-wrap" id="tonearmWrap">
+              <div class="tonearm-base"></div>
+              <div class="tonearm-arm" id="tonearmArm"></div>
             </div>
           </div>
-          <div class="tonearm-wrap" id="tonearmWrap">
-            <div class="tonearm-base"></div>
-            <div class="tonearm-arm" id="tonearmArm"></div>
-          </div>
-        </div>
 
-        <!-- Режим 2: Реалистичная кассета + кнопки управления на кассете -->
-        <div class="cassette-stage" id="cassetteStage">
-          <div class="cassette-deck" id="cassetteDeck" title="Нажмите для Play/Pause">
-            <span class="cassette-screw tl"></span>
-            <span class="cassette-screw tr"></span>
-            <span class="cassette-screw bl"></span>
-            <span class="cassette-screw br"></span>
+          <!-- Режим 2: Реалистичная кассета + кнопки управления на кассете -->
+          <div class="cassette-stage" id="cassetteStage">
+            <div class="cassette-deck" id="cassetteDeck" title="Нажмите для Play/Pause">
+              <span class="cassette-screw tl"></span>
+              <span class="cassette-screw tr"></span>
+              <span class="cassette-screw bl"></span>
+              <span class="cassette-screw br"></span>
 
-            <div class="cassette-sticker" id="cassetteSticker">
-              <div class="cassette-header">
-                <span class="cassette-badge">SIDE A</span>
-                <span class="cassette-label-name" id="cassetteLabelText">Pink Ocean</span>
-                <span class="cassette-badge">TYPE I</span>
-              </div>
-
-              <div class="cassette-window">
-                <div class="tape-pack" id="tapePack"></div>
-                <div class="tape-spool">
-                  <div class="tape-hub" id="leftSpool"><div class="tape-teeth"></div></div>
+              <div class="cassette-sticker" id="cassetteSticker">
+                <div class="cassette-header">
+                  <span class="cassette-badge">SIDE A</span>
+                  <span class="cassette-label-name" id="cassetteLabelText">Pink Ocean</span>
+                  <span class="cassette-badge">TYPE I</span>
                 </div>
-                <div class="tape-center-scale">
-                  <span>STEREO</span>
-                  <div class="tape-ticks">
-                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+
+                <div class="cassette-window">
+                  <div class="tape-pack" id="tapePack"></div>
+                  <div class="tape-spool">
+                    <div class="tape-hub" id="leftSpool"><div class="tape-teeth"></div></div>
+                  </div>
+                  <div class="tape-center-scale">
+                    <span>STEREO</span>
+                    <div class="tape-ticks">
+                      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    </div>
+                  </div>
+                  <div class="tape-spool">
+                    <div class="tape-hub" id="rightSpool"><div class="tape-teeth"></div></div>
                   </div>
                 </div>
-                <div class="tape-spool">
-                  <div class="tape-hub" id="rightSpool"><div class="tape-teeth"></div></div>
+
+                <div class="cassette-line-info">
+                  <span>120µs EQ • NORMAL BIAS</span>
+                  <span id="cassetteSpeedLabel">STOP</span>
                 </div>
               </div>
 
-              <div class="cassette-line-info">
-                <span>120µs EQ • NORMAL BIAS</span>
-                <span id="cassetteSpeedLabel">STOP</span>
+              <div class="cassette-bridge-well">
+                <span class="cassette-guide-hole"></span>
+                <span class="cassette-capstan"></span>
+                <span class="cassette-capstan"></span>
+                <span class="cassette-guide-hole"></span>
               </div>
             </div>
 
-            <div class="cassette-bridge-well">
-              <span class="cassette-guide-hole"></span>
-              <span class="cassette-capstan"></span>
-              <span class="cassette-capstan"></span>
-              <span class="cassette-guide-hole"></span>
+            <div class="cassette-keys" role="group" aria-label="Управление кассетой">
+              <button class="deck-key subtle" id="deckRepeatBtn" aria-label="Повтор">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="17 1 21 5 17 9"></polyline>
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                  <polyline points="7 23 3 19 7 15"></polyline>
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+              </button>
+              <button class="deck-key" id="deckPrevBtn" aria-label="Назад">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/>
+                </svg>
+              </button>
+              <button class="deck-key play-key" id="deckPlayBtn" aria-label="Воспроизвести или пауза">
+                <svg id="deckPlayIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </button>
+              <button class="deck-key" id="deckNextBtn" aria-label="Вперёд">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/>
+                </svg>
+              </button>
+              <button class="deck-key subtle" id="deckShuffleBtn" aria-label="Перемешать">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 3 21 3 21 8"></polyline>
+                  <line x1="4" y1="20" x2="21" y2="3"></line>
+                  <polyline points="21 16 21 21 16 21"></polyline>
+                  <line x1="15" y1="15" x2="21" y2="21"></line>
+                  <line x1="4" y1="4" x2="9" y2="9"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </main>
+
+        <section class="player-bottom">
+          <div class="track-header">
+            <div class="track-meta">
+              <div class="track-title" id="trackTitle">Pink Ocean (Lo-Fi)</div>
+              <div class="track-artist" id="trackArtist">VinylPod Demo</div>
+            </div>
+            <button class="more-btn" id="openLibraryMore" aria-label="Список треков">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="5" cy="12" r="2"></circle>
+                <circle cx="12" cy="12" r="2"></circle>
+                <circle cx="19" cy="12" r="2"></circle>
+              </svg>
+            </button>
+          </div>
+
+          <div class="progress-wrap">
+            <input type="range" class="progress-bar" id="progressBar" min="0" max="100" value="0" step="0.1" />
+            <div class="time-row">
+              <span id="currentTime">0:00</span>
+              <span id="durationTime">0:00</span>
             </div>
           </div>
 
-          <div class="cassette-keys" role="group" aria-label="Управление кассетой">
-            <button class="deck-key subtle" id="deckRepeatBtn" aria-label="Повтор">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="controls-row">
+            <button class="ctrl-btn subtle" id="repeatBtn" aria-label="Повтор трека">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="17 1 21 5 17 9"></polyline>
                 <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
                 <polyline points="7 23 3 19 7 15"></polyline>
                 <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
               </svg>
             </button>
-            <button class="deck-key" id="deckPrevBtn" aria-label="Назад">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+
+            <button class="ctrl-btn" id="prevBtn" aria-label="Предыдущий">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/>
               </svg>
             </button>
-            <button class="deck-key play-key" id="deckPlayBtn" aria-label="Воспроизвести или пауза">
-              <svg id="deckPlayIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+
+            <button class="ctrl-btn" id="playBtn" aria-label="Воспроизвести">
+              <svg id="playIcon" width="46" height="46" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M8 5v14l11-7z"/>
               </svg>
             </button>
-            <button class="deck-key" id="deckNextBtn" aria-label="Вперёд">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+
+            <button class="ctrl-btn" id="nextBtn" aria-label="Следующий">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/>
               </svg>
             </button>
-            <button class="deck-key subtle" id="deckShuffleBtn" aria-label="Перемешать">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+
+            <button class="ctrl-btn subtle" id="shuffleBtn" aria-label="Перемешать">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="16 3 21 3 21 8"></polyline>
                 <line x1="4" y1="20" x2="21" y2="3"></line>
                 <polyline points="21 16 21 21 16 21"></polyline>
@@ -1531,77 +1748,14 @@
               </svg>
             </button>
           </div>
-        </div>
-      </main>
-
-      <section class="player-bottom">
-        <div class="track-header">
-          <div class="track-meta">
-            <div class="track-title" id="trackTitle">Pink Ocean (Lo-Fi)</div>
-            <div class="track-artist" id="trackArtist">VinylPod Demo</div>
-          </div>
-          <button class="more-btn" id="openLibraryMore" aria-label="Список треков">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <circle cx="5" cy="12" r="2"></circle>
-              <circle cx="12" cy="12" r="2"></circle>
-              <circle cx="19" cy="12" r="2"></circle>
-            </svg>
-          </button>
-        </div>
-
-        <div class="progress-wrap">
-          <input type="range" class="progress-bar" id="progressBar" min="0" max="100" value="0" step="0.1" />
-          <div class="time-row">
-            <span id="currentTime">0:00</span>
-            <span id="durationTime">0:00</span>
-          </div>
-        </div>
-
-        <div class="controls-row">
-          <button class="ctrl-btn subtle" id="repeatBtn" aria-label="Повтор трека">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="17 1 21 5 17 9"></polyline>
-              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
-              <polyline points="7 23 3 19 7 15"></polyline>
-              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
-            </svg>
-          </button>
-
-          <button class="ctrl-btn" id="prevBtn" aria-label="Предыдущий">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/>
-            </svg>
-          </button>
-
-          <button class="ctrl-btn" id="playBtn" aria-label="Воспроизвести">
-            <svg id="playIcon" width="46" height="46" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z"/>
-            </svg>
-          </button>
-
-          <button class="ctrl-btn" id="nextBtn" aria-label="Следующий">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/>
-            </svg>
-          </button>
-
-          <button class="ctrl-btn subtle" id="shuffleBtn" aria-label="Перемешать">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="16 3 21 3 21 8"></polyline>
-              <line x1="4" y1="20" x2="21" y2="3"></line>
-              <polyline points="21 16 21 21 16 21"></polyline>
-              <line x1="15" y1="15" x2="21" y2="21"></line>
-              <line x1="4" y1="4" x2="9" y2="9"></line>
-            </svg>
-          </button>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   </div>
 
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
-  <!-- Шторка эквалайзера (все 24 пресета со скриншотов) -->
+  <!-- Шторка эквалайзера -->
   <aside class="drawer eq-drawer" id="eqDrawer">
     <div class="drawer-header">
       <h2>Эквалайзер</h2>
@@ -1752,7 +1906,6 @@
 
       <div class="settings-section-title">Аудиоэффекты</div>
 
-      <!-- Нормализация -->
       <div class="effect-block">
         <div class="setting-row-head">
           <span style="font-size:15px;font-weight:500;">Нормализация громкости</span>
@@ -1764,7 +1917,6 @@
         <p class="effect-sub">Автоматически выравнивает громкость каждой песни, чтобы не менять её вручную.</p>
       </div>
 
-      <!-- Компрессор -->
       <div class="effect-block">
         <div class="setting-row-head">
           <span style="font-size:15px;font-weight:500;">Компрессор</span>
@@ -1776,7 +1928,6 @@
         <p class="effect-sub">Сближает тихие и громкие фрагменты — удобно в автомобиле или в шумном месте.</p>
       </div>
 
-      <!-- Реверберация (11 помещений + Смешать + Сброс на 50%) -->
       <div class="effect-block">
         <div class="setting-row-head">
           <div>
@@ -1815,7 +1966,6 @@
         </div>
       </div>
 
-      <!-- Кроссфид (6 режимов со скриншота) -->
       <div class="effect-block">
         <div class="setting-row-head">
           <div>
@@ -1841,7 +1991,6 @@
         </div>
       </div>
 
-      <!-- Задержка (10 режимов со скриншота) -->
       <div class="effect-block">
         <div class="setting-row-head">
           <div>
@@ -1871,7 +2020,6 @@
         </div>
       </div>
 
-      <!-- Искажение -->
       <div class="effect-block">
         <div class="setting-row-head">
           <span style="font-size:15px;font-weight:500;">Искажение</span>
@@ -1900,7 +2048,6 @@
       });
     }
 
-    // IndexedDB v2
     const DB_NAME = 'VinylPodOfflineDB';
     const DB_VER = 2;
     const META_STORE = 'meta';
@@ -2091,7 +2238,6 @@
       return /\.(mp3|m4a|wav|aac|flac|ogg|opus)$/i.test(file.name);
     }
 
-    // Демо-мелодия WAV для фоновой работы на iOS
     let demoWavUrl = null;
     function getDemoWavUrl() {
       if (demoWavUrl) return demoWavUrl;
@@ -2150,7 +2296,6 @@
       return demoWavUrl;
     }
 
-    // Цветовая палитра
     const GRAY_PALETTE = ['#8e8e93', '#525258', '#3a3a40'];
 
     function setPalette(colors) {
@@ -2249,7 +2394,6 @@
       requestAnimationFrame(animateLiveReactive);
     }
 
-    // Элементы
     const audioEl = document.getElementById('audioEl');
     const playerShell = document.getElementById('playerShell');
     const vinylDisc = document.getElementById('vinylDisc');
@@ -2287,7 +2431,6 @@
     let playerMode = localStorage.getItem('vp_mode') || 'vinyl';
     let vinylScale = Number(localStorage.getItem('vp_vinyl_scale')) || 100;
 
-    // Web Audio API
     let audioCtx = null;
     let mediaSourceNode = null;
     let preampNode = null;
@@ -2312,7 +2455,6 @@
     let crackleNode = null;
     let crackleGain = null;
 
-    // Все 24 пресета эквалайзера со скриншотов
     const EQ_FREQS = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
     const EQ_LABELS = ['32', '64', '125', '250', '500', '1K', '2K', '4K', '8K', '16K'];
     const EQ_PRESETS = {
@@ -2342,7 +2484,6 @@
       vocalBooster:  [-2.0, -3.0, -2.5, 1.0, 4.0, 5.0, 4.0, 2.0, 0.0, -1.5]
     };
 
-    // Все 11 помещений реверберации со скриншотов
     const ROOM_CONFIG = {
       smallRoom:     { label: 'Small Room',     duration: 0.45, decay: 3.8 },
       mediumRoom:    { label: 'Medium Room',    duration: 0.75, decay: 3.2 },
@@ -2357,7 +2498,6 @@
       cathedral:     { label: 'Cathedral',      duration: 4.20, decay: 1.35 }
     };
 
-    // Все 6 режимов кроссфида со скриншота
     const CROSSFEED_CONFIG = {
       subtle: {
         label: 'Subtle',
@@ -2391,7 +2531,6 @@
       }
     };
 
-    // Все 10 режимов задержки со скриншота
     const DELAY_CONFIG = {
       slapback:   { label: 'Slapback',    time: 0.09, fb: 0.12, wet: 0.28, freq: 5000, hint: 'Одиночное быстрое отражение в стиле классического рока и винтажного звука.' },
       doubler:    { label: 'Doubler',     time: 0.035, fb: 0.08, wet: 0.30, freq: 6500, hint: 'Очень короткое эхо, создающее эффект двойного вокала или инструмента.' },
@@ -2501,7 +2640,6 @@
         normNode.attack.value = 0.003;
         normNode.release.value = 0.25;
 
-        // Crossfeed
         const splitter = audioCtx.createChannelSplitter(2);
         const merger = audioCtx.createChannelMerger(2);
         crossfeedDirectL = audioCtx.createGain();
@@ -2511,7 +2649,6 @@
         crossfeedWet = audioCtx.createGain();
         crossfeedDry = audioCtx.createGain();
 
-        // Delay
         delayNode = audioCtx.createDelay(1.5);
         delayFeedback = audioCtx.createGain();
         delayWet = audioCtx.createGain();
@@ -2519,7 +2656,6 @@
         delayTone.type = 'lowpass';
         delayTone.frequency.value = 5000;
 
-        // Reverb
         reverbDry = audioCtx.createGain();
         reverbWet = audioCtx.createGain();
         reverbNode = audioCtx.createConvolver();
@@ -2535,7 +2671,6 @@
           prev = f;
         });
 
-        // Crossfeed ветка
         prev.connect(splitter);
         splitter.connect(crossfeedDirectL, 0);
         splitter.connect(crossfeedDirectR, 1);
@@ -2556,7 +2691,6 @@
         distortionNode.connect(compNode);
         compNode.connect(normNode);
 
-        // Dry + Reverb + Delay -> Master -> Destination
         normNode.connect(reverbDry);
         reverbDry.connect(masterOut);
 
@@ -2937,7 +3071,6 @@
       trackListEl.appendChild(frag);
     }
 
-    // Импорт файлов и папок
     const fileInput = document.getElementById('fileInput');
     const folderInput = document.getElementById('folderInput');
     const importBox = document.getElementById('importBox');
@@ -3011,7 +3144,6 @@
     folderInput.addEventListener('change', (e) => handleFilesImport(e.target.files));
     document.getElementById('stopImportBtn').addEventListener('click', () => { cancelImport = true; });
 
-    // Построение UI эквалайзера
     const eqBandsGrid = document.getElementById('eqBandsGrid');
     const eqPresetSelect = document.getElementById('eqPresetSelect');
     const eqSliders = [];
@@ -3092,7 +3224,6 @@
     document.getElementById('preampMinus').addEventListener('click', () => setPreamp(preampDb - 0.5));
     document.getElementById('preampPlus').addEventListener('click', () => setPreamp(preampDb + 0.5));
 
-    // Настройки аудиоэффектов
     function syncEffectsUI() {
       document.getElementById('normToggle').checked = normEnabled;
       document.getElementById('compToggle').checked = compEnabled;
@@ -3209,7 +3340,6 @@
       applyAudioGraphParams();
     });
 
-    // Настройки интерфейса: Винил / Кассета и размер винила
     function applyPlayerMode(mode) {
       playerMode = mode === 'cassette' ? 'cassette' : 'vinyl';
       localStorage.setItem('vp_mode', playerMode);
@@ -3237,7 +3367,6 @@
       applyVinylScale(e.target.value);
     });
 
-    // Остальные настройки
     function updateManualColorUI() {
       document.getElementById('manualColorRow').style.opacity = autoColor ? '0.4' : '1';
       document.getElementById('colorPicker').value = manualColor;
@@ -3287,7 +3416,6 @@
 
     document.getElementById('crackleToggle').addEventListener('change', updateCrackle);
 
-    // Шторки
     const libraryDrawer = document.getElementById('libraryDrawer');
     const settingsDrawer = document.getElementById('settingsDrawer');
     const eqDrawer = document.getElementById('eqDrawer');
@@ -3335,7 +3463,6 @@
     document.getElementById('nextBtn').addEventListener('click', nextTrack);
     document.getElementById('prevBtn').addEventListener('click', prevTrack);
 
-    // Инициализация
     (async () => {
       applyPlayerMode(playerMode);
       applyVinylScale(vinylScale);
