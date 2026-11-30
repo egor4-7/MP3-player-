@@ -16,10 +16,10 @@
       --c2: #525258;
       --c3: #3a3a40;
       --pulse: 1;
-      --glow: 0.45;
+      --glow: 0.55;
       --vinyl-scale: 1;
       --text-main: #ffffff;
-      --text-muted: rgba(255, 255, 255, 0.65);
+      --text-muted: rgba(255, 255, 255, 0.68);
       --safe-top: env(safe-area-inset-top, 16px);
       --safe-bottom: env(safe-area-inset-bottom, 20px);
     }
@@ -46,16 +46,18 @@
       height: 100dvh;
       display: flex;
       justify-content: center;
-      background: #1a1a1d;
+      background: #16161a;
       overflow: hidden;
       isolation: isolate;
     }
 
+    /* Насыщенный живой фон в такт музыке */
     .live-bg {
       position: absolute;
-      inset: -25%;
+      inset: -26%;
       z-index: 0;
       pointer-events: none;
+      filter: saturate(1.48) contrast(1.08);
       transition: opacity 0.35s ease;
     }
 
@@ -66,15 +68,15 @@
     .orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(68px);
+      filter: blur(62px);
       opacity: var(--glow);
       will-change: transform, opacity;
-      transition: background 0.8s ease;
+      transition: background 0.7s ease;
     }
 
     .orb-1 {
-      width: 80%;
-      height: 60%;
+      width: 82%;
+      height: 62%;
       top: -10%;
       left: -15%;
       background: var(--c1);
@@ -83,8 +85,8 @@
     }
 
     .orb-2 {
-      width: 78%;
-      height: 58%;
+      width: 80%;
+      height: 60%;
       bottom: -10%;
       right: -15%;
       background: var(--c2);
@@ -93,10 +95,10 @@
     }
 
     .orb-3 {
-      width: 65%;
-      height: 50%;
-      top: 28%;
-      left: 18%;
+      width: 68%;
+      height: 52%;
+      top: 26%;
+      left: 16%;
       background: var(--c3);
       animation: drift3 7.5s ease-in-out infinite alternate;
       animation-play-state: paused;
@@ -110,35 +112,38 @@
       position: absolute;
       inset: 0;
       z-index: 1;
-      background: radial-gradient(circle at 50% 42%, var(--c1) 0%, transparent 72%);
-      opacity: calc(var(--glow) * 0.45);
+      background:
+        radial-gradient(circle at 35% 45%, var(--c1) 0%, transparent 62%),
+        radial-gradient(circle at 75% 60%, var(--c2) 0%, transparent 68%);
+      filter: saturate(1.55);
+      opacity: calc(var(--glow) * 0.72);
       transform: scale(var(--pulse));
       pointer-events: none;
       will-change: transform, opacity;
-      transition: background 0.8s ease;
+      transition: background 0.7s ease;
     }
 
     .bg-scrim {
       position: absolute;
       inset: 0;
       z-index: 1;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.12) 45%, rgba(0, 0, 0, 0.52) 100%);
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.08) 50%, rgba(0, 0, 0, 0.45) 100%);
       pointer-events: none;
     }
 
     @keyframes drift1 {
       0%   { transform: translate(0%, 0%) scale(1); }
-      100% { transform: translate(20%, 16%) scale(1.16); }
+      100% { transform: translate(20%, 16%) scale(1.18); }
     }
 
     @keyframes drift2 {
       0%   { transform: translate(0%, 0%) scale(1.05); }
-      100% { transform: translate(-20%, -14%) scale(1.2); }
+      100% { transform: translate(-20%, -14%) scale(1.22); }
     }
 
     @keyframes drift3 {
       0%   { transform: translate(-10%, 8%) scale(0.95); }
-      100% { transform: translate(14%, -12%) scale(1.18); }
+      100% { transform: translate(14%, -12%) scale(1.2); }
     }
 
     .app {
@@ -151,6 +156,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      min-width: 0;
     }
 
     .top-bar {
@@ -158,6 +164,7 @@
       align-items: center;
       justify-content: space-between;
       flex-shrink: 0;
+      min-width: 0;
     }
 
     .top-bar h1 {
@@ -165,13 +172,14 @@
       font-size: 22px;
       font-weight: 700;
       letter-spacing: -0.4px;
-      color: rgba(255, 255, 255, 0.92);
+      color: rgba(255, 255, 255, 0.94);
     }
 
     .top-actions {
       display: flex;
       align-items: center;
       gap: 9px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
@@ -210,6 +218,7 @@
     .main-layout {
       flex: 1;
       min-height: 0;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -218,6 +227,7 @@
     .stage {
       flex: 1;
       min-height: 0;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -225,7 +235,7 @@
       overflow: visible;
     }
 
-    /* === ВИНИЛ === */
+    /* === ВИНИЛ И ПЛАВНЫЙ ПЕРЕХОД ПРИ СМЕНЕ ТРЕКА === */
     .turntable {
       position: relative;
       width: min(82vw, 326px);
@@ -234,37 +244,60 @@
       place-items: center;
       transform: scale(var(--vinyl-scale));
       transform-origin: center center;
-      transition: transform 0.12s ease-out;
+      transition: transform 0.14s ease-out;
     }
 
     .vinyl-glow {
       position: absolute;
-      inset: 12px;
+      inset: 6px;
       border-radius: 50%;
       background: var(--c1);
-      filter: blur(36px);
-      opacity: calc(var(--glow) * 0.8);
-      transform: scale(var(--pulse));
-      transition: background 0.8s ease;
+      filter: blur(38px) saturate(1.55);
+      opacity: calc(var(--glow) * 0.95);
+      transform: scale(calc(var(--pulse) * 1.04));
+      transition: background 0.65s ease, opacity 0.12s ease;
       will-change: transform, opacity;
     }
 
-    .vinyl-disc {
+    .vinyl-disc-shell {
       position: relative;
       width: 95%;
       height: 95%;
       border-radius: 50%;
+      display: grid;
+      place-items: center;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, filter 0.26s ease;
+      will-change: transform, opacity;
+    }
+
+    .vinyl-disc-shell.swap-out-next {
+      transform: translateX(-34px) rotate(-18deg) scale(0.92);
+      opacity: 0;
+      filter: blur(2px);
+    }
+
+    .vinyl-disc-shell.swap-out-prev {
+      transform: translateX(34px) rotate(18deg) scale(0.92);
+      opacity: 0;
+      filter: blur(2px);
+    }
+
+    .vinyl-disc {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
       background:
         repeating-radial-gradient(
           circle at center,
-          #121215 0px,
-          #121215 2px,
-          #1f1f25 3px,
-          #121215 4.5px
+          #101013 0px,
+          #101013 2px,
+          #222229 3px,
+          #101013 4.5px
         );
       box-shadow:
-        0 24px 54px rgba(0, 0, 0, 0.58),
-        inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+        0 26px 58px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.09);
       display: grid;
       place-items: center;
       cursor: pointer;
@@ -283,11 +316,11 @@
       border-radius: 50%;
       background: conic-gradient(
         from 20deg,
-        transparent 0deg 55deg,
-        rgba(255, 255, 255, 0.14) 75deg,
-        transparent 95deg 235deg,
-        rgba(255, 255, 255, 0.1) 255deg,
-        transparent 275deg 360deg
+        transparent 0deg 52deg,
+        rgba(255, 255, 255, 0.16) 74deg,
+        transparent 96deg 232deg,
+        rgba(255, 255, 255, 0.11) 254deg,
+        transparent 276deg 360deg
       );
       pointer-events: none;
     }
@@ -300,7 +333,7 @@
       background: linear-gradient(135deg, #636366, #3a3a3c);
       background-size: cover;
       background-position: center;
-      box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.35);
+      box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.12);
       display: grid;
       place-items: center;
     }
@@ -309,7 +342,7 @@
       width: 18px;
       height: 18px;
       border-radius: 50%;
-      background: #121215;
+      background: #111114;
       box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.25);
     }
 
@@ -318,14 +351,16 @@
       to { transform: rotate(360deg); }
     }
 
+    /* === НОВЫЙ ДИЗАЙН ИГЛОДЕРЖАТЕЛЯ (ТОНАРМА) === */
     .tonearm-wrap {
       position: absolute;
-      top: 1.5%;
-      right: -2.5%;
-      width: 23%;
-      height: 68%;
+      top: 0%;
+      right: -3.5%;
+      width: 26%;
+      height: 74%;
       pointer-events: none;
       transition: opacity 0.25s ease;
+      z-index: 4;
     }
 
     .tonearm-wrap.hidden {
@@ -335,49 +370,99 @@
     .tonearm-base {
       position: absolute;
       top: 0;
-      right: 4px;
-      width: 38px;
-      height: 38px;
+      right: 2px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #5b5b60, #1e1e22);
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      background:
+        radial-gradient(circle at 30% 28%, #8a8a93 0%, #3a3a40 52%, #17171b 100%);
+      box-shadow:
+        0 10px 20px rgba(0, 0, 0, 0.6),
+        inset 0 1px 2px rgba(255, 255, 255, 0.35),
+        0 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+
+    .tonearm-base::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #48484f, #1c1c20);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.75);
+    }
+
+    .tonearm-counterweight {
+      position: absolute;
+      top: -12px;
+      right: 17px;
+      width: 18px;
+      height: 16px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #2b2b30, #686870 45%, #1d1d21);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
     }
 
     .tonearm-arm {
       position: absolute;
-      top: 18px;
-      right: 20px;
-      width: 5.5px;
-      height: 82%;
-      border-radius: 4px;
-      background: linear-gradient(90deg, #ececf0, #8e8e93, #d6d6dc);
-      transform-origin: top center;
-      transform: rotate(-18deg);
+      top: 24px;
+      right: 23px;
+      width: 6px;
+      height: 78%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #ffffff 0%, #9e9ea8 48%, #d8d8e2 82%, #63636b 100%);
+      transform-origin: 50% 0%;
+      transform: rotate(-20deg);
       transition: transform 0.65s cubic-bezier(0.34, 1.3, 0.64, 1);
-      box-shadow: 2px 8px 14px rgba(0, 0, 0, 0.4);
+      box-shadow: 3px 10px 16px rgba(0, 0, 0, 0.55);
     }
 
-    .tonearm-arm::after {
+    /* Шелл (держатель иглы) с угловым выносом и иглой */
+    .tonearm-headshell {
+      position: absolute;
+      bottom: -8px;
+      left: -6px;
+      width: 18px;
+      height: 28px;
+      border-radius: 5px 5px 7px 7px;
+      background: linear-gradient(160deg, #3c3c43, #141418);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transform: rotate(24deg);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.65);
+    }
+
+    .tonearm-headshell::before {
       content: "";
       position: absolute;
-      bottom: -10px;
-      left: -6px;
-      width: 17px;
-      height: 28px;
-      border-radius: 5px;
-      background: #18181b;
-      transform: rotate(18deg);
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.45);
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 10px;
+      border-radius: 2px;
+      background: #ff2d55;
+      box-shadow: 0 0 6px rgba(255, 45, 85, 0.7);
+    }
+
+    .tonearm-headshell::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 5px;
+      width: 2px;
+      height: 6px;
+      background: #e5e5ea;
+      transform: rotate(15deg);
     }
 
     .tonearm-arm.active {
-      transform: rotate(22deg);
+      transform: rotate(20deg);
     }
 
     /* === КАССЕТНЫЙ ИНТЕРФЕЙС === */
     .cassette-stage {
       display: none;
       width: 100%;
+      min-width: 0;
       flex-direction: column;
       align-items: center;
       gap: 14px;
@@ -670,13 +755,16 @@
       border-color: rgba(255, 255, 255, 0.28);
     }
 
-    /* Нижний блок управления */
+    /* Нижний блок управления (защита от переполнения длинным текстом) */
     .player-bottom {
       display: flex;
       flex-direction: column;
       gap: 18px;
       flex-shrink: 0;
       padding-bottom: 6px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
 
     .track-header {
@@ -684,11 +772,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .track-meta {
       min-width: 0;
       flex: 1;
+      overflow: hidden;
     }
 
     .track-title {
@@ -731,6 +822,7 @@
 
     .progress-wrap {
       width: 100%;
+      min-width: 0;
     }
 
     .progress-bar {
@@ -766,6 +858,8 @@
       align-items: center;
       justify-content: space-between;
       padding: 4px 2px 6px;
+      min-width: 0;
+      width: 100%;
     }
 
     .ctrl-btn {
@@ -776,6 +870,7 @@
       cursor: pointer;
       display: grid;
       place-items: center;
+      flex-shrink: 0;
       transition: transform 0.14s ease, opacity 0.15s ease;
     }
 
@@ -1428,13 +1523,24 @@
       }
 
       .tonearm-base {
-        width: 46px;
-        height: 46px;
+        width: 54px;
+        height: 54px;
+      }
+
+      .tonearm-base::before {
+        inset: 10px;
+      }
+
+      .tonearm-counterweight {
+        top: -14px;
+        right: 19px;
+        width: 20px;
+        height: 18px;
       }
 
       .tonearm-arm {
-        top: 23px;
-        right: 24px;
+        top: 26px;
+        right: 26px;
         width: 7px;
       }
 
@@ -1520,7 +1626,7 @@
 
       .main-layout {
         display: grid;
-        grid-template-columns: 1.15fr 0.85fr;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
         align-items: center;
         gap: 36px;
       }
@@ -1600,14 +1706,19 @@
         <main class="stage">
           <div class="turntable" id="turntable">
             <div class="vinyl-glow"></div>
-            <div class="vinyl-disc" id="vinylDisc" title="Нажмите для Play/Pause">
-              <div class="vinyl-label" id="vinylLabel">
-                <div class="vinyl-hole"></div>
+            <div class="vinyl-disc-shell" id="vinylDiscShell">
+              <div class="vinyl-disc" id="vinylDisc" title="Нажмите для Play/Pause">
+                <div class="vinyl-label" id="vinylLabel">
+                  <div class="vinyl-hole"></div>
+                </div>
               </div>
             </div>
             <div class="tonearm-wrap" id="tonearmWrap">
+              <div class="tonearm-counterweight"></div>
               <div class="tonearm-base"></div>
-              <div class="tonearm-arm" id="tonearmArm"></div>
+              <div class="tonearm-arm" id="tonearmArm">
+                <div class="tonearm-headshell"></div>
+              </div>
             </div>
           </div>
 
@@ -2306,6 +2417,43 @@
       document.documentElement.style.setProperty('--c3', colors[2]);
     }
 
+    // Усиливаем насыщенность извлечённого цвета обложки
+    function boostSaturation(r, g, b, satBoost = 1.65, brightnessBoost = 1.15) {
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const max = Math.max(rn, gn, bn);
+      const min = Math.min(rn, gn, bn);
+      const l = (max + min) / 2;
+      let h = 0, s = 0;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+        else if (max === gn) h = (bn - rn) / d + 2;
+        else h = (rn - gn) / d + 4;
+        h /= 6;
+      }
+      s = Math.min(1, s * satBoost);
+      const hue2rgb = (p, q, t) => {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+      let ro, go, bo;
+      if (s === 0) {
+        ro = go = bo = l;
+      } else {
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        ro = hue2rgb(p, q, h + 1 / 3);
+        go = hue2rgb(p, q, h);
+        bo = hue2rgb(p, q, h - 1 / 3);
+      }
+      return `rgb(${Math.min(255, Math.round(ro * 255 * brightnessBoost))}, ${Math.min(255, Math.round(go * 255 * brightnessBoost))}, ${Math.min(255, Math.round(bo * 255 * brightnessBoost))})`;
+    }
+
     function extractCoverPalette(dataUrl) {
       return new Promise((resolve) => {
         if (!dataUrl) { resolve(GRAY_PALETTE); return; }
@@ -2327,16 +2475,13 @@
                   r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
                 }
               }
-              r = Math.min(255, Math.round((r / count) * 1.15));
-              g = Math.min(255, Math.round((g / count) * 1.15));
-              b = Math.min(255, Math.round((b / count) * 1.15));
-              return `rgb(${r}, ${g}, ${b})`;
+              return boostSaturation(r / count, g / count, b / count, 1.7, 1.15);
             };
 
             resolve([
-              sampleZone(0, 0, 12, 12),
-              sampleZone(12, 12, 24, 24),
-              sampleZone(4, 12, 20, 24)
+              sampleZone(0, 0, 14, 14),
+              sampleZone(10, 10, 24, 24),
+              sampleZone(4, 8, 20, 22)
             ]);
           } catch { resolve(GRAY_PALETTE); }
         };
@@ -2373,7 +2518,7 @@
           env[i] = rms;
           if (rms > maxVal) maxVal = rms;
         }
-        for (let i = 0; i < len; i++) env[i] = env[i] / maxVal;
+        for (let i = 0; i < len; i++) env[i] = Math.pow(env[i] / maxVal, 0.78);
         currentEnvelope = env;
         tempCtx.close().catch(() => {});
       } catch {}
@@ -2385,19 +2530,20 @@
       if (!document.hidden && isPlaying && !audioEl.paused) {
         if (currentEnvelope) {
           const idx = Math.floor(audioEl.currentTime * ENVELOPE_FPS);
-          target = currentEnvelope[idx] || 0.25;
+          target = currentEnvelope[idx] || 0.35;
         } else {
-          target = 0.35 + 0.3 * Math.sin(ts * 0.0035);
+          target = 0.45 + 0.38 * Math.sin(ts * 0.0042);
         }
       }
-      smoothEnergy += (target - smoothEnergy) * 0.18;
-      document.documentElement.style.setProperty('--pulse', (1 + smoothEnergy * 0.26).toFixed(3));
-      document.documentElement.style.setProperty('--glow', (0.42 + smoothEnergy * 0.52).toFixed(3));
+      smoothEnergy += (target - smoothEnergy) * 0.24;
+      document.documentElement.style.setProperty('--pulse', (1 + smoothEnergy * 0.38).toFixed(3));
+      document.documentElement.style.setProperty('--glow', (0.52 + smoothEnergy * 0.48).toFixed(3));
       requestAnimationFrame(animateLiveReactive);
     }
 
     const audioEl = document.getElementById('audioEl');
     const playerShell = document.getElementById('playerShell');
+    const vinylDiscShell = document.getElementById('vinylDiscShell');
     const vinylDisc = document.getElementById('vinylDisc');
     const cassetteDeck = document.getElementById('cassetteDeck');
     const cassetteSticker = document.getElementById('cassetteSticker');
@@ -2803,7 +2949,7 @@
 
     async function refreshColors() {
       if (!autoColor) {
-        setPalette([manualColor, manualColor, '#2c2c30']);
+        setPalette([manualColor, manualColor, '#1f1f26']);
         return;
       }
       if (currentIndex >= 0 && tracks[currentIndex] && tracks[currentIndex].cover) {
@@ -2842,7 +2988,28 @@
       updateCrackle();
     }
 
-    async function loadTrack(index, autoplay = false, restoreSec = 0) {
+    // Плавный переход пластинки при переключении трека
+    function animateVinylSwap(dir = 'next') {
+      if (!vinylDiscShell || playerMode !== 'vinyl') return;
+      const outClass = dir === 'prev' ? 'swap-out-prev' : 'swap-out-next';
+      vinylDiscShell.style.transition = 'none';
+      vinylDiscShell.classList.remove('swap-out-next', 'swap-out-prev');
+      vinylDiscShell.style.transform = dir === 'prev' ? 'translateX(-28px) rotate(-14deg) scale(0.94)' : 'translateX(28px) rotate(14deg) scale(0.94)';
+      vinylDiscShell.style.opacity = '0.25';
+      void vinylDiscShell.offsetWidth;
+      vinylDiscShell.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease';
+      vinylDiscShell.style.transform = 'translateX(0) rotate(0deg) scale(1)';
+      vinylDiscShell.style.opacity = '1';
+    }
+
+    async function loadTrack(index, autoplay = false, restoreSec = 0, swapDir = '') {
+      if (swapDir && vinylDiscShell && playerMode === 'vinyl') {
+        const outClass = swapDir === 'prev' ? 'swap-out-prev' : 'swap-out-next';
+        vinylDiscShell.style.transition = 'transform 0.2s ease, opacity 0.18s ease';
+        vinylDiscShell.classList.add(outClass);
+        await new Promise((r) => setTimeout(r, 170));
+      }
+
       audioEl.pause();
       if (currentObjectUrl) {
         URL.revokeObjectURL(currentObjectUrl);
@@ -2865,6 +3032,7 @@
         audioEl.src = getDemoWavUrl();
         refreshColors();
         renderPlaylist();
+        if (swapDir) animateVinylSwap(swapDir);
 
         if ('mediaSession' in navigator) {
           navigator.mediaSession.metadata = new MediaMetadata({
@@ -2891,6 +3059,7 @@
       cassetteSticker.style.backgroundImage = item.cover ? `url("${item.cover}")` : '';
       refreshColors();
       renderPlaylist();
+      if (swapDir) animateVinylSwap(swapDir);
 
       const blob = await getTrackBlob(item.id);
       if (!blob) return;
@@ -2954,9 +3123,9 @@
       if (shuffleOn && tracks.length > 1) {
         let r = currentIndex;
         while (r === currentIndex) r = Math.floor(Math.random() * tracks.length);
-        loadTrack(r, true);
+        loadTrack(r, true, 0, 'next');
       } else {
-        loadTrack((currentIndex + 1) % tracks.length, true);
+        loadTrack((currentIndex + 1) % tracks.length, true, 0, 'next');
       }
     }
 
@@ -2970,7 +3139,7 @@
         audioEl.currentTime = 0;
         return;
       }
-      loadTrack(currentIndex <= 0 ? tracks.length - 1 : currentIndex - 1, true);
+      loadTrack(currentIndex <= 0 ? tracks.length - 1 : currentIndex - 1, true, 0, 'prev');
     }
 
     function formatTime(sec) {
@@ -3055,7 +3224,8 @@
         `;
         row.addEventListener('click', (e) => {
           if (e.target.classList.contains('del-btn')) return;
-          loadTrack(idx, true);
+          const dir = idx < currentIndex ? 'prev' : 'next';
+          loadTrack(idx, true, 0, dir);
           closeDrawers();
         });
         row.querySelector('.del-btn').addEventListener('click', async () => {
