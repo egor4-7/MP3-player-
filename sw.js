@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vinylpod-pwa-v16';
+const CACHE_NAME = 'vinylpod-pwa-v17';
 const ASSETS = [
   './',
   './index.html',
