@@ -18,8 +18,6 @@
       --pulse: 1;
       --glow: 0.55;
       --vinyl-scale: 1;
-      --tape-left: 78px;
-      --tape-right: 44px;
       --text-main: #ffffff;
       --text-muted: rgba(255, 255, 255, 0.68);
       --safe-top: env(safe-area-inset-top, 16px);
@@ -153,7 +151,7 @@
       width: 100%;
       max-width: 430px;
       height: 100dvh;
-      padding: calc(var(--safe-top) + 10px) 24px calc(var(--safe-bottom) + 22px);
+      padding: calc(var(--safe-top) + 10px) 20px calc(var(--safe-bottom) + 22px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -164,31 +162,34 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       flex-shrink: 0;
       min-width: 0;
     }
 
     .top-bar h1 {
       margin: 0;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 700;
       letter-spacing: -0.4px;
       color: rgba(255, 255, 255, 0.94);
+      flex-shrink: 0;
     }
 
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       flex-shrink: 0;
+      min-width: 0;
     }
 
     .icon-btn {
       position: relative;
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.12);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -196,15 +197,8 @@
       place-items: center;
       cursor: pointer;
       color: #ffffff;
-      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .player-shell.glass-ui .icon-btn,
-    .player-shell.glass-ui .more-btn {
-      background: rgba(255, 255, 255, 0.16);
-      border-color: rgba(255, 255, 255, 0.28);
-      backdrop-filter: blur(22px) saturate(1.4);
-      -webkit-backdrop-filter: blur(22px) saturate(1.4);
+      flex-shrink: 0;
+      transition: transform 0.15s ease, background 0.15s ease;
     }
 
     .icon-btn:active {
@@ -215,13 +209,74 @@
     .icon-btn.eq-active::after {
       content: "";
       position: absolute;
-      top: 7px;
-      right: 7px;
+      top: 6px;
+      right: 6px;
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: #30d158;
       box-shadow: 0 0 6px #30d158;
+    }
+
+    /* Поиск внутри шторки «Моя музыка» (первое фото) */
+    .lib-search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 40px;
+      border-radius: 14px;
+      background: #f2f2f7;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 0 10px 0 36px;
+      flex-shrink: 0;
+    }
+
+    .lib-search-ico {
+      position: absolute;
+      left: 11px;
+      width: 16px;
+      height: 16px;
+      color: #8e8e93;
+      pointer-events: none;
+    }
+
+    .lib-search-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #1c1c1e;
+      font-size: 14px;
+      font-weight: 500;
+      outline: none;
+      padding-right: 4px;
+    }
+
+    .lib-search-input::placeholder {
+      color: #8e8e93;
+    }
+
+    .lib-search-clear {
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(142, 142, 147, 0.22);
+      color: #1c1c1e;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .lib-search-clear.hidden {
+      display: none;
+    }
+
+    .lib-search-clear svg {
+      width: 12px;
+      height: 12px;
     }
 
     .main-layout {
@@ -244,7 +299,6 @@
       overflow: visible;
     }
 
-    /* === ВИНИЛ И ПЛАВНЫЙ ПЕРЕХОД ПРИ СМЕНЕ ТРЕКА === */
     .turntable {
       position: relative;
       width: min(82vw, 326px);
@@ -360,7 +414,6 @@
       to { transform: rotate(360deg); }
     }
 
-    /* === ДИЗАЙН ИГЛОДЕРЖАТЕЛЯ (ТОНАРМА) === */
     .tonearm-wrap {
       position: absolute;
       top: 0%;
@@ -405,7 +458,7 @@
       top: -6px;
       right: 17px;
       width: 18px;
-      height: 14px;
+      height: 16px;
       border-radius: 4px;
       background: linear-gradient(90deg, #2b2b30, #686870 45%, #1d1d21);
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
@@ -466,16 +519,13 @@
       transform: rotate(20deg);
     }
 
-    /* ==========================================================================
-       2. РЕАЛИСТИЧНАЯ КОМПАКТ-КАССЕТА С ЖИВОЙ НАМОТКОЙ ПЛЁНКИ
-       ========================================================================== */
     .cassette-stage {
       display: none;
       width: 100%;
       min-width: 0;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
 
     .player-shell.mode-cassette .turntable {
@@ -492,116 +542,91 @@
 
     .cassette-deck {
       position: relative;
-      width: min(92vw, 372px);
-      aspect-ratio: 1.58 / 1;
-      border-radius: 16px;
+      width: min(90vw, 356px);
+      border-radius: 22px;
       background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.01) 18%, rgba(0, 0, 0, 0.35) 100%),
-        linear-gradient(145deg, #272221 0%, #1d1918 55%, #161312 100%);
+        linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(0, 0, 0, 0.35)),
+        linear-gradient(145deg, #27282e, #141518);
       box-shadow:
-        0 28px 60px rgba(0, 0, 0, 0.68),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.16),
-        inset 0 -3px 8px rgba(0, 0, 0, 0.85),
-        0 0 0 1.5px rgba(10, 9, 9, 0.9);
-      padding: 15px 22px 0;
+        0 26px 56px rgba(0, 0, 0, 0.62),
+        inset 0 1px 1px rgba(255, 255, 255, 0.18),
+        inset 0 -3px 10px rgba(0, 0, 0, 0.72);
+      padding: 15px 15px 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      cursor: pointer;
       overflow: hidden;
-    }
-
-    .cassette-deck::before,
-    .cassette-deck::after {
-      content: "";
-      position: absolute;
-      bottom: 24px;
-      width: 6px;
-      height: 28px;
-      background: #100e0e;
-      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.08);
-    }
-    .cassette-deck::before {
-      left: 0;
-      border-radius: 0 4px 4px 0;
-    }
-    .cassette-deck::after {
-      right: 0;
-      border-radius: 4px 0 0 4px;
     }
 
     .cassette-screw {
       position: absolute;
-      width: 12px;
-      height: 12px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #4a4544, #1c1918 75%);
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.1);
+      background: radial-gradient(circle at 35% 35%, #78787e, #242428);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85), 0 1px 1px rgba(255, 255, 255, 0.08);
       display: grid;
       place-items: center;
-      z-index: 5;
     }
-    .cassette-screw::before,
     .cassette-screw::after {
       content: "";
-      position: absolute;
-      background: #110f0f;
-      border-radius: 1px;
+      width: 6px;
+      height: 1.5px;
+      background: rgba(0, 0, 0, 0.65);
+      transform: rotate(28deg);
     }
-    .cassette-screw::before { width: 7px; height: 1.6px; transform: rotate(35deg); }
-    .cassette-screw::after  { width: 1.6px; height: 7px; transform: rotate(35deg); }
     .cassette-screw.tl { top: 8px; left: 8px; }
     .cassette-screw.tr { top: 8px; right: 8px; }
-    .cassette-screw.bl { bottom: 8px; left: 8px; }
-    .cassette-screw.br { bottom: 8px; right: 8px; }
+    .cassette-screw.bl { bottom: 32px; left: 8px; }
+    .cassette-screw.br { bottom: 32px; right: 8px; }
 
-    .cassette-paper-label {
+    .cassette-sticker {
       position: relative;
-      width: 100%;
-      height: 36px;
-      border-radius: 6px;
-      background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.08)),
-        #b8b3b0;
-      box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.55),
-        0 1px 3px rgba(0, 0, 0, 0.65);
-      padding: 4px 10px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--c1), var(--c2));
+      background-size: cover;
+      background-position: center;
+      padding: 10px 13px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+    }
+
+    .cassette-sticker::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(12, 12, 16, 0.36) 0%, rgba(12, 12, 16, 0.62) 100%);
+      pointer-events: none;
+    }
+
+    .cassette-header {
+      position: relative;
+      z-index: 1;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      overflow: hidden;
-    }
-
-    .cassette-paper-label::before {
-      content: "";
-      position: absolute;
-      left: 10px;
-      right: 10px;
-      bottom: 6px;
-      height: 1px;
-      background: rgba(35, 30, 30, 0.22);
-      pointer-events: none;
-    }
-
-    .cassette-side-tag {
       font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: #242020;
-      background: rgba(255, 255, 255, 0.45);
-      padding: 2px 5px;
-      border-radius: 3px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    .cassette-badge {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
       flex-shrink: 0;
     }
 
     .cassette-label-name {
       flex: 1;
       text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: #1f1b1b;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -609,207 +634,187 @@
 
     .cassette-window {
       position: relative;
-      width: 82%;
-      height: 76px;
-      margin: 7px auto 4px;
-      border-radius: 5px;
-      background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(0, 0, 0, 0.25) 100%),
-        radial-gradient(circle at 50% 50%, rgba(212, 200, 174, 0.85) 0%, rgba(168, 156, 134, 0.88) 100%);
-      border: 2px solid #121010;
-      box-shadow:
-        inset 0 3px 10px rgba(0, 0, 0, 0.65),
-        0 1px 0 rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-    }
-
-    .magnetic-tape-strand {
-      position: absolute;
-      bottom: 8px;
-      left: 16%;
-      right: 16%;
-      height: 3px;
-      background: linear-gradient(90deg, #241511, #4b2d24, #241511);
-      opacity: 0.85;
       z-index: 1;
-    }
-
-    .tape-reel-roll {
-      position: absolute;
-      top: 50%;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
+      width: 100%;
+      height: 66px;
+      border-radius: 11px;
       background:
-        repeating-radial-gradient(
-          circle at center,
-          #2c2220 0px,
-          #2c2220 1.5px,
-          #3b2e2b 2.5px,
-          #241b19 4px
-        );
-      box-shadow:
-        0 0 0 1.5px rgba(20, 15, 14, 0.85),
-        inset 0 0 8px rgba(0, 0, 0, 0.6);
-      display: grid;
-      place-items: center;
-      transition: width 0.35s linear, height 0.35s linear;
-      z-index: 2;
-    }
-
-    .tape-reel-roll.left {
-      left: 26%;
-      width: var(--tape-left);
-      height: var(--tape-left);
-    }
-
-    .tape-reel-roll.right {
-      left: 74%;
-      width: var(--tape-right);
-      height: var(--tape-right);
-    }
-
-    .cassette-hub {
-      position: relative;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: #e2e0de;
-      border: 2px solid #2b2625;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
-      display: grid;
-      place-items: center;
-      animation: spin 2.8s linear infinite;
-      animation-play-state: paused;
-      flex-shrink: 0;
-    }
-
-    .cassette-deck.playing .cassette-hub {
-      animation-play-state: running;
-    }
-
-    .cassette-hub::before {
-      content: "";
-      position: absolute;
-      inset: 2px;
-      border-radius: 50%;
-      background: conic-gradient(
-        from 215deg,
-        #d96b66 0deg 68deg,
-        transparent 68deg 360deg
-      );
-      -webkit-mask: radial-gradient(circle, transparent 11px, #000 12px);
-      mask: radial-gradient(circle, transparent 11px, #000 12px);
-    }
-
-    .hub-sprocket {
-      position: relative;
-      z-index: 2;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #231f1e;
-      border: 2.5px dashed #e2e0de;
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9);
-    }
-
-    .cassette-window-glare {
-      position: absolute;
-      inset: 0;
-      z-index: 4;
-      background: linear-gradient(125deg, rgba(255, 255, 255, 0.16) 0%, transparent 45%);
-      pointer-events: none;
-    }
-
-    .cassette-trapezoid {
-      position: relative;
-      width: 72%;
-      height: 36px;
-      margin: 4px auto 0;
-      background: linear-gradient(180deg, #25201f, #1a1615);
-      border-top: 1.5px solid rgba(255, 255, 255, 0.12);
-      border-left: 1.5px solid rgba(255, 255, 255, 0.08);
-      border-right: 1.5px solid rgba(255, 255, 255, 0.08);
-      border-radius: 8px 8px 0 0;
-      box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: space-evenly;
-      padding: 0 14px;
-    }
-
-    .cassette-pin-hole {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: #b5aba2;
-      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.7), 0 0 0 1.5px #110f0f;
-    }
-
-    .cassette-pin-hole.sm {
-      width: 9px;
-      height: 9px;
-      transform: translateY(-3px);
-    }
-
-    .cassette-keys {
-      width: min(92vw, 372px);
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.01) 45%, rgba(0, 0, 0, 0.35) 100%),
+        rgba(12, 12, 15, 0.92);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.9);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 4px;
+      padding: 0 18px;
+      overflow: hidden;
     }
 
-    .deck-key {
+    .tape-pack {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 132px;
+      height: 34px;
+      border-radius: 18px;
+      background: repeating-linear-gradient(
+        90deg,
+        #2d190f 0px,
+        #3b2215 2px,
+        #1e1009 4px
+      );
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .tape-spool {
+      position: relative;
+      z-index: 2;
       width: 48px;
       height: 48px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(255, 255, 255, 0.11);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: radial-gradient(circle, transparent 15px, #3b2316 16px, #211109 23px);
+      display: grid;
+      place-items: center;
+    }
+
+    .tape-hub {
+      width: 31px;
+      height: 31px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #f2f2f7, #b8b8c2);
+      border: 3px solid #18181c;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+      display: grid;
+      place-items: center;
+      animation: spin 3.2s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .cassette-deck.playing .tape-hub {
+      animation-play-state: running;
+    }
+
+    .tape-teeth {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2.5px dashed #18181c;
+    }
+
+    .tape-center-scale {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: rgba(255, 255, 255, 0.62);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .tape-ticks {
+      display: flex;
+      gap: 3px;
+      opacity: 0.65;
+    }
+    .tape-ticks i {
+      display: block;
+      width: 1px;
+      height: 6px;
+      background: #ffffff;
+    }
+
+    .cassette-line-info {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .cassette-bridge-well {
+      position: relative;
+      margin: 10px 14px 0;
+      height: 26px;
+      background: #0e0e11;
+      border-radius: 8px 8px 0 0;
+      box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 0 18px;
+    }
+
+    .cassette-capstan {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #c7c7cc;
+      box-shadow: 0 0 4px rgba(255, 255, 255, 0.25);
+    }
+
+    .cassette-guide-hole {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #252529;
+    }
+
+    .cassette-keys {
+      width: min(90vw, 356px);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 18px;
+      background: rgba(20, 20, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .deck-key {
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
       color: #ffffff;
       display: grid;
       place-items: center;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .deck-key.play-key {
-      width: 60px;
-      height: 60px;
-      background: rgba(255, 255, 255, 0.16);
-      border-color: rgba(255, 255, 255, 0.34);
-    }
-
-    .player-shell.glass-ui .deck-key {
-      background: rgba(255, 255, 255, 0.15);
-      border-color: rgba(255, 255, 255, 0.34);
-      backdrop-filter: blur(22px) saturate(1.45);
-      -webkit-backdrop-filter: blur(22px) saturate(1.45);
-    }
-
-    .player-shell.glass-ui .deck-key.play-key {
-      background: rgba(255, 255, 255, 0.22);
-      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
     }
 
     .deck-key:active {
-      transform: scale(0.88);
-      background: rgba(255, 255, 255, 0.24);
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), inset 0 2px 5px rgba(0, 0, 0, 0.5);
     }
 
     .deck-key.subtle {
-      color: rgba(255, 255, 255, 0.62);
+      color: rgba(255, 255, 255, 0.52);
     }
 
     .deck-key.subtle.active {
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.55);
-      background: rgba(255, 255, 255, 0.22);
+      color: #ff2d55;
+      border-color: rgba(255, 45, 85, 0.5);
+      background: rgba(255, 45, 85, 0.16);
     }
 
-    /* Нижний блок управления */
+    .deck-key.play-key {
+      background: linear-gradient(180deg, #ff4569, #d91e43);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
     .player-bottom {
       display: flex;
       flex-direction: column;
@@ -861,10 +866,8 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: none;
       background: rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       color: #ffffff;
       display: grid;
       place-items: center;
@@ -913,68 +916,39 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 2px 6px;
+      padding: 4px 2px 6px;
       min-width: 0;
       width: 100%;
     }
 
     .ctrl-btn {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(255, 255, 255, 0.11);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      border: none;
+      background: none;
       color: #ffffff;
-      padding: 0;
+      padding: 8px;
       cursor: pointer;
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      transition: transform 0.14s ease, opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .ctrl-btn#playBtn {
-      width: 60px;
-      height: 60px;
-      background: rgba(255, 255, 255, 0.16);
-      border-color: rgba(255, 255, 255, 0.34);
-    }
-
-    .player-shell.glass-ui .ctrl-btn {
-      background: rgba(255, 255, 255, 0.15);
-      border-color: rgba(255, 255, 255, 0.34);
-      backdrop-filter: blur(22px) saturate(1.45);
-      -webkit-backdrop-filter: blur(22px) saturate(1.45);
-    }
-
-    .player-shell.glass-ui .ctrl-btn#playBtn {
-      background: rgba(255, 255, 255, 0.22);
-      border-color: rgba(255, 255, 255, 0.45);
+      transition: transform 0.14s ease, opacity 0.15s ease;
     }
 
     .ctrl-btn:active {
-      transform: scale(0.88);
-      background: rgba(255, 255, 255, 0.24);
+      transform: scale(0.84);
     }
 
     .ctrl-btn.subtle {
-      color: rgba(255, 255, 255, 0.62);
+      color: rgba(255, 255, 255, 0.52);
     }
 
     .ctrl-btn.subtle.active {
       color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.55);
-      background: rgba(255, 255, 255, 0.22);
     }
 
-    /* Шторки / Модальные окна */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.42);
+      background: rgba(0, 0, 0, 0.48);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
@@ -1001,7 +975,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, color 0.25s ease;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 31;
       overflow-y: auto;
     }
@@ -1015,49 +989,11 @@
       color: #ffffff;
     }
 
-    .player-shell.glass-ui ~ .drawer {
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(28px) saturate(1.65);
-      -webkit-backdrop-filter: blur(28px) saturate(1.65);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
-    }
-
-    .player-shell.glass-ui ~ .drawer.eq-drawer {
-      background: rgba(34, 34, 38, 0.76);
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.18);
-    }
-
-    .player-shell.glass-ui ~ .drawer .mode-segment,
-    .player-shell.glass-ui ~ .drawer .import-box,
-    .player-shell.glass-ui ~ .drawer .fx-panel,
-    .player-shell.glass-ui ~ .drawer .track-item {
-      background: rgba(255, 255, 255, 0.48);
-    }
-
-    .player-shell.glass-ui ~ .drawer .mode-opt.active,
-    .player-shell.glass-ui ~ .drawer .preset-list {
-      background: rgba(255, 255, 255, 0.82);
-    }
-
-    .player-shell.glass-ui ~ .drawer .room-pill {
-      background: rgba(255, 255, 255, 0.65);
-      color: #1c1c1e;
-    }
-
-    .player-shell.glass-ui ~ .drawer .room-pill.active {
-      background: rgba(10, 132, 255, 0.42);
-      color: #ffffff;
-      border-color: rgba(10, 132, 255, 0.75);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-
     .drawer-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-shrink: 0;
     }
 
     .drawer-header h2 {
@@ -1240,7 +1176,7 @@
     .effect-sub {
       font-size: 12px;
       line-height: 1.38;
-      color: #6e6e73;
+      color: #8e8e93;
       margin: 0;
     }
 
@@ -1275,18 +1211,16 @@
       color: #1c1c1e;
       font-size: 12px;
       font-weight: 600;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 99px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
     }
 
     .room-pill.active {
       background: rgba(10, 132, 255, 0.34);
       color: #ffffff;
-      border-color: rgba(10, 132, 255, 0.72);
-      box-shadow: 0 2px 10px rgba(10, 132, 255, 0.25);
+      border-color: rgba(10, 132, 255, 0.65);
     }
 
     .preset-list {
@@ -1311,7 +1245,6 @@
       justify-content: space-between;
       border-bottom: 1px solid rgba(0, 0, 0, 0.06);
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .preset-list-item:last-child {
@@ -1320,8 +1253,8 @@
 
     .preset-list-item.active {
       font-weight: 700;
+      background: rgba(10, 132, 255, 0.34);
       color: #ffffff;
-      background: rgba(10, 132, 255, 0.36);
     }
 
     .preset-list-item .check {
@@ -1373,15 +1306,16 @@
     }
 
     .mode-opt.active {
-      background: #ffffff;
-      color: #1c1c1e;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      background: rgba(10, 132, 255, 0.34);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(10, 132, 255, 0.22);
     }
 
     .upload-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
+      flex-shrink: 0;
     }
 
     .upload-btn {
@@ -1406,6 +1340,7 @@
       padding: 12px 14px;
       border-radius: 16px;
       background: #f5f5f7;
+      flex-shrink: 0;
     }
 
     .import-box.active {
@@ -1471,7 +1406,7 @@
 
     .setting-val {
       font-size: 13px;
-      color: #6e6e73;
+      color: #8e8e93;
       font-variant-numeric: tabular-nums;
     }
 
@@ -1481,7 +1416,7 @@
 
     .offline-note {
       font-size: 12px;
-      color: #6e6e73;
+      color: #8e8e93;
       text-align: center;
       padding-top: 4px;
     }
@@ -1607,7 +1542,7 @@
 
     .track-item-artist {
       font-size: 13px;
-      color: #6e6e73;
+      color: #8e8e93;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1616,15 +1551,12 @@
     .del-btn {
       border: none;
       background: none;
-      color: #6e6e73;
+      color: #8e8e93;
       font-size: 18px;
       padding: 4px 8px;
       cursor: pointer;
     }
 
-    /* ==========================================================================
-       АДАПТАЦИЯ ПОД iPad
-       ========================================================================== */
     @media (min-width: 768px) {
       .app {
         max-width: 660px;
@@ -1645,8 +1577,8 @@
       }
 
       .turntable {
-        width: min(60vw, 440px);
-        height: min(60vw, 440px);
+        width: min(62vw, 450px);
+        height: min(62vw, 450px);
       }
 
       .tonearm-base {
@@ -1662,7 +1594,7 @@
         top: -6px;
         right: 19px;
         width: 20px;
-        height: 16px;
+        height: 18px;
       }
 
       .tonearm-arm {
@@ -1678,35 +1610,25 @@
 
       .cassette-deck,
       .cassette-keys {
-        width: min(66vw, 470px);
-      }
-
-      .cassette-paper-label {
-        height: 44px;
+        width: min(64vw, 460px);
       }
 
       .cassette-window {
-        height: 98px;
+        height: 86px;
       }
 
-      .cassette-hub {
-        width: 56px;
-        height: 56px;
+      .tape-spool {
+        width: 60px;
+        height: 60px;
       }
 
-      .hub-sprocket {
-        width: 28px;
-        height: 28px;
+      .tape-hub {
+        width: 40px;
+        height: 40px;
       }
 
       .deck-key {
-        width: 54px;
-        height: 54px;
-      }
-
-      .deck-key.play-key {
-        width: 68px;
-        height: 68px;
+        height: 52px;
       }
 
       .player-bottom {
@@ -1734,16 +1656,6 @@
         padding: 6px 12px 10px;
       }
 
-      .ctrl-btn {
-        width: 54px;
-        height: 54px;
-      }
-
-      .ctrl-btn#playBtn {
-        width: 68px;
-        height: 68px;
-      }
-
       .drawer {
         top: 50%;
         bottom: auto;
@@ -1755,7 +1667,7 @@
         opacity: 0;
         pointer-events: none;
         box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
-        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, background 0.25s ease;
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
       }
 
       .drawer.open {
@@ -1765,32 +1677,36 @@
       }
     }
 
+    /* Альбомная ориентация на iPad / планшетах: опускаем управление пониже и сдвигаем вправо от тонарма */
     @media (min-width: 768px) and (orientation: landscape) {
       .app {
-        max-width: 980px;
-        padding: calc(var(--safe-top) + 14px) 36px calc(var(--safe-bottom) + 24px);
+        max-width: 1160px;
+        padding: calc(var(--safe-top) + 14px) 44px calc(var(--safe-bottom) + 28px);
       }
 
       .main-layout {
         display: grid;
-        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-        align-items: center;
-        gap: 36px;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+        align-items: stretch;
+        gap: 44px;
       }
 
       .stage {
-        justify-content: center;
-        padding-left: 36px;
-        padding-top: 12px;
+        align-items: center;
+        justify-content: flex-start;
+        padding-left: 24px;
+        padding-top: 16px;
       }
 
       .turntable {
-        width: min(40vw, 62vh, 420px);
-        height: min(40vw, 62vh, 420px);
+        width: min(41vw, 62vh, 430px);
+        height: min(41vw, 62vh, 430px);
       }
 
       .cassette-stage {
-        align-items: center;
+        align-self: center;
+        align-items: flex-start;
+        padding-left: 36px;
       }
 
       .cassette-deck,
@@ -1799,12 +1715,15 @@
       }
 
       .player-bottom {
-        gap: 22px;
-        padding-bottom: 0;
+        align-self: flex-end;
+        width: 100%;
+        padding-left: 36px;
+        padding-bottom: 18px;
+        gap: 20px;
       }
 
       .controls-row {
-        padding: 6px 0 0;
+        padding: 4px 0 0;
       }
     }
   </style>
@@ -1876,41 +1795,46 @@
               <span class="cassette-screw bl"></span>
               <span class="cassette-screw br"></span>
 
-              <div class="cassette-paper-label">
-                <span class="cassette-side-tag">SIDE A</span>
-                <span class="cassette-label-name" id="cassetteLabelText">Pink Ocean</span>
-                <span class="cassette-side-tag">C-90</span>
-              </div>
+              <div class="cassette-sticker" id="cassetteSticker">
+                <div class="cassette-header">
+                  <span class="cassette-badge">SIDE A</span>
+                  <span class="cassette-label-name" id="cassetteLabelText">Pink Ocean</span>
+                  <span class="cassette-badge">TYPE I</span>
+                </div>
 
-              <div class="cassette-window">
-                <div class="magnetic-tape-strand"></div>
-
-                <div class="tape-reel-roll left" id="leftTapeRoll">
-                  <div class="cassette-hub" id="leftSpool">
-                    <div class="hub-sprocket"></div>
+                <div class="cassette-window">
+                  <div class="tape-pack" id="tapePack"></div>
+                  <div class="tape-spool">
+                    <div class="tape-hub" id="leftSpool"><div class="tape-teeth"></div></div>
+                  </div>
+                  <div class="tape-center-scale">
+                    <span>STEREO</span>
+                    <div class="tape-ticks">
+                      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    </div>
+                  </div>
+                  <div class="tape-spool">
+                    <div class="tape-hub" id="rightSpool"><div class="tape-teeth"></div></div>
                   </div>
                 </div>
 
-                <div class="tape-reel-roll right" id="rightTapeRoll">
-                  <div class="cassette-hub" id="rightSpool">
-                    <div class="hub-sprocket"></div>
-                  </div>
+                <div class="cassette-line-info">
+                  <span>120µs EQ • NORMAL BIAS</span>
+                  <span id="cassetteSpeedLabel">STOP</span>
                 </div>
-
-                <div class="cassette-window-glare"></div>
               </div>
 
-              <div class="cassette-trapezoid">
-                <span class="cassette-pin-hole"></span>
-                <span class="cassette-pin-hole sm"></span>
-                <span class="cassette-pin-hole sm"></span>
-                <span class="cassette-pin-hole"></span>
+              <div class="cassette-bridge-well">
+                <span class="cassette-guide-hole"></span>
+                <span class="cassette-capstan"></span>
+                <span class="cassette-capstan"></span>
+                <span class="cassette-guide-hole"></span>
               </div>
             </div>
 
             <div class="cassette-keys" role="group" aria-label="Управление кассетой">
               <button class="deck-key subtle" id="deckRepeatBtn" aria-label="Повтор">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="17 1 21 5 17 9"></polyline>
                   <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
                   <polyline points="7 23 3 19 7 15"></polyline>
@@ -1918,22 +1842,22 @@
                 </svg>
               </button>
               <button class="deck-key" id="deckPrevBtn" aria-label="Назад">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/>
                 </svg>
               </button>
               <button class="deck-key play-key" id="deckPlayBtn" aria-label="Воспроизвести или пауза">
-                <svg id="deckPlayIcon" width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
+                <svg id="deckPlayIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M8 5v14l11-7z"/>
                 </svg>
               </button>
               <button class="deck-key" id="deckNextBtn" aria-label="Вперёд">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/>
                 </svg>
               </button>
               <button class="deck-key subtle" id="deckShuffleBtn" aria-label="Перемешать">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="16 3 21 3 21 8"></polyline>
                   <line x1="4" y1="20" x2="21" y2="3"></line>
                   <polyline points="21 16 21 21 16 21"></polyline>
@@ -1970,7 +1894,7 @@
 
           <div class="controls-row">
             <button class="ctrl-btn subtle" id="repeatBtn" aria-label="Повтор трека">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="17 1 21 5 17 9"></polyline>
                 <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
                 <polyline points="7 23 3 19 7 15"></polyline>
@@ -1979,25 +1903,25 @@
             </button>
 
             <button class="ctrl-btn" id="prevBtn" aria-label="Предыдущий">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/>
               </svg>
             </button>
 
             <button class="ctrl-btn" id="playBtn" aria-label="Воспроизвести">
-              <svg id="playIcon" width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
+              <svg id="playIcon" width="46" height="46" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M8 5v14l11-7z"/>
               </svg>
             </button>
 
             <button class="ctrl-btn" id="nextBtn" aria-label="Следующий">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/>
               </svg>
             </button>
 
             <button class="ctrl-btn subtle" id="shuffleBtn" aria-label="Перемешать">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="16 3 21 3 21 8"></polyline>
                 <line x1="4" y1="20" x2="21" y2="3"></line>
                 <polyline points="21 16 21 21 16 21"></polyline>
@@ -2085,6 +2009,20 @@
       <button class="upload-btn secondary" id="folderTrigger">📁 Папка</button>
     </div>
 
+    <div class="lib-search-box" id="libSearchBox">
+      <svg class="lib-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="libSearchInput" class="lib-search-input" placeholder="Поиск по трекам и исполнителям..." autocomplete="off" />
+      <button type="button" id="libSearchClear" class="lib-search-clear hidden" aria-label="Очистить поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
     <div class="import-box" id="importBox">
       <div class="import-top">
         <span id="importText">Импорт: 0 / 0</span>
@@ -2118,14 +2056,6 @@
           <span class="setting-val" id="vinylScaleVal">100%</span>
         </div>
         <input type="range" class="size-slider" id="vinylScaleSlider" min="75" max="125" step="1" value="100" />
-      </div>
-
-      <div class="setting-row">
-        <span>Полупрозрачный блюр</span>
-        <label class="switch">
-          <input type="checkbox" id="glassToggle" checked />
-          <span class="slider"></span>
-        </label>
       </div>
 
       <div class="setting-row">
@@ -2695,7 +2625,9 @@
     const vinylDiscShell = document.getElementById('vinylDiscShell');
     const vinylDisc = document.getElementById('vinylDisc');
     const cassetteDeck = document.getElementById('cassetteDeck');
+    const cassetteSticker = document.getElementById('cassetteSticker');
     const cassetteLabelText = document.getElementById('cassetteLabelText');
+    const cassetteSpeedLabel = document.getElementById('cassetteSpeedLabel');
     const leftSpool = document.getElementById('leftSpool');
     const rightSpool = document.getElementById('rightSpool');
     const tonearmArm = document.getElementById('tonearmArm');
@@ -2714,6 +2646,8 @@
     const deckRepeatBtn = document.getElementById('deckRepeatBtn');
     const deckShuffleBtn = document.getElementById('deckShuffleBtn');
     const openEqTopBtn = document.getElementById('openEqTop');
+    const libSearchInput = document.getElementById('libSearchInput');
+    const libSearchClear = document.getElementById('libSearchClear');
 
     let tracks = [];
     let currentIndex = -1;
@@ -2725,7 +2659,6 @@
     let manualColor = localStorage.getItem('vp_color') || '#a689e1';
     let playerMode = localStorage.getItem('vp_mode') || 'vinyl';
     let vinylScale = Number(localStorage.getItem('vp_vinyl_scale')) || 100;
-    let glassBlurEnabled = localStorage.getItem('vp_glass') !== '0';
 
     let audioCtx = null;
     let mediaSourceNode = null;
@@ -3107,24 +3040,17 @@
       }
     }
 
-    function updateTapeReels(playing) {
-      const ratio = audioEl.duration ? Math.min(1, Math.max(0, audioEl.currentTime / audioEl.duration)) : 0.25;
-      const isTablet = window.innerWidth >= 768;
-      const minRoll = isTablet ? 62 : 48;
-      const span = isTablet ? 46 : 36;
-
-      const leftDiam = (minRoll + (1 - ratio) * span).toFixed(1) + 'px';
-      const rightDiam = (minRoll + ratio * span).toFixed(1) + 'px';
-      document.documentElement.style.setProperty('--tape-left', leftDiam);
-      document.documentElement.style.setProperty('--tape-right', rightDiam);
-
+    function updateSpoolSpeeds(playing) {
       if (!playing) {
-        leftSpool.style.animationDuration = '2.8s';
-        rightSpool.style.animationDuration = '2.8s';
+        cassetteSpeedLabel.textContent = 'STOP';
+        leftSpool.style.animationDuration = '3.2s';
+        rightSpool.style.animationDuration = '3.2s';
         return;
       }
-      leftSpool.style.animationDuration = (3.4 - ratio * 1.6).toFixed(2) + 's';
-      rightSpool.style.animationDuration = (1.8 + ratio * 1.6).toFixed(2) + 's';
+      cassetteSpeedLabel.textContent = 'PLAY';
+      const ratio = audioEl.duration ? Math.min(1, Math.max(0, audioEl.currentTime / audioEl.duration)) : 0.35;
+      leftSpool.style.animationDuration = (2.2 + ratio * 2.6).toFixed(2) + 's';
+      rightSpool.style.animationDuration = (4.6 - ratio * 2.4).toFixed(2) + 's';
     }
 
     function setPlayUI(playing) {
@@ -3133,7 +3059,7 @@
       vinylDisc.classList.toggle('playing', playing);
       cassetteDeck.classList.toggle('playing', playing);
       tonearmArm.classList.toggle('active', playing);
-      updateTapeReels(playing);
+      updateSpoolSpeeds(playing);
 
       const iconSvg = playing
         ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'
@@ -3177,6 +3103,7 @@
         trackArtist.textContent = 'VinylPod Demo';
         cassetteLabelText.textContent = 'VinylPod Demo — Pink Ocean';
         vinylLabel.style.backgroundImage = '';
+        cassetteSticker.style.backgroundImage = '';
         progressBar.value = 0;
         currentTimeEl.textContent = '0:00';
         durationTimeEl.textContent = '0:09';
@@ -3184,7 +3111,6 @@
         audioEl.src = getDemoWavUrl();
         refreshColors();
         renderPlaylist();
-        updateTapeReels(false);
         if (swapDir) animateVinylSwap(swapDir);
 
         if ('mediaSession' in navigator) {
@@ -3209,9 +3135,9 @@
       trackArtist.textContent = item.artist;
       cassetteLabelText.textContent = `${item.artist} — ${item.title}`;
       vinylLabel.style.backgroundImage = item.cover ? `url("${item.cover}")` : '';
+      cassetteSticker.style.backgroundImage = item.cover ? `url("${item.cover}")` : '';
       refreshColors();
       renderPlaylist();
-      updateTapeReels(false);
       if (swapDir) animateVinylSwap(swapDir);
 
       const blob = await getTrackBlob(item.id);
@@ -3222,10 +3148,7 @@
 
       if (restoreSec > 0) {
         audioEl.addEventListener('loadedmetadata', () => {
-          if (restoreSec < audioEl.duration) {
-            audioEl.currentTime = restoreSec;
-            updateTapeReels(false);
-          }
+          if (restoreSec < audioEl.duration) audioEl.currentTime = restoreSec;
         }, { once: true });
       }
 
@@ -3293,7 +3216,6 @@
       }
       if (audioEl.currentTime > 3) {
         audioEl.currentTime = 0;
-        updateTapeReels(isPlaying);
         return;
       }
       loadTrack(currentIndex <= 0 ? tracks.length - 1 : currentIndex - 1, true, 0, 'prev');
@@ -3315,7 +3237,7 @@
       if (currentIndex >= 0) {
         localStorage.setItem('vp_last_time', String(Math.floor(audioEl.currentTime)));
       }
-      if (!document.hidden) updateTapeReels(isPlaying);
+      if (isPlaying && !document.hidden) updateSpoolSpeeds(true);
     });
 
     audioEl.addEventListener('ended', () => {
@@ -3330,7 +3252,6 @@
     progressBar.addEventListener('input', () => {
       if (audioEl.duration) {
         audioEl.currentTime = (progressBar.value / 100) * audioEl.duration;
-        updateTapeReels(isPlaying);
       }
     });
 
@@ -3361,15 +3282,58 @@
       navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
     }
 
+    // Поиск по списку в шторке «Моя музыка» с кнопкой очистки (✕)
+    function syncLibSearchClear() {
+      if (!libSearchInput || !libSearchClear) return;
+      libSearchClear.classList.toggle('hidden', libSearchInput.value.trim().length === 0);
+    }
+
+    if (libSearchInput) {
+      libSearchInput.addEventListener('input', () => {
+        syncLibSearchClear();
+        renderPlaylist();
+      });
+    }
+
+    if (libSearchClear && libSearchInput) {
+      libSearchClear.addEventListener('click', () => {
+        libSearchInput.value = '';
+        syncLibSearchClear();
+        renderPlaylist();
+        libSearchInput.focus();
+      });
+    }
+
     function renderPlaylist() {
-      libraryTitle.textContent = tracks.length ? `Моя музыка (${tracks.length})` : 'Моя музыка';
+      const query = (libSearchInput ? libSearchInput.value : '').trim().toLowerCase();
+      const filtered = tracks
+        .map((t, idx) => ({ t, idx }))
+        .filter(({ t }) => {
+          if (!query) return true;
+          return (
+            (t.title || '').toLowerCase().includes(query) ||
+            (t.artist || '').toLowerCase().includes(query) ||
+            (t.fileName || '').toLowerCase().includes(query)
+          );
+        });
+
+      libraryTitle.textContent = query
+        ? `Моя музыка (${filtered.length} / ${tracks.length})`
+        : (tracks.length ? `Моя музыка (${tracks.length})` : 'Моя музыка');
+
       trackListEl.innerHTML = '';
       if (!tracks.length) {
-        trackListEl.innerHTML = '<div style="text-align:center;color:#6e6e73;font-size:13px;padding:18px 0;">Пока пусто. Нажмите «+ Файлы MP3» или «📁 Папка».</div>';
+        trackListEl.innerHTML = '<div style="text-align:center;color:#8e8e93;font-size:13px;padding:18px 0;">Пока пусто. Нажмите «+ Файлы MP3» или «Папка».</div>';
         return;
       }
+
+      if (!filtered.length) {
+        trackListEl.innerHTML = '<div style="text-align:center;color:#8e8e93;font-size:13px;padding:18px 0;">По запросу ничего не найдено.</div>';
+        return;
+      }
+
       const frag = document.createDocumentFragment();
-      tracks.forEach((t, idx) => {
+      filtered.forEach(({ t, idx }) => {
         const row = document.createElement('div');
         row.className = 'track-item' + (idx === currentIndex ? ' active' : '');
         row.innerHTML = `
@@ -3679,7 +3643,6 @@
       });
       document.getElementById('vinylScaleRow').style.display = playerMode === 'vinyl' ? 'flex' : 'none';
       document.getElementById('armSettingRow').style.display = playerMode === 'vinyl' ? 'flex' : 'none';
-      if (playerMode === 'cassette') updateTapeReels(isPlaying);
     }
 
     document.querySelectorAll('.mode-opt').forEach((btn) => {
@@ -3696,17 +3659,6 @@
 
     document.getElementById('vinylScaleSlider').addEventListener('input', (e) => {
       applyVinylScale(e.target.value);
-    });
-
-    function applyGlassBlur(enabled) {
-      glassBlurEnabled = Boolean(enabled);
-      playerShell.classList.toggle('glass-ui', glassBlurEnabled);
-      document.getElementById('glassToggle').checked = glassBlurEnabled;
-      localStorage.setItem('vp_glass', glassBlurEnabled ? '1' : '0');
-    }
-
-    document.getElementById('glassToggle').addEventListener('change', (e) => {
-      applyGlassBlur(e.target.checked);
     });
 
     function updateManualColorUI() {
@@ -3774,6 +3726,9 @@
       closeDrawers();
       libraryDrawer.classList.add('open');
       backdrop.classList.add('open');
+      if (libSearchInput) {
+        setTimeout(() => libSearchInput.focus(), 140);
+      }
     }
 
     document.getElementById('openEqTop').addEventListener('click', () => {
@@ -3805,12 +3760,9 @@
     document.getElementById('nextBtn').addEventListener('click', nextTrack);
     document.getElementById('prevBtn').addEventListener('click', prevTrack);
 
-    window.addEventListener('resize', () => updateTapeReels(isPlaying));
-
     (async () => {
       applyPlayerMode(playerMode);
       applyVinylScale(vinylScale);
-      applyGlassBlur(glassBlurEnabled);
       syncEQUIFromState();
       syncEffectsUI();
       if (anyAudioProcessorActive()) openEqTopBtn.classList.add('eq-active');
