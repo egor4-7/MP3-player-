@@ -113,21 +113,21 @@
       width: 100%;
       max-width: 430px;
       height: 100dvh;
-      padding: calc(var(--safe-top) + 10px) 24px calc(var(--safe-bottom) + 22px);
+      padding: calc(var(--safe-top) + 10px) 20px calc(var(--safe-bottom) + 22px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       min-width: 0;
     }
 
-    .top-bar { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; min-width: 0; }
-    .top-bar h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.4px; color: rgba(255, 255, 255, 0.94); }
-    .top-actions { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; min-width: 0; }
+    .top-bar h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; color: rgba(255, 255, 255, 0.94); flex-shrink: 0; }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .icon-btn {
       position: relative;
-      width: 40px;
-      height: 40px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.18);
       background: rgba(255, 255, 255, 0.12);
@@ -137,19 +137,95 @@
       place-items: center;
       cursor: pointer;
       color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
       transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
+    .offline-pill-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .offline-pill-btn.strict-on {
+      background: rgba(48, 209, 88, 0.22);
+      border-color: rgba(48, 209, 88, 0.65);
+      color: #a9f5bc;
+    }
+
+    .offline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff9f0a;
+    }
+
+    .offline-pill-btn.cached .offline-dot,
+    .offline-pill-btn.strict-on .offline-dot {
+      background: #30d158;
+      box-shadow: 0 0 6px #30d158;
+    }
+
     .player-shell.glass-ui .icon-btn,
-    .player-shell.glass-ui .more-btn {
+    .player-shell.glass-ui .more-btn,
+    .player-shell.glass-ui .offline-pill-btn {
       background: rgba(255, 255, 255, 0.16);
       border-color: rgba(255, 255, 255, 0.28);
       backdrop-filter: blur(22px) saturate(1.4);
       -webkit-backdrop-filter: blur(22px) saturate(1.4);
     }
 
-    .icon-btn:active { transform: scale(0.9); background: rgba(255, 255, 255, 0.22); }
-    .icon-btn.eq-active::after { content: ""; position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: #30d158; box-shadow: 0 0 6px #30d158; }
+    .icon-btn:active,
+    .offline-pill-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.22); }
+    .icon-btn.eq-active::after { content: ""; position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: #30d158; box-shadow: 0 0 6px #30d158; }
+
+    .info-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 45;
+    }
+
+    .info-modal-backdrop.open { display: flex; }
+
+    .info-modal {
+      width: 100%;
+      max-width: 420px;
+      max-height: 80dvh;
+      overflow-y: auto;
+      border-radius: 24px;
+      background: #242428;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 18px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .info-modal h3 { margin: 0; font-size: 17px; }
+    .info-modal p, .info-modal li { margin: 0; font-size: 13px; line-height: 1.45; color: rgba(255, 255, 255, 0.84); }
+    .info-modal ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
 
     .lib-search-box {
       position: relative;
@@ -584,8 +660,9 @@
     @media (min-width: 768px) {
       .app { max-width: 660px; padding: calc(var(--safe-top) + 18px) 40px calc(var(--safe-bottom) + 34px); }
       .top-bar h1 { font-size: 26px; }
-      .top-actions { gap: 12px; }
-      .icon-btn { width: 46px; height: 46px; }
+      .top-actions { gap: 10px; }
+      .icon-btn { width: 44px; height: 44px; }
+      .offline-pill-btn { height: 44px; padding: 0 14px; font-size: 12px; }
       .turntable { width: min(60vw, 440px); height: min(60vw, 440px); }
       .tonearm-base { width: 54px; height: 54px; }
       .tonearm-base::before { inset: 10px; }
@@ -642,6 +719,11 @@
       <header class="top-bar">
         <h1>VinylPod</h1>
         <div class="top-actions">
+          <button type="button" class="offline-pill-btn" id="offlineModeBtn" title="Режим работы из кэша">
+            <span class="offline-dot"></span>
+            <span id="offlineBtnText">Офлайн</span>
+          </button>
+          <button type="button" class="icon-btn" id="openOfflineInfoBtn" aria-label="Информация об офлайн-режиме" title="Когда нужен интернет">i</button>
           <button class="icon-btn" id="openEqTop" aria-label="Эквалайзер" title="Эквалайзер">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
               <line x1="6" y1="4" x2="6" y2="20"></line>
@@ -748,6 +830,30 @@
           </div>
         </section>
       </div>
+    </div>
+  </div>
+
+  <!-- Окно информации «i» об офлайн-режиме и кэше -->
+  <div class="info-modal-backdrop" id="offlineInfoModal">
+    <div class="info-modal">
+      <div class="drawer-header">
+        <h3>Офлайн-режим и кэш</h3>
+        <button type="button" class="del-btn" id="closeOfflineInfoBtn" style="color:#fff;">✕</button>
+      </div>
+      <p>Локальные треки хранятся в <b>IndexedDB</b>, а интерфейс — в кэше <b>Service Worker (sw.js)</b>. Режим «Для чтения» браузера для плеера не используется, так как он предназначен только для текстовых статей.</p>
+      <p><b>В каких случаях требуется интернет:</b></p>
+      <ul>
+        <li>Первое открытие страницы или загрузка нового обновления сайта (когда меняется версия кэша в <code>sw.js</code>).</li>
+        <li>Переход по внешним ссылкам (например, кнопка «Поддержать» открывает CloudTips в браузере).</li>
+        <li>Если браузер / iOS очистил кэш сайта или вы открыли приложение в режиме «Частный доступ / Инкогнито».</li>
+      </ul>
+      <p><b>Как работать без интернета с последнего кэша:</b></p>
+      <ul>
+        <li>Откройте плеер хотя бы один раз с интернетом, чтобы <code>sw.js</code> сохранил свежий кэш, и добавьте треки через «+ Файлы MP3» или «Папка».</li>
+        <li>Добавьте страницу «На экран „Домой“» для запуска как PWA.</li>
+        <li>Нажмите кнопку <b>«Офлайн»</b> в шапке, чтобы включить работу строго из локального кэша без сетевых запросов.</li>
+      </ul>
+      <div id="cacheStatusSummary" class="effect-sub" style="color:rgba(255,255,255,0.68);"></div>
     </div>
   </div>
 
@@ -955,14 +1061,68 @@
   <audio id="audioEl" playsinline></audio>
 
   <script>
+    const offlineModeBtn = document.getElementById('offlineModeBtn');
+    const offlineBtnText = document.getElementById('offlineBtnText');
+    const openOfflineInfoBtn = document.getElementById('openOfflineInfoBtn');
+    const offlineInfoModal = document.getElementById('offlineInfoModal');
+    const closeOfflineInfoBtn = document.getElementById('closeOfflineInfoBtn');
+    const cacheStatusSummary = document.getElementById('cacheStatusSummary');
+
+    let strictOfflineCacheMode = localStorage.getItem('vp_strict_offline') === '1';
+    let swRegistered = false;
+
+    async function refreshOfflineIndicator() {
+      let cacheKeysCount = 0;
+      if ('caches' in window) {
+        try {
+          const names = await caches.keys();
+          cacheKeysCount = names.length;
+        } catch {}
+      }
+      const hasCache = swRegistered || cacheKeysCount > 0;
+      offlineModeBtn.classList.toggle('cached', hasCache);
+      offlineModeBtn.classList.toggle('strict-on', strictOfflineCacheMode);
+      offlineBtnText.textContent = strictOfflineCacheMode ? 'Офлайн: кэш' : 'Офлайн';
+      if (cacheStatusSummary) {
+        cacheStatusSummary.textContent =
+          `SW: ${swRegistered ? 'активен' : 'не активен'} · Кэшей: ${cacheKeysCount} · Режим только из кэша: ${strictOfflineCacheMode ? 'включён' : 'выключен'}`;
+      }
+    }
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').then(() => {
-          const st = document.getElementById('offlineStatus');
-          if (st) st.textContent = 'Готово к работе без интернета';
-        }).catch(() => {});
+        navigator.serviceWorker.register('./sw.js')
+          .then((reg) => {
+            swRegistered = Boolean(reg);
+            const st = document.getElementById('offlineStatus');
+            if (st) st.textContent = 'Готово к работе без интернета';
+            refreshOfflineIndicator();
+          })
+          .catch(() => refreshOfflineIndicator());
       });
     }
+
+    offlineModeBtn.addEventListener('click', async () => {
+      strictOfflineCacheMode = !strictOfflineCacheMode;
+      localStorage.setItem('vp_strict_offline', strictOfflineCacheMode ? '1' : '0');
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({
+          type: 'SET_STRICT_OFFLINE',
+          enabled: strictOfflineCacheMode
+        });
+      }
+      await refreshOfflineIndicator();
+    });
+
+    openOfflineInfoBtn.addEventListener('click', async () => {
+      await refreshOfflineIndicator();
+      offlineInfoModal.classList.add('open');
+    });
+
+    closeOfflineInfoBtn.addEventListener('click', () => offlineInfoModal.classList.remove('open'));
+    offlineInfoModal.addEventListener('click', (e) => {
+      if (e.target === offlineInfoModal) offlineInfoModal.classList.remove('open');
+    });
 
     const DB_NAME = 'VinylPodOfflineDB', DB_VER = 2, META_STORE = 'meta', BLOB_STORE = 'blobs';
     let db = null;
@@ -1366,7 +1526,6 @@
       rightSpool.style.animationDuration = (1.8 + ratio * 1.6).toFixed(2) + 's';
     }
 
-    // Бегущая строка для наклейки кассеты, названия трека и исполнителя
     function updateElementMarquee(box, innerId, activeClass = 'marquee-active', shiftVar = '--marquee-shift', durVar = '--marquee-dur', minDur = 7, maxDur = 18, padPx = 12, centerIfFits = false) {
       const inner = document.getElementById(innerId);
       if (!box || !inner) return;
@@ -1780,6 +1939,7 @@
     (async () => {
       applyPlayerMode(playerMode); applyGlassBlur(glassBlurEnabled);
       syncEQUIFromState(); syncEffectsUI();
+      await refreshOfflineIndicator();
       if (anyAudioProcessorActive()) openEqTopBtn.classList.add('eq-active');
       document.getElementById('autoColorToggle').checked = autoColor; updateManualColorUI();
       if (localStorage.getItem('vp_blur') === '0') { document.getElementById('blurToggle').checked = false; playerShell.classList.add('no-blur'); }
