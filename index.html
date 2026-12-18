@@ -372,6 +372,16 @@
     .cassette-deck.fx-out[data-fx="eject"] { transform: translate3d(var(--cassette-x),calc(var(--cassette-y) - 45% * var(--fx-sign)),0) scale(calc(var(--cassette-scale)*.9)); opacity: 0; }
     .cassette-deck.fx-in[data-fx="eject"]  { transform: translate3d(var(--cassette-x),calc(var(--cassette-y) + 45% * var(--fx-sign)),0) scale(calc(var(--cassette-scale)*.9)); opacity: 0; }
     .cassette-deck.fx-out[data-fx="fade"], .cassette-deck.fx-in[data-fx="fade"] { opacity: 0; filter: blur(10px); transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale)*.96)); }
+    /* Доп. анимация переворота кассеты при смене стороны (SIDE A ↔ SIDE B) */
+    .cassette-deck.fx-side-flip {
+      animation: vpSideFlip 0.72s cubic-bezier(.34,1.2,.64,1);
+    }
+    @keyframes vpSideFlip {
+      0% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(var(--cassette-scale)) perspective(1000px) rotateY(0deg); }
+      48% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale)*.93)) perspective(1000px) rotateY(90deg); opacity: .75; }
+      52% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale)*.93)) perspective(1000px) rotateY(-90deg); opacity: .75; }
+      100% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(var(--cassette-scale)) perspective(1000px) rotateY(0deg); opacity: 1; }
+    }
     @media (orientation: landscape) {
       .cassette-deck { width: min(clamp(290px, 40vw, 380px), calc((100dvh - 200px) * 1.56)); }
       .cassette-keys { width: clamp(290px, 40vw, 380px); }
@@ -430,7 +440,7 @@
                   <linearGradient id="inkG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".94" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
                   <clipPath id="innerClip"><rect x="16" y="16" width="608" height="378" rx="10"/></clipPath>
                   <mask id="inkMask1" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="410"><rect class="ink-rect" id="inkRect" x="120" y="64" width="470" height="76" fill="url(#inkG)"/></mask>
-                  <mask id="inkMask2" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="410"><rect class="ink-rect ink2" id="inkRect2" x="56" y="244" width="534" height="46" fill="url(#inkG)"/></mask>
+                  <mask id="inkMask2" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="410"><rect class="ink-rect ink2" id="inkRect2" x="56" y="240" width="534" height="52" fill="url(#inkG)"/></mask>
                   <g id="hubArt">
                     <circle r="58" fill="url(#hubG)" stroke="#8f8c82" stroke-width="2"/>
                     <circle r="38" fill="#57544d"/><circle r="32" fill="#2d2b27" opacity=".5"/>
@@ -607,6 +617,7 @@
       <div class="setting-row"><span>Свой цвет фона</span><div class="color-dots" id="colorDots"><input type="color" id="colorPicker" value="#8c7ae6" /></div></div>
       <div class="setting-row"><span>Виниловый рычаг</span><label class="switch"><input type="checkbox" id="armToggle" checked /><span class="slider"></span></label></div>
       <div class="setting-row"><span>Анимация кассеты</span><label class="switch"><input type="checkbox" id="cassAnimToggle" checked /><span class="slider"></span></label></div>
+      <div class="setting-row"><span>Переворот кассеты (SIDE A/B)</span><label class="switch"><input type="checkbox" id="cassFlipSideToggle" checked /><span class="slider green"></span></label></div>
       <div class="setting-row col" id="cassStyleRow">
         <div class="setting-row-head"><span>Смена трека (кассета)</span><span class="setting-val" id="cassStyleVal">Перемотка</span></div>
         <div class="pills-scroll" id="cassStylePills">
@@ -616,7 +627,7 @@
           <button type="button" class="room-pill" data-fx="slide">Сдвиг</button>
           <button type="button" class="room-pill" data-fx="fade">Растворение</button>
         </div>
-        <p class="effect-sub">Перемотка: катушки крутятся вперёд/назад, плёнка перематывается. Название заново «пишется» от руки.</p>
+        <p class="effect-sub">Перемотка: катушки крутятся вперёд/назад, плёнка перематывается. Если включён тумблер «Переворот кассеты (SIDE A/B)», при смене стороны добавляется 3D-переворот.</p>
       </div>
       <div class="setting-row">
         <span>Треск винила</span>
@@ -702,6 +713,10 @@
       <div class="vp-faq-section">
         <details><summary>Как выделить несколько треков?</summary><p>Удерживайте любой трек в Библиотеке — откроется панель выбора, «Выделить все», «Удалить» и «Удалить все».</p></details>
         <details><summary>Работает ли предпросмотр без MP3?</summary><p>Да, встроенный демо-синтезатор запускается автоматически при нажатии Play.</p></details>
+        <details><summary>Сохранится ли музыка при обновлении?</summary><p>Да, треки и обложки лежат в локальной базе IndexedDB браузера и не удаляются при обновлении кэша приложения (главное — не очищать «Данные сайта»).</p></details>
+        <details><summary>Почему не слышен треск винила?</summary><p>Проверьте, что включён тумблер «Треск винила», ползунок не на 0%, а сам трек играет (на iOS при паузе или в тихом режиме звук может глушиться).</p></details>
+        <details><summary>Зачем нужна кнопка «Офлайн: кэш»?</summary><p>Она переводит приложение в строгий офлайн-режим: оболочка и ресурсы отдаются только из локального кэша. Перед установкой обновления её лучше временно выключить.</p></details>
+        <details><summary>Как включить переворот кассеты (SIDE A/B)?</summary><p>Переключите интерфейс на «Кассета» и включите тумблер «Переворот кассеты (SIDE A/B)» в настройках. При смене стороны кассета плавно перевернётся в 3D.</p></details>
         <div class="vp-social-grid">
           <button type="button" class="vp-social-btn" id="vpTgBtn">Telegram @egor23u</button>
           <button type="button" class="vp-social-btn" id="vpThBtn">Threads @egor1999u</button>
@@ -787,6 +802,8 @@
   <script>
     const VP_VER = '1.3.0-beta.2';
     const SEEN_KEY = 'vp_whats_new_seen_v126';
+    const AUTO_KEY = 'vp_auto_updates_enabled';
+    const RELOAD_GUARD_KEY = 'vp_sw_reloaded_url';
     const DB_NAME = 'VinylPodOfflineDB';
     const $ = (id) => document.getElementById(id);
     const audioEl = $('audioEl');
@@ -1007,7 +1024,7 @@
       delNode.delayTime.value = 0.16; delFb.gain.value = 0.28; delWet.gain.value = delOn ? 0.3 : 0;
     };
 
-    const applyCrackleGain = () => { if (crackleGain && audioCtx) crackleGain.gain.setTargetAtTime((crackleLevel / 100) * 0.45, audioCtx.currentTime, 0.02); };
+    const applyCrackleGain = () => { if (crackleGain && audioCtx) crackleGain.gain.setTargetAtTime((crackleLevel / 100) * 0.9, audioCtx.currentTime, 0.02); };
     const updateCrackle = () => {
       const on = $('crackleToggle').checked;
       $('crackleControls').classList.toggle('active', on);
@@ -1016,8 +1033,16 @@
       if (on && isPlaying && !document.hidden) {
         ensureCtx();
         if (!crackleNode) {
-          const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate), d = buf.getChannelData(0);
-          for (let i = 0; i < d.length; i++) d[i] = Math.random() > 0.997 ? (Math.random() * 2 - 1) * 0.45 : (Math.random() * 2 - 1) * 0.015;
+          const sr = audioCtx.sampleRate;
+          const buf = audioCtx.createBuffer(1, sr * 3, sr);
+          const d = buf.getChannelData(0);
+          let lp = 0;
+          for (let i = 0; i < d.length; i++) {
+            const white = Math.random() * 2 - 1;
+            lp = lp * 0.92 + white * 0.08;
+            const pop = Math.random() > 0.9965 ? (Math.random() * 2 - 1) * 0.95 : 0;
+            d[i] = lp * 0.08 + pop;
+          }
           crackleNode = audioCtx.createBufferSource(); crackleNode.buffer = buf; crackleNode.loop = true;
           crackleGain = audioCtx.createGain(); crackleNode.connect(crackleGain); crackleGain.connect(audioCtx.destination); crackleNode.start();
         }
@@ -1118,7 +1143,7 @@
       const extra = Math.ceil(inner.scrollWidth - box.clientWidth);
       if (extra > 4) { inner.style.setProperty('--marquee-shift', `${extra + 12}px`); inner.style.setProperty('--marquee-dur', `${Math.max(7, Math.min(18, (extra + 12) / 28 + 5)).toFixed(1)}s`); void inner.offsetWidth; inner.classList.add('marquee-active'); }
     };
-    const refreshMarquees = () => requestAnimationFrame(() => { checkMarquee('trackTitle', 'vpMarquee_title'); checkMarquee('trackArtist', 'vpMarquee_artist'); checkMarquee('cassetteLabelText', 'cassetteLabelInner'); });
+    const refreshMarquees = () => requestAnimationFrame(() => { checkMarquee('trackTitle', 'vpMarquee_title'); checkMarquee('trackArtist', 'vpMarquee_artist'); });
 
     const flipCassetteSide = () => { cassetteSide = cassetteSide === 'A' ? 'B' : 'A'; $('cassetteSideTag').textContent = `SIDE ${cassetteSide}`; };
 
@@ -1316,8 +1341,9 @@
     offBtn.onclick = () => { strictOff = !strictOff; localStorage.setItem('vp_strict_offline', strictOff ? '1' : '0'); sendStrict(); paintOff(); };
     paintOff();
 
-    // ===== Контракт обновлений ПО =====
+    // ===== Контракт обновлений ПО (без авто-активации на холодном старте) =====
     let vpManifest = null, vpPendingVersion = '', vpWaitingWorker = null, vpInstalling = false;
+    const isAutoUpdateEnabled = () => localStorage.getItem(AUTO_KEY) !== '0';
     const parseSemver = (v = '') => {
       const clean = String(v).trim().replace(/^v/i, '');
       const [core, pre = ''] = clean.split('-');
@@ -1427,17 +1453,18 @@
       if ('serviceWorker' in navigator) {
         const reg = await navigator.serviceWorker.getRegistration().catch(() => null);
         const worker = vpWaitingWorker || reg?.waiting;
-        const guardKey = 'vp_sw_reloaded_url';
-        if (worker && sessionStorage.getItem(guardKey) !== worker.scriptURL) {
+        if (worker) {
           controllerChanged = await new Promise((resolve) => {
             const t = setTimeout(() => resolve(false), 1800);
             navigator.serviceWorker.addEventListener('controllerchange', () => {
               clearTimeout(t);
-              sessionStorage.setItem(guardKey, worker.scriptURL || '');
+              sessionStorage.setItem(RELOAD_GUARD_KEY, worker.scriptURL || '');
               resolve(true);
             }, { once: true });
             worker.postMessage({ type: 'SKIP_WAITING' });
           });
+          vpWaitingWorker = null;
+          reg?.update?.().catch(() => {});
         }
       }
       setInstallProgress(100, 'Готово');
@@ -1451,10 +1478,9 @@
     const betaToggle = $('vpBetaUpdateToggle'), autoToggle = $('vpAutoUpdateToggle');
     const savedBeta = localStorage.getItem('vp_beta_updates_enabled');
     if (savedBeta !== null) betaToggle.checked = savedBeta === '1';
-    const savedAuto = localStorage.getItem('vp_auto_updates_enabled');
-    if (savedAuto !== null) autoToggle.checked = savedAuto === '1';
+    autoToggle.checked = isAutoUpdateEnabled();
     betaToggle.onchange = () => { localStorage.setItem('vp_beta_updates_enabled', betaToggle.checked ? '1' : '0'); renderUpdateSection(false); };
-    autoToggle.onchange = () => { localStorage.setItem('vp_auto_updates_enabled', autoToggle.checked ? '1' : '0'); };
+    autoToggle.onchange = () => { localStorage.setItem(AUTO_KEY, autoToggle.checked ? '1' : '0'); };
     $('vpCheckUpdateBtn').onclick = () => checkSoftwareUpdate(true);
     $('vpCloseCheckBtn').onclick = $('vpCheckOkBtn').onclick = () => $('vpCheckModal').classList.remove('open');
     $('vpCheckInstallBtn').onclick = confirmSoftwareUpdate;
@@ -1471,6 +1497,11 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         sendStrict();
+        const ctrlUrl = navigator.serviceWorker.controller?.scriptURL || '';
+        if (ctrlUrl && sessionStorage.getItem(RELOAD_GUARD_KEY) === ctrlUrl) return;
+        if (ctrlUrl) sessionStorage.setItem(RELOAD_GUARD_KEY, ctrlUrl);
+        vpWaitingWorker = null;
+        renderUpdateSection(false);
         if (localStorage.getItem(SEEN_KEY) !== '1.2.6') wnModal.classList.add('open');
       });
       window.addEventListener('load', () => {
@@ -1484,12 +1515,14 @@
               if (nw.state === 'installed' && navigator.serviceWorker.controller) { vpWaitingWorker = nw; renderUpdateSection(false); }
             });
           });
+          if (isAutoUpdateEnabled()) reg.update().catch(() => {});
         }).catch(() => {});
       });
     }
 
-    // ===== Кассета: катушки, «рукописная» надпись, анимации смены трека =====
+    // ===== Кассета: катушки, авто-подбор / 2 строки, доп. переворот SIDE A/B =====
     let cassAnim = localStorage.getItem('vp_cass_anim') !== '0';
+    let cassFlipSide = localStorage.getItem('vp_cass_flip_side') !== '0';
     let cassStyle = localStorage.getItem('vp_cass_style') || 'rewind';
     const CASS_STYLES = { rewind: 'Перемотка', flip: 'Переворот', eject: 'Вставка', slide: 'Сдвиг', fade: 'Растворение' };
     if (!CASS_STYLES[cassStyle]) cassStyle = 'rewind';
@@ -1503,28 +1536,82 @@
       requestAnimationFrame(step);
     });
     const drawInk = () => ['inkRect', 'inkRect2'].forEach((id) => { const r = $(id); r.classList.remove('drawing'); void r.getBoundingClientRect(); if (cassAnim) r.classList.add('drawing'); });
-    const fitSvgText = (el, full, max, base, min) => {
-      el.textContent = full; let sz = base; el.setAttribute('font-size', sz);
-      while (el.getComputedTextLength() > max && sz > min) { sz -= 2; el.setAttribute('font-size', sz); }
-      let tx = full;
-      while (tx.length > 3 && el.getComputedTextLength() > max) { tx = tx.slice(0, -2); el.textContent = tx.trimEnd() + '…'; }
+
+    const fitSvgText = (el, full, max, base, min, baseY, xPos) => {
+      const text = String(full || '').trim();
+      el.innerHTML = '';
+      el.setAttribute('y', baseY);
+      el.textContent = text;
+      let sz = base;
+      el.setAttribute('font-size', sz);
+      while (el.getComputedTextLength() > max && sz > min) {
+        sz -= 2;
+        el.setAttribute('font-size', sz);
+      }
+      if (el.getComputedTextLength() <= max) return;
+
+      // Если всё равно длинно — аккуратно переносим на 2 строчки
+      const words = text.split(/\s+/);
+      let line1 = '', line2 = '';
+      if (words.length > 1) {
+        for (const w of words) {
+          const test = line1 ? `${line1} ${w}` : w;
+          el.textContent = test;
+          if (!line1 || el.getComputedTextLength() <= max) line1 = test;
+          else line2 = line2 ? `${line2} ${w}` : w;
+        }
+      } else {
+        const mid = Math.ceil(text.length / 2);
+        line1 = text.slice(0, mid);
+        line2 = text.slice(mid);
+      }
+      const ns = 'http://www.w3.org/2000/svg';
+      const twoSize = Math.max(min - 2, Math.round(base * 0.62));
+      const lineGap = Math.round(twoSize * 1.15);
+      el.textContent = '';
+      el.setAttribute('font-size', twoSize);
+      const t1 = document.createElementNS(ns, 'tspan');
+      t1.setAttribute('x', xPos);
+      t1.setAttribute('y', baseY - Math.round(lineGap * 0.45));
+      t1.textContent = line1;
+      const t2 = document.createElementNS(ns, 'tspan');
+      t2.setAttribute('x', xPos);
+      t2.setAttribute('dy', lineGap);
+      t2.textContent = line2;
+      el.appendChild(t1);
+      el.appendChild(t2);
+      // Обрезаем вторую строку с многоточием, если и она шире окна
+      while (t2.textContent.length > 3 && t2.getComputedTextLength() > max) {
+        t2.textContent = t2.textContent.slice(0, -2).trimEnd() + '…';
+      }
     };
+
     const refitCassette = () => {
       if (!$('cassetteStage').offsetParent) return;
-      fitSvgText($('cassTitle'), cassLabel.title, 440, 36, 16);
-      fitSvgText($('cassArtist'), cassLabel.artist, 520, 28, 14);
+      fitSvgText($('cassTitle'), cassLabel.title, 440, 36, 20, 102, 128);
+      fitSvgText($('cassArtist'), cassLabel.artist, 516, 28, 16, 277, 66);
     };
     const setCassetteLabel = (t) => {
       cassLabel = { title: t.title || '', artist: t.artist || '' };
       $('cassTitle').style.opacity = ''; $('cassArtist').style.opacity = '';
-      $('cassTitle').textContent = cassLabel.title; $('cassArtist').textContent = cassLabel.artist;
       refitCassette(); drawInk(); spoolP = 0; if (!spoolLock) drawSpool(0);
     };
     const cassFx = async (dir, swap) => {
       const d = cassetteDeck;
       if (!cassAnim || playerMode !== 'cassette' || fxBusy) { swap(); return; }
-      fxBusy = true; d.dataset.fx = cassStyle; d.dataset.dir = dir;
+      fxBusy = true;
       try {
+        if (cassFlipSide) {
+          d.classList.remove('fx-side-flip');
+          void d.offsetWidth;
+          d.classList.add('fx-side-flip');
+          await wait(340);
+          swap();
+          await wait(380);
+          d.classList.remove('fx-side-flip');
+          return;
+        }
+        d.dataset.fx = cassStyle; d.dataset.dir = dir;
         if (cassStyle === 'rewind') {
           d.classList.add('fx-wind'); $('windTag').textContent = dir === 'prev' ? '◀◀' : '▶▶';
           $('cassTitle').style.opacity = 0; $('cassArtist').style.opacity = 0;
@@ -1540,15 +1627,17 @@
           void d.offsetWidth; d.style.transition = ''; d.classList.remove('fx-in');
           await wait(480);
         }
-      } finally { spoolLock = false; fxBusy = false; d.classList.remove('fx-wind', 'fx-out', 'fx-in'); }
+      } finally { spoolLock = false; fxBusy = false; d.classList.remove('fx-wind', 'fx-out', 'fx-in', 'fx-side-flip'); }
     };
     $('cassAnimToggle').checked = cassAnim;
+    $('cassFlipSideToggle').checked = cassFlipSide;
     const paintCassStyleUI = () => {
       $('cassStyleRow').style.opacity = cassAnim ? 1 : .45;
       $('cassStyleVal').textContent = CASS_STYLES[cassStyle];
       document.querySelectorAll('#cassStylePills .room-pill').forEach((b) => b.classList.toggle('active', b.dataset.fx === cassStyle));
     };
     $('cassAnimToggle').onchange = (e) => { cassAnim = e.target.checked; localStorage.setItem('vp_cass_anim', cassAnim ? '1' : '0'); paintCassStyleUI(); drawInk(); };
+    $('cassFlipSideToggle').onchange = (e) => { cassFlipSide = e.target.checked; localStorage.setItem('vp_cass_flip_side', cassFlipSide ? '1' : '0'); showToast(cassFlipSide ? 'Переворот стороны включён' : 'Переворот стороны выключен'); };
     document.querySelectorAll('#cassStylePills .room-pill').forEach((b) => b.onclick = () => { cassStyle = b.dataset.fx; localStorage.setItem('vp_cass_style', cassStyle); paintCassStyleUI(); showToast('Смена трека: ' + CASS_STYLES[cassStyle]); });
     paintCassStyleUI();
 
@@ -1561,7 +1650,7 @@
       applyGraph();
       refreshMarquees();
       renderUpdateSection(false);
-      if (autoToggle.checked) checkSoftwareUpdate(false);
+      if (isAutoUpdateEnabled()) checkSoftwareUpdate(false);
       if (localStorage.getItem(SEEN_KEY) !== '1.2.6') setTimeout(() => wnModal.classList.add('open'), 350);
     })();
   </script>
