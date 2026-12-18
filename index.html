@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="VinylPod" />
   <meta name="theme-color" content="#16161a" />
-  <title>VinylPod v1.3.0-beta.1 — Офлайн Плеер</title>
+  <title>VinylPod v1.3.0-beta.2 — Офлайн Плеер</title>
   <style>
     :root {
       --c1: #8c7ae6; --c2: #f78fb3; --c3: #3a3a40;
@@ -219,7 +219,7 @@
     .mode-opt.active { background: #ff2d55; color: #fff; }
     .del-btn { border: 0; background: none; color: #6e6e73; font-size: 18px; cursor: pointer; }
 
-    /* ===== Раздел «Обновление ПО» (0% -> 100% + контрастная плашка успеха) ===== */
+    /* ===== Раздел «Обновление ПО» ===== */
     .vp-update-card {
       margin-top: 10px; padding: 14px; border-radius: 18px;
       background: rgba(0,0,0,.04); border: 1px solid rgba(0,0,0,.08);
@@ -231,7 +231,7 @@
     .vp-update-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .vp-update-title { font-size: 15px; font-weight: 700; }
     .vp-update-sub { font-size: 12px; opacity: .78; margin-top: 2px; }
-    .vp-status-line { font-size: 12.5px; font-weight: 700; color: #15803d; }
+    .vp-status-line { font-size: 12.5px; font-weight: 700; color: #15803d; margin-top: 4px; }
     .player-shell.glass-ui ~ .drawer .vp-status-line { color: #86efac; }
     .vp-changelog-box { padding: 10px 12px; border-radius: 14px; background: rgba(0,0,0,.08); }
     .player-shell.glass-ui ~ .drawer .vp-changelog-box { background: rgba(0,0,0,.24); }
@@ -649,7 +649,7 @@
         <div class="vp-update-head">
           <div>
             <div class="vp-update-title">Обновление ПО</div>
-            <div class="vp-update-sub" id="vpUpdateMeta">Версия 1.3.0-beta.1 • Проверка...</div>
+            <div class="vp-update-sub" id="vpUpdateMeta">Версия 1.3.0-beta.2 • Проверка...</div>
             <div class="vp-status-line" id="vpUpdateStatus">У вас новейшее ПО</div>
           </div>
           <button type="button" class="vp-chip-btn" id="vpCheckUpdateBtn">Проверить</button>
@@ -675,7 +675,7 @@
           <span aria-hidden="true">›</span>
         </button>
 
-        <button type="button" class="vp-confirm-btn" id="vpConfirmInstallBtn" disabled>
+        <button type="button" class="vp-confirm-btn" id="vpConfirmInstallBtn" style="display:none;" disabled>
           Подтвердить обновление ПО
         </button>
 
@@ -710,6 +710,20 @@
       </div>
     </div>
   </aside>
+
+  <div class="vp-modal-backdrop" id="vpCheckModal">
+    <div class="vp-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;" id="vpCheckModalTitle">Проверка обновлений</h3>
+        <button type="button" class="del-btn" style="color:#fff;" id="vpCloseCheckBtn">✕</button>
+      </div>
+      <p style="margin:0;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.88);" id="vpCheckModalText">У вас новейшее ПО.</p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
+        <button type="button" class="vp-chip-btn" id="vpCheckOkBtn">Понятно</button>
+        <button type="button" class="save-pos-btn" id="vpCheckInstallBtn" style="display:none;">Подтвердить обновление ПО</button>
+      </div>
+    </div>
+  </div>
 
   <div class="vp-modal-backdrop" id="vpHistoryModal">
     <div class="vp-modal">
@@ -771,7 +785,7 @@
   <audio id="audioEl" playsinline></audio>
 
   <script>
-    const VP_VER = '1.3.0-beta.1';
+    const VP_VER = '1.3.0-beta.2';
     const SEEN_KEY = 'vp_whats_new_seen_v126';
     const DB_NAME = 'VinylPodOfflineDB';
     const $ = (id) => document.getElementById(id);
@@ -1302,7 +1316,7 @@
     offBtn.onclick = () => { strictOff = !strictOff; localStorage.setItem('vp_strict_offline', strictOff ? '1' : '0'); sendStrict(); paintOff(); };
     paintOff();
 
-    // ===== Контракт обновлений ПО (version.json + SW + 0..100% + галочка) =====
+    // ===== Контракт обновлений ПО =====
     let vpManifest = null, vpPendingVersion = '', vpWaitingWorker = null, vpInstalling = false;
     const parseSemver = (v = '') => {
       const clean = String(v).trim().replace(/^v/i, '');
@@ -1332,7 +1346,13 @@
         badge.textContent = String(count);
       } else if (badge) badge.remove();
     };
-    const renderUpdateSection = () => {
+    const openCheckModal = (title, text, canInstall) => {
+      $('vpCheckModalTitle').textContent = title;
+      $('vpCheckModalText').textContent = text;
+      $('vpCheckInstallBtn').style.display = canInstall ? '' : 'none';
+      $('vpCheckModal').classList.add('open');
+    };
+    const renderUpdateSection = (showModal = false) => {
       const isBeta = Boolean($('vpBetaUpdateToggle')?.checked);
       const ch = vpManifest?.[isBeta ? 'beta' : 'stable'] || vpManifest?.stable;
       const ver = ch?.version || VP_VER;
@@ -1342,31 +1362,37 @@
 
       const newer = ch?.version ? isNewerVersion(ch.version, VP_VER) : false;
       vpPendingVersion = newer ? ch.version : '';
+      const canInstall = Boolean(vpWaitingWorker || newer);
 
-      const statusEl = $('vpUpdateStatus');
+      let statusText = 'У вас новейшее ПО';
+      if (vpWaitingWorker) statusText = 'Готово к установке (ожидает перезапуск)';
+      else if (newer) statusText = `Доступно обновление ${isBeta ? 'Beta ' : ''}v${ch.version}`;
+
+      $('vpUpdateStatus').textContent = statusText;
       const confirmBtn = $('vpConfirmInstallBtn');
-      if (vpWaitingWorker) {
-        statusEl.textContent = 'Готово к установке (ожидает перезапуск)';
-        confirmBtn.disabled = false;
-      } else if (newer) {
-        statusEl.textContent = `Доступно обновление ${isBeta ? 'Beta ' : ''}v${ch.version}`;
-        confirmBtn.disabled = false;
-      } else {
-        statusEl.textContent = 'У вас новейшее ПО';
-        confirmBtn.disabled = true;
-      }
-
+      confirmBtn.style.display = canInstall ? '' : 'none';
+      confirmBtn.disabled = !canInstall;
       setSettingsBadge((newer ? 1 : 0) + (vpWaitingWorker ? 1 : 0));
+
+      if (showModal) {
+        openCheckModal(
+          canInstall ? 'Найдено обновление' : 'Проверка обновлений',
+          canInstall ? `${statusText} (${fmtDate(ch?.updatedAt)}).` : 'У вас новейшее ПО.',
+          canInstall
+        );
+      }
     };
-    const checkSoftwareUpdate = async () => {
+    const checkSoftwareUpdate = async (showModal = false) => {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 5000);
       try {
         const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal });
-        if (!res.ok) return;
+        if (!res.ok) { if (showModal) openCheckModal('Проверка обновлений', 'Не удалось загрузить version.json.', false); return; }
         vpManifest = await res.json();
-        renderUpdateSection();
-      } catch {} finally { clearTimeout(timer); }
+        renderUpdateSection(showModal);
+      } catch {
+        if (showModal) openCheckModal('Проверка обновлений', 'Нет сети — показано текущее состояние.', false);
+      } finally { clearTimeout(timer); }
     };
     const setInstallProgress = (pct, stage) => {
       const c = Math.max(0, Math.min(100, Math.round(pct)));
@@ -1376,6 +1402,7 @@
     };
     const confirmSoftwareUpdate = async () => {
       if (vpInstalling) return;
+      $('vpCheckModal').classList.remove('open');
       vpInstalling = true;
       const isBeta = Boolean($('vpBetaUpdateToggle')?.checked);
       const channel = isBeta ? 'beta' : 'stable';
@@ -1418,7 +1445,7 @@
       requestAnimationFrame(() => pill.classList.add('show'));
       await new Promise((r) => setTimeout(r, 950));
       if (controllerChanged) window.location.reload();
-      else { vpInstalling = false; renderUpdateSection(); }
+      else { vpInstalling = false; renderUpdateSection(false); }
     };
 
     const betaToggle = $('vpBetaUpdateToggle'), autoToggle = $('vpAutoUpdateToggle');
@@ -1426,9 +1453,11 @@
     if (savedBeta !== null) betaToggle.checked = savedBeta === '1';
     const savedAuto = localStorage.getItem('vp_auto_updates_enabled');
     if (savedAuto !== null) autoToggle.checked = savedAuto === '1';
-    betaToggle.onchange = () => { localStorage.setItem('vp_beta_updates_enabled', betaToggle.checked ? '1' : '0'); renderUpdateSection(); };
+    betaToggle.onchange = () => { localStorage.setItem('vp_beta_updates_enabled', betaToggle.checked ? '1' : '0'); renderUpdateSection(false); };
     autoToggle.onchange = () => { localStorage.setItem('vp_auto_updates_enabled', autoToggle.checked ? '1' : '0'); };
-    $('vpCheckUpdateBtn').onclick = checkSoftwareUpdate;
+    $('vpCheckUpdateBtn').onclick = () => checkSoftwareUpdate(true);
+    $('vpCloseCheckBtn').onclick = $('vpCheckOkBtn').onclick = () => $('vpCheckModal').classList.remove('open');
+    $('vpCheckInstallBtn').onclick = confirmSoftwareUpdate;
     $('vpConfirmInstallBtn').onclick = confirmSoftwareUpdate;
     $('vpOpenHistoryBtn').onclick = () => {
       const list = $('vpHistoryList'), hist = Array.isArray(vpManifest?.history) ? vpManifest.history : [];
@@ -1447,12 +1476,12 @@
       window.addEventListener('load', () => {
         navigator.serviceWorker.register(`./sw.js?v=${VP_VER}`).then((reg) => {
           sendStrict();
-          if (reg.waiting) { vpWaitingWorker = reg.waiting; renderUpdateSection(); }
+          if (reg.waiting) { vpWaitingWorker = reg.waiting; renderUpdateSection(false); }
           reg.addEventListener('updatefound', () => {
             const nw = reg.installing;
             if (!nw) return;
             nw.addEventListener('statechange', () => {
-              if (nw.state === 'installed' && navigator.serviceWorker.controller) { vpWaitingWorker = nw; renderUpdateSection(); }
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) { vpWaitingWorker = nw; renderUpdateSection(false); }
             });
           });
         }).catch(() => {});
@@ -1531,8 +1560,8 @@
       updateCrackle();
       applyGraph();
       refreshMarquees();
-      renderUpdateSection();
-      if (autoToggle.checked) checkSoftwareUpdate();
+      renderUpdateSection(false);
+      if (autoToggle.checked) checkSoftwareUpdate(false);
       if (localStorage.getItem(SEEN_KEY) !== '1.2.6') setTimeout(() => wnModal.classList.add('open'), 350);
     })();
   </script>
