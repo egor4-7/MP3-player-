@@ -1,4 +1,4 @@
-const CACHE_VERSION = '1.2.6';
+const CACHE_VERSION = '1.2.7';
 const CACHE_NAME = `vinylpod-${CACHE_VERSION}`;
 // Отдельный кэш для флага строгого офлайна (имя не начинается с "vinylpod-",
 // чтобы activate не удалял его при смене версии)
