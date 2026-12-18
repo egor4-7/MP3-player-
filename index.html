@@ -128,12 +128,17 @@
     .drawer { position: fixed; left: 50%; bottom: 0; transform: translate(-50%,105%); width: 100%; max-width: 440px; max-height: 86dvh; background: #fff; color: #1c1c1e; border-radius: 28px 28px 0 0; padding: 18px 20px calc(var(--safe-bottom) + 24px); display: flex; flex-direction: column; gap: 10px; transition: transform .3s cubic-bezier(.22,1,.36,1), background .25s ease, color .25s ease; z-index: 31; overflow-y: auto; scroll-padding-top: 64px; }
     .drawer.open { transform: translate(-50%,0); }
     .drawer.eq-drawer { background: #242426; color: #fff; }
-    .drawer-header { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -18px; background: #fff; color: #1c1c1e; z-index: 10; margin: -18px -20px 4px; padding: 18px 20px 12px; border-radius: 28px 28px 0 0; border-bottom: 1px solid rgba(0,0,0,.08); }
+    .drawer-header {
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: -18px; background: #ffffff; color: #1c1c1e; z-index: 12;
+      margin: -18px -20px 4px; padding: 18px 20px 12px; border-radius: 28px 28px 0 0;
+      border-bottom: 1px solid rgba(0,0,0,.1); backdrop-filter: none; -webkit-backdrop-filter: none;
+    }
     .drawer.eq-drawer .drawer-header { background: #242426; color: #fff; border-bottom-color: rgba(255,255,255,.08); }
     .drawer-header h2 { margin: 0; font-size: 20px; }
 
     .player-shell.glass-ui ~ .drawer { background: rgba(24,26,34,.72); color: #f5f6fa; backdrop-filter: blur(30px) saturate(1.8); -webkit-backdrop-filter: blur(30px) saturate(1.8); border: 1px solid rgba(255,255,255,.24); }
-    .player-shell.glass-ui ~ .drawer .drawer-header { background: rgba(24,26,34,.84); color: #f5f6fa; border-bottom-color: rgba(255,255,255,.12); }
+    .player-shell.glass-ui ~ .drawer .drawer-header { background: rgba(20,22,32,.96); color: #f5f6fa; border-bottom-color: rgba(255,255,255,.14); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
     .player-shell.glass-ui ~ .drawer .track-item, .player-shell.glass-ui ~ .drawer .setting-row, .player-shell.glass-ui ~ .drawer details, .player-shell.glass-ui ~ .drawer .fx-panel, .player-shell.glass-ui ~ .drawer .lib-search-box { background: rgba(255,255,255,.1); color: #f5f6fa; }
     .player-shell.glass-ui ~ .drawer .track-item-title, .player-shell.glass-ui ~ .drawer summary, .player-shell.glass-ui ~ .drawer .lib-search-input { color: #f5f6fa; }
     .player-shell.glass-ui ~ .drawer .track-item-artist, .player-shell.glass-ui ~ .drawer .setting-val, .player-shell.glass-ui ~ .drawer details p, .player-shell.glass-ui ~ .drawer .effect-sub, .player-shell.glass-ui ~ .drawer .track-more-btn { color: rgba(255,255,255,.72); }
@@ -214,36 +219,48 @@
     .mode-opt.active { background: #ff2d55; color: #fff; }
     .del-btn { border: 0; background: none; color: #6e6e73; font-size: 18px; cursor: pointer; }
 
-    /* ===== Раздел «Обновление ПО» (0% -> 100% + плашка успеха) ===== */
+    /* ===== Раздел «Обновление ПО» (0% -> 100% + контрастная плашка успеха) ===== */
     .vp-update-card {
       margin-top: 10px; padding: 14px; border-radius: 18px;
-      background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+      background: rgba(0,0,0,.04); border: 1px solid rgba(0,0,0,.08);
       display: flex; flex-direction: column; gap: 10px;
+    }
+    .player-shell.glass-ui ~ .drawer .vp-update-card {
+      background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2);
     }
     .vp-update-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .vp-update-title { font-size: 15px; font-weight: 700; }
-    .vp-update-sub { font-size: 12px; opacity: .75; margin-top: 2px; }
-    .vp-changelog-box { padding: 10px 12px; border-radius: 14px; background: rgba(0,0,0,.22); }
+    .vp-update-sub { font-size: 12px; opacity: .78; margin-top: 2px; }
+    .vp-status-line { font-size: 12.5px; font-weight: 700; color: #15803d; }
+    .player-shell.glass-ui ~ .drawer .vp-status-line { color: #86efac; }
+    .vp-changelog-box { padding: 10px 12px; border-radius: 14px; background: rgba(0,0,0,.08); }
+    .player-shell.glass-ui ~ .drawer .vp-changelog-box { background: rgba(0,0,0,.24); }
     .vp-changelog-box ul { margin: 4px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
     .vp-history-btn {
       width: 100%; display: flex; justify-content: space-between; align-items: center;
-      padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,.18);
-      background: rgba(255,255,255,.09); color: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+      padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(0,0,0,.1);
+      background: rgba(255,255,255,.8); color: #1c1c1e; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .player-shell.glass-ui ~ .drawer .vp-history-btn {
+      border-color: rgba(255,255,255,.18); background: rgba(255,255,255,.09); color: #fff;
     }
     .vp-confirm-btn {
       width: 100%; padding: 12px 14px; border-radius: 14px; border: 0;
       background: #0a84ff; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
     }
-    .vp-confirm-btn:disabled { opacity: .55; cursor: default; }
+    .vp-confirm-btn:disabled { opacity: .48; cursor: default; }
     .vp-install-box {
       padding: 12px 14px; border-radius: 16px;
-      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.24);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      background: rgba(0,0,0,.05); border: 1px solid rgba(0,0,0,.12);
       display: none; flex-direction: column; gap: 8px;
+    }
+    .player-shell.glass-ui ~ .drawer .vp-install-box {
+      background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.24);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
     }
     .vp-install-box.open { display: flex; }
     .vp-install-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
-    .vp-install-bar { width: 100%; height: 7px; border-radius: 99px; background: rgba(255,255,255,.18); overflow: hidden; }
+    .vp-install-bar { width: 100%; height: 7px; border-radius: 99px; background: rgba(120,120,128,.22); overflow: hidden; }
     .vp-install-fill {
       width: 0%; height: 100%; border-radius: 99px;
       background: linear-gradient(90deg, #0a84ff, #30d158);
@@ -252,10 +269,13 @@
     .vp-installed-pill {
       display: none; align-items: center; gap: 8px;
       padding: 8px 12px; border-radius: 99px;
-      background: rgba(48,209,88,.2); border: 1px solid rgba(48,209,88,.6);
-      color: #c8f9d6; font-size: 12.5px; font-weight: 700;
+      background: rgba(22,163,74,.16); border: 1px solid rgba(22,163,74,.55);
+      color: #14532d; font-size: 12.5px; font-weight: 700;
       transform: scale(.92); opacity: 0;
       transition: transform .28s cubic-bezier(.34,1.56,.64,1), opacity .22s ease;
+    }
+    .player-shell.glass-ui ~ .drawer .vp-installed-pill {
+      background: rgba(48,209,88,.22); border-color: rgba(48,209,88,.65); color: #e8fff0;
     }
     .vp-installed-pill.show { display: inline-flex; transform: scale(1); opacity: 1; }
     .vp-check-circle {
@@ -313,7 +333,7 @@
       border: 1px solid rgba(255,255,255,.4);
       box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 50px rgba(255,255,255,.06), 0 -20px 60px rgba(0,0,0,.35);
     }
-    .player-shell.glass-ui ~ .drawer .drawer-header { background: rgba(255,255,255,.07); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); color: #fff; border-bottom-color: rgba(255,255,255,.2); }
+    .player-shell.glass-ui ~ .drawer .drawer-header { background: rgba(20,22,32,.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: #fff; border-bottom-color: rgba(255,255,255,.2); }
     .player-shell.glass-ui ~ .drawer .setting-row { background: rgba(255,255,255,.09); border-radius: 14px; border-bottom: 0; margin-bottom: 6px; }
     .player-shell.glass-ui ~ .drawer .settings-section-title { color: rgba(255,255,255,.62); }
     .player-shell.glass-ui ~ .drawer .track-item { background: rgba(255,255,255,.1); }
@@ -630,6 +650,7 @@
           <div>
             <div class="vp-update-title">Обновление ПО</div>
             <div class="vp-update-sub" id="vpUpdateMeta">Версия 1.3.0-beta.1 • Проверка...</div>
+            <div class="vp-status-line" id="vpUpdateStatus">У вас новейшее ПО</div>
           </div>
           <button type="button" class="vp-chip-btn" id="vpCheckUpdateBtn">Проверить</button>
         </div>
@@ -654,7 +675,7 @@
           <span aria-hidden="true">›</span>
         </button>
 
-        <button type="button" class="vp-confirm-btn" id="vpConfirmInstallBtn">
+        <button type="button" class="vp-confirm-btn" id="vpConfirmInstallBtn" disabled>
           Подтвердить обновление ПО
         </button>
 
@@ -1318,8 +1339,23 @@
       $('vpUpdateMeta').textContent = `Версия ${ver} • Обновлено: ${fmtDate(ch?.updatedAt)}`;
       const items = Array.isArray(ch?.changelog) ? ch.changelog : [];
       $('vpChangelogList').innerHTML = items.length ? items.map((x) => `<li>${esc(x)}</li>`).join('') : '<li>Список изменений не указан.</li>';
+
       const newer = ch?.version ? isNewerVersion(ch.version, VP_VER) : false;
       vpPendingVersion = newer ? ch.version : '';
+
+      const statusEl = $('vpUpdateStatus');
+      const confirmBtn = $('vpConfirmInstallBtn');
+      if (vpWaitingWorker) {
+        statusEl.textContent = 'Готово к установке (ожидает перезапуск)';
+        confirmBtn.disabled = false;
+      } else if (newer) {
+        statusEl.textContent = `Доступно обновление ${isBeta ? 'Beta ' : ''}v${ch.version}`;
+        confirmBtn.disabled = false;
+      } else {
+        statusEl.textContent = 'У вас новейшее ПО';
+        confirmBtn.disabled = true;
+      }
+
       setSettingsBadge((newer ? 1 : 0) + (vpWaitingWorker ? 1 : 0));
     };
     const checkSoftwareUpdate = async () => {
@@ -1382,7 +1418,7 @@
       requestAnimationFrame(() => pill.classList.add('show'));
       await new Promise((r) => setTimeout(r, 950));
       if (controllerChanged) window.location.reload();
-      else { vpInstalling = false; btn.disabled = false; }
+      else { vpInstalling = false; renderUpdateSection(); }
     };
 
     const betaToggle = $('vpBetaUpdateToggle'), autoToggle = $('vpAutoUpdateToggle');
