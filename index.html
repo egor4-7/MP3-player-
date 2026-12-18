@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="VinylPod" />
   <meta name="theme-color" content="#1c1c1e" />
   <title>VinylPod — Офлайн Плеер</title>
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./manifest.json?v=1.2.2" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%238c7ae6'/%3E%3Ccircle cx='256' cy='256' r='186' fill='%23111114'/%3E%3Ccircle cx='256' cy='256' r='74' fill='%23f78fb3'/%3E%3Ccircle cx='256' cy='256' r='16' fill='%23111114'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -20,6 +20,10 @@
       --vinyl-scale: 1;
       --vinyl-x: 0px;
       --vinyl-y: 0px;
+      --cassette-scale: 1;
+      --cassette-x: 0px;
+      --cassette-y: 0px;
+      --icon-scale: 1;
       --tape-left: 78px;
       --tape-right: 44px;
       --text-main: #ffffff;
@@ -38,7 +42,8 @@
     .orb-1 { width: 82%; height: 62%; top: -10%; left: -15%; background: var(--c1); animation: drift1 9s ease-in-out infinite alternate; animation-play-state: paused; }
     .orb-2 { width: 80%; height: 60%; bottom: -10%; right: -15%; background: var(--c2); animation: drift2 11s ease-in-out infinite alternate; animation-play-state: paused; }
     .orb-3 { width: 68%; height: 52%; top: 26%; left: 16%; background: var(--c3); animation: drift3 7.5s ease-in-out infinite alternate; animation-play-state: paused; }
-    .player-shell.is-playing .orb { animation-play-state: running; }
+    .player-shell.is-playing .orb,
+    .player-shell.vp-beat-fallback .orb { animation-play-state: running; }
 
     .live-pulse-layer { position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle at 35% 45%, var(--c1) 0%, transparent 62%), radial-gradient(circle at 75% 60%, var(--c2) 0%, transparent 68%); filter: saturate(1.55); opacity: calc(var(--glow) * 0.72); transform: scale(var(--pulse)); pointer-events: none; will-change: transform, opacity; transition: background 0.7s ease; }
     .bg-scrim { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.08) 50%, rgba(0, 0, 0, 0.45) 100%); pointer-events: none; }
@@ -61,6 +66,14 @@
     .player-shell.glass-ui .icon-btn, .player-shell.glass-ui .more-btn, .player-shell.glass-ui .offline-pill-btn { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.28); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); }
     .icon-btn:active, .offline-pill-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.22); }
     .icon-btn.eq-active::after { content: ""; position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: #30d158; box-shadow: 0 0 6px #30d158; }
+
+    .top-actions .icon-btn svg,
+    .controls-row .ctrl-btn svg,
+    .cassette-keys .deck-key svg,
+    .more-btn svg {
+      transform: scale(var(--icon-scale));
+      transition: transform 0.15s ease;
+    }
 
     .info-modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.56); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 45; }
     .info-modal-backdrop.open { display: flex; }
@@ -108,9 +121,17 @@
     .player-shell.mode-cassette .cassette-stage { display: flex; }
     .player-shell.mode-cassette .player-bottom .controls-row { display: none; }
 
-    .cassette-deck { position: relative; width: min(92vw, 372px); aspect-ratio: 1.58 / 1; border-radius: 16px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.01) 18%, rgba(0, 0, 0, 0.35) 100%), linear-gradient(145deg, #272221 0%, #1d1918 55%, #161312 100%); box-shadow: 0 28px 60px rgba(0, 0, 0, 0.68), inset 0 1.5px 1px rgba(255, 255, 255, 0.16), inset 0 -3px 8px rgba(0, 0, 0, 0.85), 0 0 0 1.5px rgba(10, 9, 9, 0.9); padding: 15px 22px 0; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; overflow: hidden; transform-style: preserve-3d; transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease; }
-    .cassette-deck.flip-next { transform: perspective(900px) rotateX(76deg) scale(0.94); opacity: 0.3; }
-    .cassette-deck.flip-prev { transform: perspective(900px) rotateX(-76deg) scale(0.94); opacity: 0.3; }
+    .cassette-deck {
+      position: relative; width: min(92vw, 372px); aspect-ratio: 1.58 / 1; border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.01) 18%, rgba(0, 0, 0, 0.35) 100%), linear-gradient(145deg, #272221 0%, #1d1918 55%, #161312 100%);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.68), inset 0 1.5px 1px rgba(255, 255, 255, 0.16), inset 0 -3px 8px rgba(0, 0, 0, 0.85), 0 0 0 1.5px rgba(10, 9, 9, 0.9);
+      padding: 15px 22px 0; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; overflow: hidden;
+      transform-style: preserve-3d;
+      transform: translate3d(var(--cassette-x), var(--cassette-y), 0) scale(var(--cassette-scale));
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    .cassette-deck.flip-next { transform: translate3d(var(--cassette-x), var(--cassette-y), 0) scale(calc(var(--cassette-scale) * 0.94)) perspective(900px) rotateX(76deg); opacity: 0.3; }
+    .cassette-deck.flip-prev { transform: translate3d(var(--cassette-x), var(--cassette-y), 0) scale(calc(var(--cassette-scale) * 0.94)) perspective(900px) rotateX(-76deg); opacity: 0.3; }
     .cassette-deck::before, .cassette-deck::after { content: ""; position: absolute; bottom: 24px; width: 6px; height: 28px; background: #100e0e; box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.08); }
     .cassette-deck::before { left: 0; border-radius: 0 4px 4px 0; }
     .cassette-deck::after { right: 0; border-radius: 4px 0 0 4px; }
@@ -146,7 +167,7 @@
     .cassette-pin-hole { width: 11px; height: 11px; border-radius: 50%; background: #b5aba2; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.7), 0 0 0 1.5px #110f0f; }
     .cassette-pin-hole.sm { width: 9px; height: 9px; transform: translateY(-3px); }
 
-    .cassette-keys { width: min(92vw, 372px); display: flex; align-items: center; justify-content: space-between; padding: 4px 4px; }
+    .cassette-keys { width: min(92vw, 372px); display: flex; align-items: center; justify-content: space-between; padding: 4px 4px; transform: translate3d(var(--cassette-x), var(--cassette-y), 0) scale(var(--cassette-scale)); }
     .deck-key { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(255, 255, 255, 0.11); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #ffffff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18); transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease; }
     .deck-key.play-key { width: 60px; height: 60px; background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.34); }
     .deck-key:active { transform: scale(0.88); background: rgba(255, 255, 255, 0.24); }
@@ -210,21 +231,7 @@
     .size-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #ff2d55; box-shadow: 0 2px 6px rgba(255, 45, 85, 0.4); cursor: pointer; }
 
     .settings-section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #8e8e93; margin: 14px 0 4px; }
-    .effect-block { padding: 11px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.06); display: flex; flex-direction: column; gap: 8px; }
-    .effect-block:last-child { border-bottom: none; }
     .effect-sub { font-size: 12px; line-height: 1.38; color: #6e6e73; margin: 0; }
-    .fx-panel { display: none; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; background: #f5f5f7; }
-    .fx-panel.open { display: flex; }
-    .pills-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-    .pills-scroll::-webkit-scrollbar { display: none; }
-    .room-pill { flex-shrink: 0; border: 1px solid rgba(0, 0, 0, 0.08); background: #ffffff; color: #1c1c1e; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 99px; cursor: pointer; white-space: nowrap; }
-    .room-pill.active { background: rgba(10, 132, 255, 0.34); color: #ffffff; border-color: rgba(10, 132, 255, 0.65); }
-    .preset-list { display: flex; flex-direction: column; border-radius: 11px; overflow: hidden; background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.06); }
-    .preset-list-item { border: none; background: transparent; color: #1c1c1e; font-size: 13px; font-weight: 500; padding: 9px 12px; text-align: left; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(0, 0, 0, 0.06); cursor: pointer; }
-    .preset-list-item:last-child { border-bottom: none; }
-    .preset-list-item.active { font-weight: 700; background: rgba(10, 132, 255, 0.34); color: #ffffff; }
-    .preset-list-item .check { opacity: 0; font-weight: 700; }
-    .preset-list-item.active .check { opacity: 1; }
     .reset-mini-btn { width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(0, 0, 0, 0.07); color: #1c1c1e; font-size: 14px; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
     .save-pos-btn { border: none; border-radius: 10px; background: #ff2d55; color: #ffffff; font-size: 12px; font-weight: 700; padding: 6px 12px; cursor: pointer; transition: transform 0.12s ease, background 0.2s ease; }
     .save-pos-btn:active { transform: scale(0.95); }
@@ -260,10 +267,10 @@
     .switch input:checked + .slider.green { background: #30d158; }
     .switch input:checked + .slider::before { transform: translateX(20px); }
 
-    .color-dots { display: flex; align-items: center; gap: 8px; }
-    .dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16); cursor: pointer; }
+    .color-dots { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 230px; justify-content: flex-end; }
+    .dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16); cursor: pointer; }
     .dot.active { outline: 2px solid #1c1c1e; }
-    #colorPicker { width: 26px; height: 26px; border: none; background: none; padding: 0; cursor: pointer; }
+    #colorPicker { width: 24px; height: 24px; border: none; background: none; padding: 0; cursor: pointer; }
 
     .track-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
     .track-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: #f5f5f7; cursor: pointer; }
@@ -274,14 +281,12 @@
     .track-item-artist { font-size: 13px; color: #6e6e73; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .del-btn { border: none; background: none; color: #6e6e73; font-size: 18px; padding: 4px 8px; cursor: pointer; }
 
-    /* Ползунок треска рядом с тумблером */
     .crackle-controls { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .crackle-slider { width: 78px; height: 4px; -webkit-appearance: none; appearance: none; background: rgba(120, 120, 128, 0.32); border-radius: 99px; outline: none; opacity: 0.45; pointer-events: none; transition: opacity 0.2s ease; }
     .crackle-controls.active .crackle-slider { opacity: 1; pointer-events: auto; }
     .crackle-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%; background: #ff2d55; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28); cursor: pointer; }
-    .crackle-val { min-width: 32px; text-align: right; font-size: 12px; color: #6e6e73; font-variant-numeric: tabular-nums; }
+    .crackle-val { min-width: 34px; text-align: right; font-size: 12px; color: #6e6e73; font-variant-numeric: tabular-nums; }
 
-    /* Модалка «Что нового» */
     .vp-wn-backdrop { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, 0.62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
     .vp-wn-backdrop.open { display: flex; }
     .vp-wn-card { width: 100%; max-width: 400px; border-radius: 24px; padding: 20px; background: #242428; color: #fff; border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65); display: flex; flex-direction: column; gap: 12px; }
@@ -291,7 +296,6 @@
     .vp-wn-close-btn { width: 100%; height: 44px; border: 0; border-radius: 14px; background: #ff2d55; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
     .vp-wn-support-link { background: none; border: 0; color: rgba(255, 255, 255, 0.65); font-size: 12.5px; text-decoration: underline; cursor: pointer; padding: 4px 0; }
 
-    /* FAQ и соцсети внизу настроек */
     .vp-faq-section { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; order: 99; text-align: left; }
     .vp-faq-section details { background: #f5f5f7; border-radius: 12px; padding: 10px 12px; }
     .vp-faq-section summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #1c1c1e; list-style: none; }
@@ -321,9 +325,24 @@
         <div class="top-actions">
           <button type="button" class="offline-pill-btn" id="offlineModeBtn"><span class="offline-dot"></span><span id="offlineBtnText">Офлайн</span></button>
           <button type="button" class="icon-btn" id="openOfflineInfoBtn">i</button>
-          <button class="icon-btn" id="openEqTop" aria-label="Эквалайзер">EQ</button>
-          <button class="icon-btn" id="openLibraryTop" aria-label="Медиатека">♪</button>
-          <button class="icon-btn" id="openSettingsTop" aria-label="Настройки">⚙</button>
+          <button class="icon-btn" id="openEqTop" aria-label="Эквалайзер">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+              <line x1="6" y1="4" x2="6" y2="20"></line><circle cx="6" cy="9" r="2.2" fill="currentColor"></circle>
+              <line x1="12" y1="4" x2="12" y2="20"></line><circle cx="12" cy="15" r="2.2" fill="currentColor"></circle>
+              <line x1="18" y1="4" x2="18" y2="20"></line><circle cx="18" cy="10" r="2.2" fill="currentColor"></circle>
+            </svg>
+          </button>
+          <button class="icon-btn" id="openLibraryTop" aria-label="Медиатека">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>
+            </svg>
+          </button>
+          <button class="icon-btn" id="openSettingsTop" aria-label="Настройки">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
         </div>
       </header>
 
@@ -335,8 +354,7 @@
               <div class="vinyl-disc" id="vinylDisc"><div class="vinyl-label" id="vinylLabel"><div class="vinyl-hole"></div></div></div>
             </div>
             <div class="tonearm-wrap" id="tonearmWrap">
-              <div class="tonearm-counterweight"></div>
-              <div class="tonearm-base"></div>
+              <div class="tonearm-counterweight"></div><div class="tonearm-base"></div>
               <div class="tonearm-arm" id="tonearmArm"><div class="tonearm-headshell"></div></div>
             </div>
           </div>
@@ -346,7 +364,7 @@
               <span class="cassette-screw tl"></span><span class="cassette-screw tr"></span><span class="cassette-screw bl"></span><span class="cassette-screw br"></span>
               <div class="cassette-paper-label">
                 <span class="cassette-side-tag">SIDE A</span>
-                <span class="cassette-label-name" id="cassetteLabelText">Pink Ocean</span>
+                <span class="cassette-label-name" id="cassetteLabelText"><span class="cassette-label-inner" id="cassetteLabelInner">Pink Ocean</span></span>
                 <span class="cassette-side-tag">C-90</span>
               </div>
               <div class="cassette-window">
@@ -370,8 +388,8 @@
         <section class="player-bottom">
           <div class="track-header">
             <div class="track-meta">
-              <div class="track-title" id="trackTitle">Pink Ocean (Lo-Fi)</div>
-              <div class="track-artist" id="trackArtist">VinylPod Demo</div>
+              <div class="track-title" id="trackTitle"><span class="vp-marquee-inner" id="vpMarquee_title">Pink Ocean (Lo-Fi)</span></div>
+              <div class="track-artist" id="trackArtist"><span class="vp-marquee-inner" id="vpMarquee_artist">VinylPod Demo</span></div>
             </div>
             <button class="more-btn" id="openLibraryMore">•••</button>
           </div>
@@ -413,14 +431,8 @@
       <span>Пресет</span>
       <select class="eq-select" id="eqPresetSelect" aria-label="Пресет эквалайзера">
         <option value="custom" hidden>Свой (Custom)</option>
-        <option value="flat">Flat</option><option value="hall">HALL</option><option value="iphone15">iPhone 15</option>
-        <option value="acoustic">Acoustic</option><option value="bassBooster">Bass Booster</option><option value="bassReducer">Bass Reducer</option>
-        <option value="classical">Classical</option><option value="dance">Dance</option><option value="deep">Deep</option>
-        <option value="electronic">Electronic</option><option value="hipHop">Hip-Hop</option><option value="jazz">Jazz</option>
-        <option value="latin">Latin</option><option value="loudness">Loudness</option><option value="lounge">Lounge</option>
-        <option value="piano">Piano</option><option value="pop">Pop</option><option value="rnb">R&amp;B</option>
-        <option value="rock">Rock</option><option value="smallSpeakers">Small Speakers</option><option value="spokenWord">Spoken Word</option>
-        <option value="trebleBooster">Treble Booster</option><option value="trebleReducer">Treble Reducer</option><option value="vocalBooster">Vocal Booster</option>
+        <option value="flat">Flat</option><option value="iphone15">iPhone 15</option>
+        <option value="bassBooster">Bass Booster</option><option value="rock">Rock</option>
       </select>
     </div>
     <div class="eq-bands-grid" id="eqBandsGrid"></div>
@@ -453,6 +465,51 @@
           <button class="mode-opt" data-mode="cassette">Кассета</button>
         </div>
       </div>
+
+      <div class="setting-row col" id="vinylScaleRow">
+        <div class="setting-row-head">
+          <span>Ориентация винила</span>
+          <div class="mode-segment" id="vinylOrientSegment" style="width:auto;">
+            <button type="button" class="mode-opt active" data-orient="portrait">Портрет</button>
+            <button type="button" class="mode-opt" data-orient="landscape">Альбом</button>
+          </div>
+        </div>
+        <div class="setting-row-head"><span>Размер винила</span><span class="setting-val" id="vinylScaleVal">100%</span></div>
+        <input type="range" class="size-slider" id="vinylScaleSlider" min="75" max="125" step="1" value="100" />
+        <div class="setting-row-head"><span>Винил X / Y</span><span class="setting-val" id="vinylPosVal">0 / 0 px</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="range" class="size-slider" id="vinylXSlider" min="-140" max="140" step="2" value="0" />
+          <input type="range" class="size-slider" id="vinylYSlider" min="-140" max="140" step="2" value="0" />
+        </div>
+        <div class="setting-row-head" style="gap:8px;">
+          <span class="effect-sub" id="vinylOrientHint">Профиль: портрет</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="reset-mini-btn" id="vinylPosReset">↻</button>
+            <button type="button" class="save-pos-btn" id="vinylSaveBtn">Сохранить</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-row col" id="vpDeckIconControls">
+        <div class="setting-row-head"><span>Размер кассеты</span><span class="setting-val" id="vpCScaleVal">100%</span></div>
+        <input type="range" class="size-slider" id="vpCScaleSlider" min="75" max="120" step="1" value="100" />
+        <div class="setting-row-head"><span>Кассета X / Y</span><span class="setting-val" id="vpCPosVal">0 / 0 px</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="range" class="size-slider" id="vpCXSlider" min="-90" max="90" step="2" value="0" />
+          <input type="range" class="size-slider" id="vpCYSlider" min="-90" max="90" step="2" value="0" />
+        </div>
+        <div class="setting-row-head"><span>Размер иконок</span><span class="setting-val" id="vpIScaleVal">100%</span></div>
+        <input type="range" class="size-slider" id="vpIScaleSlider" min="80" max="135" step="1" value="100" />
+      </div>
+
+      <div class="setting-row"><span>Автоцвет по обложке</span><label class="switch"><input type="checkbox" id="autoColorToggle" checked /><span class="slider"></span></label></div>
+      <div class="setting-row" id="manualColorRow">
+        <span>Свой цвет фона</span>
+        <div class="color-dots" id="colorDots">
+          <input type="color" id="colorPicker" value="#a689e1" aria-label="Свой цвет" />
+        </div>
+      </div>
+
       <div class="setting-row" id="crackleSettingRow">
         <span>Треск винила</span>
         <div class="crackle-controls" id="crackleControls">
@@ -461,6 +518,7 @@
         </div>
         <label class="switch"><input type="checkbox" id="crackleToggle" /><span class="slider"></span></label>
       </div>
+
       <div class="setting-row">
         <span>Поддержка</span>
         <a class="save-pos-btn" href="https://pay.cloudtips.ru/p/6ce3fa3d" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Поддержать</a>
@@ -471,7 +529,7 @@
 
   <div class="vp-wn-backdrop" id="vpWhatsNewModal" role="dialog" aria-modal="true">
     <div class="vp-wn-card">
-      <div class="vp-wn-head"><span class="vp-wn-badge" id="vpWnVer">v1.2.0</span><button type="button" class="del-btn" id="vpWnCloseX" style="color:#fff;">✕</button></div>
+      <div class="vp-wn-head"><span class="vp-wn-badge" id="vpWnVer">v1.2.2</span><button type="button" class="del-btn" id="vpWnCloseX" style="color:#fff;">✕</button></div>
       <h3 style="margin:0;font-size:18px;">Что нового и баг-фиксы</h3>
       <ul class="vp-wn-list" id="vpWnList"></ul>
       <button type="button" class="vp-wn-close-btn" id="vpWnCloseBtn">Закрыть</button>
@@ -482,7 +540,7 @@
   <audio id="audioEl" playsinline></audio>
 
   <script>
-    const VP_VER = '1.2.0';
+    const VP_VER = '1.2.2';
     const VP_META = {
       name: 'VinylPod',
       version: VP_VER,
@@ -490,12 +548,13 @@
       threads: 'egor1999u',
       supportUrl: 'https://pay.cloudtips.ru/p/6ce3fa3d',
       changelog: [
-        'Добавлен ползунок интенсивности треска винила рядом с тумблером',
-        'Добавлена анимация переворота кассеты (SIDE A / SIDE B) при смене трека',
-        'Добавлен раздел FAQ и пути решения в настройках',
-        'Добавлена быстрая связь с разработчиком (@egor23u / @egor1999u) с копированием шаблона'
+        'Быстрое обновление кэша до v1.2.2',
+        'Полная радуга в цветах фона + страховка анимации под бит',
+        'Бегущий текст при переполнении и регулировки винила/кассеты/иконок',
+        'Ползунок треска рядом с тумблером и 3D-переворот кассеты (SIDE A / SIDE B)'
       ]
     };
+    const SEEN_KEY = 'vp_whats_new_seen_v122';
 
     const audioEl = document.getElementById('audioEl');
     const playerShell = document.getElementById('playerShell');
@@ -505,7 +564,10 @@
     const vpToast = document.getElementById('vpToast');
 
     let isPlaying = false, playerMode = localStorage.getItem('vp_mode') || 'vinyl';
-    let audioCtx = null, crackleNode = null, crackleGain = null;
+    let autoColor = localStorage.getItem('vp_autocolor') !== '0';
+    let manualColor = localStorage.getItem('vp_color') || '#a689e1';
+    let audioCtx = null, crackleNode = null, crackleGain = null, currentEnvelope = null;
+
     let crackleLevel = Number(localStorage.getItem('vp_crackle_level'));
     if (!Number.isFinite(crackleLevel)) crackleLevel = 35;
     crackleLevel = Math.max(0, Math.min(100, crackleLevel));
@@ -515,17 +577,50 @@
       clearTimeout(showToast.t); showToast.t = setTimeout(() => vpToast.classList.remove('on'), 2400);
     };
 
+    // Радуга цветов фона
+    const RAINBOW_COLORS = ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#32ade6', '#007aff', '#af52de', '#a689e1'];
+    const colorDots = document.getElementById('colorDots');
+    const colorPicker = document.getElementById('colorPicker');
+    const setPalette = (hex) => {
+      document.documentElement.style.setProperty('--c1', hex);
+      document.documentElement.style.setProperty('--c2', '#3a3a40');
+      document.documentElement.style.setProperty('--c3', '#1f1f26');
+    };
+    RAINBOW_COLORS.forEach((hex) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'dot'; b.dataset.color = hex; b.style.background = hex;
+      b.onclick = () => {
+        manualColor = hex; autoColor = false;
+        document.getElementById('autoColorToggle').checked = false;
+        localStorage.setItem('vp_autocolor', '0'); localStorage.setItem('vp_color', hex);
+        colorPicker.value = hex;
+        colorDots.querySelectorAll('.dot').forEach((d) => d.classList.toggle('active', d === b));
+        setPalette(hex);
+      };
+      colorDots.insertBefore(b, colorPicker);
+    });
+    colorPicker.value = manualColor;
+    colorPicker.addEventListener('input', (e) => {
+      manualColor = e.target.value; autoColor = false;
+      document.getElementById('autoColorToggle').checked = false;
+      localStorage.setItem('vp_autocolor', '0'); localStorage.setItem('vp_color', manualColor);
+      setPalette(manualColor);
+    });
+    document.getElementById('autoColorToggle').checked = autoColor;
+    document.getElementById('autoColorToggle').addEventListener('change', (e) => {
+      autoColor = e.target.checked; localStorage.setItem('vp_autocolor', autoColor ? '1' : '0');
+      if (!autoColor) setPalette(manualColor);
+    });
+    if (!autoColor) setPalette(manualColor);
+
+    // Аудио и треск винила
     const ensureAudioCtx = () => {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     };
-
     const applyCrackleGain = () => {
-      if (crackleGain && audioCtx) {
-        crackleGain.gain.setTargetAtTime((crackleLevel / 100) * 0.45, audioCtx.currentTime, 0.02);
-      }
+      if (crackleGain && audioCtx) crackleGain.gain.setTargetAtTime((crackleLevel / 100) * 0.45, audioCtx.currentTime, 0.02);
     };
-
     const updateCrackle = () => {
       const enabled = document.getElementById('crackleToggle').checked;
       if (enabled && isPlaying && !document.hidden) {
@@ -545,67 +640,6 @@
       }
     };
 
-    const setPlayUI = (playing) => {
-      isPlaying = playing;
-      playerShell.classList.toggle('is-playing', playing);
-      vinylDisc.classList.toggle('playing', playing);
-      cassetteDeck.classList.toggle('playing', playing);
-      tonearmArm.classList.toggle('active', playing);
-      const sym = playing ? '❚❚' : '▶';
-      document.getElementById('playIcon').textContent = sym;
-      document.getElementById('deckPlayIcon').textContent = sym;
-      updateCrackle();
-    };
-
-    const togglePlay = () => {
-      if (audioEl.paused) audioEl.play().then(() => setPlayUI(true)).catch(() => {});
-      else { audioEl.pause(); setPlayUI(false); }
-    };
-
-    // 10-полосный эквалайзер
-    const EQ_LABELS = ['32', '64', '125', '250', '500', '1K', '2K', '4K', '8K', '16K'];
-    const EQ_PRESETS = {
-      flat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-      iphone15: [0.5, 1.5, 1.0, 0.0, -0.8, 5.0, 5.5, 6.5, 7.5, 9.0],
-      bassBooster: [7.5, 6.5, 4.5, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-      rock: [5.0, 4.0, 3.0, 1.0, -0.5, -1.0, 1.0, 3.0, 4.0, 4.5]
-    };
-    const eqGrid = document.getElementById('eqBandsGrid');
-    const eqToggle = document.getElementById('eqToggle');
-    const eqPresetSelect = document.getElementById('eqPresetSelect');
-    const eqSliders = [], eqDbLabels = [];
-    const formatDb = (v) => (v > 0 ? '+' : '') + Number(v).toFixed(1);
-
-    EQ_LABELS.forEach((lbl) => {
-      const col = document.createElement('div');
-      col.className = 'eq-col';
-      col.innerHTML = `<span class="eq-db">0.0</span><div class="eq-slider-wrap"><input type="range" class="eq-vslider" min="-12" max="12" step="0.5" value="0" aria-label="${lbl} Hz" /></div><span class="eq-freq">${lbl}</span>`;
-      const dbSpan = col.querySelector('.eq-db');
-      const slider = col.querySelector('.eq-vslider');
-      slider.addEventListener('input', () => {
-        dbSpan.textContent = formatDb(slider.value);
-        eqPresetSelect.value = 'custom';
-      });
-      eqSliders.push(slider); eqDbLabels.push(dbSpan); eqGrid.appendChild(col);
-    });
-
-    eqPresetSelect.addEventListener('change', () => {
-      const preset = EQ_PRESETS[eqPresetSelect.value];
-      if (!preset) return;
-      eqSliders.forEach((s, i) => { s.value = preset[i]; eqDbLabels[i].textContent = formatDb(preset[i]); });
-    });
-
-    const preampSlider = document.getElementById('preampSlider');
-    const preampVal = document.getElementById('preampVal');
-    const setPreamp = (v) => {
-      const clamped = Math.max(-12, Math.min(12, Math.round(v * 2) / 2));
-      preampSlider.value = clamped; preampVal.textContent = `${formatDb(clamped)} dB`;
-    };
-    preampSlider.addEventListener('input', () => setPreamp(Number(preampSlider.value)));
-    document.getElementById('preampMinus').onclick = () => setPreamp(Number(preampSlider.value) - 0.5);
-    document.getElementById('preampPlus').onclick = () => setPreamp(Number(preampSlider.value) + 0.5);
-
-    // Ползунок треска рядом с тумблером
     const crackleToggle = document.getElementById('crackleToggle');
     const crackleSlider = document.getElementById('crackleSlider');
     const crackleControls = document.getElementById('crackleControls');
@@ -624,7 +658,83 @@
     crackleToggle.addEventListener('change', () => { syncCrackleUI(); updateCrackle(); });
     syncCrackleUI();
 
-    // Анимация переворота кассеты
+    // Страховка анимации под бит
+    let phase = 0, lastTs = performance.now();
+    const tickBeat = (ts) => {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+      const playingNow = !audioEl.paused && !document.hidden;
+      playerShell.classList.toggle('vp-beat-fallback', playingNow && !currentEnvelope);
+      if (playingNow && !currentEnvelope) {
+        phase += dt * 4.2;
+        const beat = (Math.sin(phase) + 1) * 0.5;
+        document.documentElement.style.setProperty('--pulse', (1 + beat * 0.14).toFixed(3));
+        document.documentElement.style.setProperty('--glow', (0.58 + beat * 0.34).toFixed(3));
+      }
+      requestAnimationFrame(tickBeat);
+    };
+    requestAnimationFrame(tickBeat);
+
+    // Бегущий текст при переполнении
+    function checkMarquee(boxId, innerId, pad = 12) {
+      const box = document.getElementById(boxId), inner = document.getElementById(innerId);
+      if (!box || !inner) return;
+      inner.classList.remove('marquee-active');
+      const extra = Math.ceil(inner.scrollWidth - box.clientWidth);
+      if (extra > 4) {
+        const shift = extra + pad;
+        inner.style.setProperty('--marquee-shift', `${shift}px`);
+        inner.style.setProperty('--marquee-dur', `${Math.max(7, Math.min(18, shift / 28 + 5)).toFixed(1)}s`);
+        void inner.offsetWidth;
+        inner.classList.add('marquee-active');
+      }
+    }
+    const refreshMarquees = () => requestAnimationFrame(() => {
+      checkMarquee('trackTitle', 'vpMarquee_title', 14);
+      checkMarquee('trackArtist', 'vpMarquee_artist', 14);
+      checkMarquee('cassetteLabelText', 'cassetteLabelInner', 10);
+    });
+    window.addEventListener('resize', refreshMarquees);
+
+    // Регулировки винила, кассеты и иконок
+    const deckState = {
+      vScale: Number(localStorage.getItem('vp_v_scale')) || 100,
+      vX: Number(localStorage.getItem('vp_v_x')) || 0,
+      vY: Number(localStorage.getItem('vp_v_y')) || 0,
+      cScale: Number(localStorage.getItem('vp_c_scale')) || 100,
+      cX: Number(localStorage.getItem('vp_c_x')) || 0,
+      cY: Number(localStorage.getItem('vp_c_y')) || 0,
+      iScale: Number(localStorage.getItem('vp_i_scale')) || 100
+    };
+    const applyDeckState = () => {
+      const r = document.documentElement.style;
+      r.setProperty('--vinyl-scale', (deckState.vScale / 100).toFixed(2));
+      r.setProperty('--vinyl-x', `${deckState.vX}px`);
+      r.setProperty('--vinyl-y', `${deckState.vY}px`);
+      r.setProperty('--cassette-scale', (deckState.cScale / 100).toFixed(2));
+      r.setProperty('--cassette-x', `${deckState.cX}px`);
+      r.setProperty('--cassette-y', `${deckState.cY}px`);
+      r.setProperty('--icon-scale', (deckState.iScale / 100).toFixed(2));
+      localStorage.setItem('vp_v_scale', deckState.vScale); localStorage.setItem('vp_v_x', deckState.vX); localStorage.setItem('vp_v_y', deckState.vY);
+      localStorage.setItem('vp_c_scale', deckState.cScale); localStorage.setItem('vp_c_x', deckState.cX); localStorage.setItem('vp_c_y', deckState.cY);
+      localStorage.setItem('vp_i_scale', deckState.iScale);
+      document.getElementById('vinylScaleVal').textContent = `${deckState.vScale}%`;
+      document.getElementById('vinylPosVal').textContent = `${deckState.vX} / ${deckState.vY} px`;
+      document.getElementById('vpCScaleVal').textContent = `${deckState.cScale}%`;
+      document.getElementById('vpCPosVal').textContent = `${deckState.cX} / ${deckState.cY} px`;
+      document.getElementById('vpIScaleVal').textContent = `${deckState.iScale}%`;
+    };
+    const bindSlider = (id, key, min, max) => {
+      const el = document.getElementById(id); el.value = deckState[key];
+      el.addEventListener('input', () => { deckState[key] = Math.max(min, Math.min(max, Number(el.value) || 0)); applyDeckState(); });
+    };
+    bindSlider('vinylScaleSlider', 'vScale', 75, 125); bindSlider('vinylXSlider', 'vX', -140, 140); bindSlider('vinylYSlider', 'vY', -140, 140);
+    bindSlider('vpCScaleSlider', 'cScale', 75, 120); bindSlider('vpCXSlider', 'cX', -90, 90); bindSlider('vpCYSlider', 'cY', -90, 90);
+    bindSlider('vpIScaleSlider', 'iScale', 80, 135);
+    document.getElementById('vinylPosReset').onclick = () => { deckState.vX = 0; deckState.vY = 0; applyDeckState(); };
+    document.getElementById('vinylSaveBtn').onclick = () => { applyDeckState(); showToast('Позиция сохранена'); };
+    applyDeckState();
+
+    // Кассета: переворот SIDE A / SIDE B
     let cassetteSide = 'A', flipTimer = null;
     const sideTagEl = document.querySelector('.cassette-paper-label .cassette-side-tag');
     const flipCassette = (dir = 'next') => {
@@ -640,8 +750,20 @@
       }, 180);
     };
 
+    // Эквалайзер
+    const eqGrid = document.getElementById('eqBandsGrid'), eqPresetSelect = document.getElementById('eqPresetSelect');
+    const eqSliders = [], eqDbLabels = [];
+    const EQ_PRESETS = { flat: [0,0,0,0,0,0,0,0,0,0], iphone15: [0.5,1.5,1,0,-0.8,5,5.5,6.5,7.5,9], bassBooster: [7.5,6.5,4.5,2,0,0,0,0,0,0], rock: [5,4,3,1,-0.5,-1,1,3,4,4.5] };
+    ['32','64','125','250','500','1K','2K','4K','8K','16K'].forEach((lbl) => {
+      const col = document.createElement('div'); col.className = 'eq-col';
+      col.innerHTML = `<span class="eq-db">0.0</span><div class="eq-slider-wrap"><input type="range" class="eq-vslider" min="-12" max="12" step="0.5" value="0" /></div><span class="eq-freq">${lbl}</span>`;
+      const db = col.querySelector('.eq-db'), s = col.querySelector('.eq-vslider');
+      s.oninput = () => { const v = Number(s.value); db.textContent = (v > 0 ? '+' : '') + v.toFixed(1); eqPresetSelect.value = 'custom'; };
+      eqSliders.push(s); eqDbLabels.push(db); eqGrid.appendChild(col);
+    });
+    eqPresetSelect.onchange = () => { const p = EQ_PRESETS[eqPresetSelect.value]; if (!p) return; eqSliders.forEach((s, i) => { s.value = p[i]; eqDbLabels[i].textContent = (p[i] > 0 ? '+' : '') + p[i].toFixed(1); }); };
+
     // Модалка «Что нового»
-    const SEEN_KEY = 'vp_whats_new_seen_v';
     const wnModal = document.getElementById('vpWhatsNewModal');
     const openWhatsNew = (force = false) => {
       if (!force && localStorage.getItem(SEEN_KEY) === VP_META.version) return;
@@ -655,42 +777,40 @@
     document.getElementById('vpWnSupportBtn').onclick = () => window.open(VP_META.supportUrl, '_blank', 'noopener,noreferrer');
     wnModal.addEventListener('click', (e) => { if (e.target === wnModal) closeWhatsNew(); });
 
-    // FAQ + контакты с шаблоном внизу настроек
+    // FAQ + соцсети внизу настроек
     const buildTemplate = () => {
       const standalone = window.matchMedia('(display-mode: standalone)').matches || Boolean(navigator.standalone);
       const platform = navigator.userAgentData?.platform || navigator.platform || 'unknown';
-      return `Привет, Егор! По приложению ${VP_META.name} (v${VP_META.version})\nРежим: ${standalone ? 'PWA' : 'Браузер'} • Платформа: ${platform}\nИдея / баг: `;
+      return `Привет, Егор! По ${VP_META.name} (v${VP_META.version})\nРежим: ${standalone ? 'PWA' : 'Браузер'} • ${platform}\nИдея / баг: `;
     };
     const openSocial = async (url) => {
-      const text = buildTemplate();
-      try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); showToast('Шаблон скопирован — вставьте в чат'); } } catch {}
+      try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(buildTemplate()); showToast('Шаблон скопирован'); } } catch {}
       window.open(url, '_blank', 'noopener,noreferrer');
     };
-
-    const settingsBody = document.getElementById('settingsBody');
     const faqSec = document.createElement('div');
     faqSec.className = 'vp-faq-section';
     faqSec.innerHTML = `
       <div class="settings-section-title">Частые вопросы и связь</div>
-      <details><summary>Не применилось обновление</summary><p>Закройте и снова откройте PWA или обновите страницу, чтобы Service Worker подтянул свежий кэш.</p></details>
-      <details><summary>Пауза при блокировке экрана</summary><p>Проверьте режим энергосбережения и возобновите воспроизведение через системную шторку.</p></details>
-      <details><summary>Где хранятся треки?</summary><p>Аудиофайлы хранятся локально в IndexedDB.</p></details>
+      <details><summary>Не применилось обновление</summary><p>Перезапустите PWA или обновите страницу, чтобы Service Worker подтянул кэш v${VP_META.version}.</p></details>
+      <details><summary>Пауза при блокировке экрана</summary><p>Проверьте энергосбережение и возобновите воспроизведение через шторку.</p></details>
+      <details><summary>Где хранятся треки?</summary><p>Локально в IndexedDB.</p></details>
       <div class="vp-social-grid">
         <button type="button" class="vp-social-btn" id="vpTgBtn">Telegram @${VP_META.tg}</button>
         <button type="button" class="vp-social-btn" id="vpThBtn">Threads @${VP_META.threads}</button>
         <button type="button" class="vp-social-btn full" id="vpWnReopenBtn">Что нового (v${VP_META.version})</button>
       </div>`;
-    settingsBody.appendChild(faqSec);
+    document.getElementById('settingsBody').appendChild(faqSec);
     document.getElementById('vpTgBtn').onclick = () => openSocial(`https://t.me/${VP_META.tg}?text=${encodeURIComponent(buildTemplate())}`);
     document.getElementById('vpThBtn').onclick = () => openSocial(`https://www.threads.net/@${VP_META.threads}`);
     document.getElementById('vpWnReopenBtn').onclick = () => openWhatsNew(true);
 
-    // Режимы и шторки
+    // Режимы, шторки, воспроизведение и SW
     const applyMode = (m) => {
       playerMode = m === 'cassette' ? 'cassette' : 'vinyl';
       localStorage.setItem('vp_mode', playerMode);
       playerShell.classList.toggle('mode-cassette', playerMode === 'cassette');
       document.querySelectorAll('.mode-opt[data-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mode === playerMode));
+      refreshMarquees();
     };
     document.querySelectorAll('.mode-opt[data-mode]').forEach((b) => b.addEventListener('click', () => applyMode(b.dataset.mode)));
 
@@ -702,21 +822,21 @@
     document.getElementById('openSettingsTop').onclick = () => { closeDrawers(); drawers[2].classList.add('open'); backdrop.classList.add('open'); };
     document.getElementById('closeEqBtn').onclick = document.getElementById('closeLibraryBtn').onclick = document.getElementById('closeSettingsBtn').onclick = backdrop.onclick = closeDrawers;
 
+    const setPlayUI = (p) => {
+      isPlaying = p; playerShell.classList.toggle('is-playing', p); vinylDisc.classList.toggle('playing', p);
+      cassetteDeck.classList.toggle('playing', p); tonearmArm.classList.toggle('active', p);
+      const sym = p ? '❚❚' : '▶'; document.getElementById('playIcon').textContent = sym; document.getElementById('deckPlayIcon').textContent = sym;
+      updateCrackle();
+    };
+    const togglePlay = () => { if (audioEl.paused) audioEl.play().then(() => setPlayUI(true)).catch(() => setPlayUI(!isPlaying)); else { audioEl.pause(); setPlayUI(false); } };
     document.getElementById('playBtn').onclick = document.getElementById('deckPlayBtn').onclick = vinylDisc.onclick = cassetteDeck.onclick = togglePlay;
     document.getElementById('nextBtn').onclick = document.getElementById('deckNextBtn').onclick = () => { flipCassette('next'); showToast('Следующий трек'); };
     document.getElementById('prevBtn').onclick = document.getElementById('deckPrevBtn').onclick = () => { flipCassette('prev'); showToast('Предыдущий трек'); };
 
-    // Офлайн-переключатель и SW
-    const offlineModeBtn = document.getElementById('offlineModeBtn');
-    const offlineBtnText = document.getElementById('offlineBtnText');
+    const offlineModeBtn = document.getElementById('offlineModeBtn'), offlineBtnText = document.getElementById('offlineBtnText');
     let strictOffline = localStorage.getItem('vp_strict_offline') === '1';
     const paintOffline = () => { offlineModeBtn.classList.toggle('strict-on', strictOffline); offlineBtnText.textContent = strictOffline ? 'Офлайн: кэш' : 'Офлайн'; };
-    offlineModeBtn.onclick = () => {
-      strictOffline = !strictOffline;
-      localStorage.setItem('vp_strict_offline', strictOffline ? '1' : '0');
-      navigator.serviceWorker?.controller?.postMessage({ type: 'SET_STRICT_OFFLINE', enabled: strictOffline });
-      paintOffline();
-    };
+    offlineModeBtn.onclick = () => { strictOffline = !strictOffline; localStorage.setItem('vp_strict_offline', strictOffline ? '1' : '0'); navigator.serviceWorker?.controller?.postMessage({ type: 'SET_STRICT_OFFLINE', enabled: strictOffline }); paintOffline(); };
     document.getElementById('openOfflineInfoBtn').onclick = () => document.getElementById('offlineInfoModal').classList.add('open');
     document.getElementById('closeOfflineInfoBtn').onclick = () => document.getElementById('offlineInfoModal').classList.remove('open');
 
@@ -725,8 +845,7 @@
       window.addEventListener('load', () => navigator.serviceWorker.register(`./sw.js?v=${VP_VER}`).catch(() => {}));
     }
 
-    applyMode(playerMode);
-    paintOffline();
+    applyMode(playerMode); paintOffline(); refreshMarquees();
     setTimeout(() => openWhatsNew(false), 350);
   </script>
 </body>
