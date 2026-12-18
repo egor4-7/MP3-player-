@@ -244,6 +244,70 @@
       .turntable { width: min(36vw,50vh,340px); height: min(36vw,50vh,340px); }
       .cassette-deck, .cassette-keys { width: min(36vw,42vh,360px); }
     }
+
+    /* ===== v1.3: frosted glass, cassette, fixes ===== */
+    :root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E")}
+    .drawer > * { flex-shrink: 0; }
+    .drawer { bottom: -80px; max-height: calc(86dvh + 80px); padding-bottom: calc(var(--safe-bottom) + 104px); }
+    .drawer-backdrop { background: rgba(0,0,0,.28); }
+    .setting-row { padding: 10px 14px; }
+    .player-shell.glass-ui .icon-btn, .player-shell.glass-ui .offline-pill-btn, .player-shell.glass-ui .ctrl-btn, .player-shell.glass-ui .deck-key, .player-shell.glass-ui .more-btn {
+      background: var(--grain), linear-gradient(145deg, rgba(255,255,255,.26), rgba(255,255,255,.08));
+      border: 1px solid rgba(255,255,255,.42);
+      backdrop-filter: blur(28px) saturate(1.9) brightness(1.08); -webkit-backdrop-filter: blur(28px) saturate(1.9) brightness(1.08);
+      box-shadow: 0 8px 24px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.1);
+    }
+    .player-shell.glass-ui ~ .drawer {
+      color: #fff;
+      background: var(--grain), linear-gradient(155deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.07) 45%, rgba(255,255,255,.15) 100%), linear-gradient(rgba(18,20,32,.34), rgba(18,20,32,.34));
+      backdrop-filter: blur(44px) saturate(1.8) brightness(1.08); -webkit-backdrop-filter: blur(44px) saturate(1.8) brightness(1.08);
+      border: 1px solid rgba(255,255,255,.4);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 50px rgba(255,255,255,.06), 0 -20px 60px rgba(0,0,0,.35);
+    }
+    .player-shell.glass-ui ~ .drawer .drawer-header { background: rgba(255,255,255,.07); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); color: #fff; border-bottom-color: rgba(255,255,255,.2); }
+    .player-shell.glass-ui ~ .drawer .setting-row { background: rgba(255,255,255,.09); border-radius: 14px; border-bottom: 0; margin-bottom: 6px; }
+    .player-shell.glass-ui ~ .drawer .settings-section-title { color: rgba(255,255,255,.62); }
+    .player-shell.glass-ui ~ .drawer .track-item { background: rgba(255,255,255,.1); }
+    .player-shell.glass-ui ~ .drawer .mode-segment { background: rgba(255,255,255,.14); }
+    .player-shell.glass-ui ~ .drawer .mode-opt { color: #fff; }
+    .player-shell.glass-ui ~ .drawer .mode-opt.active { background: #ff2d55; }
+    .player-shell.glass-ui ~ .drawer .room-pill { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.24); }
+    .player-shell.glass-ui ~ .drawer .room-pill.active { background: #0a84ff; border-color: #0a84ff; }
+    .player-shell.glass-ui ~ .drawer .lib-search-input::placeholder { color: rgba(255,255,255,.55); }
+    .player-shell.glass-ui ~ .drawer .del-btn { color: rgba(255,255,255,.75); }
+    .vp-modal { background: var(--grain), linear-gradient(155deg, rgba(255,255,255,.22), rgba(255,255,255,.06)), rgba(22,24,36,.5); backdrop-filter: blur(40px) saturate(1.8); -webkit-backdrop-filter: blur(40px) saturate(1.8); border: 1px solid rgba(255,255,255,.34); box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
+
+    .vinyl-disc-shell { transition: transform .65s cubic-bezier(.22,1,.36,1), opacity .45s ease; }
+
+    .deck-key, .ctrl-btn { flex-shrink: 0; aspect-ratio: 1 / 1; }
+    .cassette-deck { aspect-ratio: 640 / 410; background: none; padding: 0; display: block; overflow: visible; box-shadow: none; border-radius: 0; will-change: transform;
+      transition: transform .46s cubic-bezier(.4,0,.2,1), opacity .46s ease, filter .46s ease; }
+    .cassette-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 22px 26px rgba(0,0,0,.45)); }
+    .cassette-svg .hand { font-family: "Bradley Hand", "Segoe Print", "Marker Felt", "Noteworthy", "Comic Sans MS", cursive; font-weight: 700; letter-spacing: .6px; transition: opacity .35s ease; }
+    .hub-rot { transform-box: fill-box; transform-origin: center; animation: spin 2.8s linear infinite; animation-play-state: paused; }
+    .cassette-deck.playing .hub-rot { animation-play-state: running; }
+    .ink-rect { transform-box: fill-box; transform-origin: 0 50%; }
+    .ink-rect.drawing { animation: inkDraw 2s cubic-bezier(.45,.05,.35,1) both; }
+    .ink-rect.ink2.drawing { animation-delay: .9s; }
+    @keyframes inkDraw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .wind-tag { opacity: 0; transition: opacity .2s ease; }
+    .cassette-deck.fx-wind .wind-tag { opacity: 1; }
+    .cassette-deck.fx-wind .hub-rot { animation-duration: .22s; animation-play-state: running; }
+    .cassette-deck[data-dir="prev"].fx-wind .hub-rot { animation-direction: reverse; }
+    .cassette-deck { --fx-sign: 1; }
+    .cassette-deck[data-dir="prev"] { --fx-sign: -1; }
+    .cassette-deck.fx-out[data-fx="flip"] { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale)*.94)) perspective(900px) rotateX(calc(88deg * var(--fx-sign))); opacity: .15; }
+    .cassette-deck.fx-in[data-fx="flip"]  { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale)*.94)) perspective(900px) rotateX(calc(-88deg * var(--fx-sign))); opacity: .15; }
+    .cassette-deck.fx-out[data-fx="slide"] { transform: translate3d(calc(var(--cassette-x) - 75% * var(--fx-sign)),var(--cassette-y),0) scale(var(--cassette-scale)); opacity: 0; }
+    .cassette-deck.fx-in[data-fx="slide"]  { transform: translate3d(calc(var(--cassette-x) + 75% * var(--fx-sign)),var(--cassette-y),0) scale(var(--cassette-scale)); opacity: 0; }
+    .cassette-deck.fx-out[data-fx="eject"] { transform: translate3d(var(--cassette-x),calc(var(--cassette-y) - 45% * var(--fx-sign)),0) scale(calc(var(--cassette-scale)*.9)); opacity: 0; }
+    .cassette-deck.fx-in[data-fx="eject"]  { transform: translate3d(var(--cassette-x),calc(var(--cassette-y) + 45% * var(--fx-sign)),0) scale(calc(var(--cassette-scale)*.9)); opacity: 0; }
+    .cassette-deck.fx-out[data-fx="fade"], .cassette-deck.fx-in[data-fx="fade"] { opacity: 0; filter: blur(10px); transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale)*.96)); }
+    @media (orientation: landscape) {
+      .cassette-deck { width: min(clamp(290px, 40vw, 380px), calc((100dvh - 200px) * 1.56)); }
+      .cassette-keys { width: clamp(290px, 40vw, 380px); }
+      .cassette-stage { gap: 10px; }
+    }
   </style>
 </head>
 <body>
@@ -285,16 +349,55 @@
 
           <div class="cassette-stage" id="cassetteStage">
             <div class="cassette-deck" id="cassetteDeck">
-              <div class="cassette-paper-label">
-                <span class="cassette-side-tag" id="cassetteSideTag">SIDE A</span>
-                <span class="cassette-label-name" id="cassetteLabelText"><span class="cassette-label-inner" id="cassetteLabelInner">Pink Ocean (Lo-Fi)</span></span>
-                <span class="cassette-side-tag">C-90</span>
-              </div>
-              <div class="cassette-window">
-                <div class="tape-reel-roll left"><div class="cassette-hub"></div></div>
-                <div class="tape-reel-roll right"><div class="cassette-hub"></div></div>
-              </div>
-              <div class="cassette-trapezoid"></div>
+              <svg class="cassette-svg" viewBox="0 0 640 410" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="shellG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient>
+                  <linearGradient id="paperG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf9f2"/><stop offset="1" stop-color="#e4e0d2"/></linearGradient>
+                  <radialGradient id="tapeG" cx=".5" cy=".5" r=".5"><stop offset=".5" stop-color="#14100d"/><stop offset=".92" stop-color="#2b221d"/><stop offset="1" stop-color="#40342c"/></radialGradient>
+                  <radialGradient id="hubG" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fbfaf5"/><stop offset="1" stop-color="#bcb9ae"/></radialGradient>
+                  <radialGradient id="screwG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#9a9aa0"/><stop offset="1" stop-color="#26262a"/></radialGradient>
+                  <radialGradient id="dotG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff6d5e"/><stop offset="1" stop-color="#d1241a"/></radialGradient>
+                  <linearGradient id="copperG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9ae95"/><stop offset="1" stop-color="#7d5f49"/></linearGradient>
+                  <linearGradient id="inkG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".94" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+                  <clipPath id="innerClip"><rect x="16" y="16" width="608" height="378" rx="10"/></clipPath>
+                  <mask id="inkMask1" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="410"><rect class="ink-rect" id="inkRect" x="120" y="64" width="470" height="76" fill="url(#inkG)"/></mask>
+                  <mask id="inkMask2" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="410"><rect class="ink-rect ink2" id="inkRect2" x="56" y="244" width="534" height="46" fill="url(#inkG)"/></mask>
+                  <g id="hubArt">
+                    <circle r="58" fill="url(#hubG)" stroke="#8f8c82" stroke-width="2"/>
+                    <circle r="38" fill="#57544d"/><circle r="32" fill="#2d2b27" opacity=".5"/>
+                    <g fill="#f3f1ea" stroke="#9a978d" stroke-width="1">
+                      <rect x="-5" y="-39" width="10" height="15" rx="2"/><rect x="-5" y="-39" width="10" height="15" rx="2" transform="rotate(60)"/><rect x="-5" y="-39" width="10" height="15" rx="2" transform="rotate(120)"/>
+                      <rect x="-5" y="-39" width="10" height="15" rx="2" transform="rotate(180)"/><rect x="-5" y="-39" width="10" height="15" rx="2" transform="rotate(240)"/><rect x="-5" y="-39" width="10" height="15" rx="2" transform="rotate(300)"/>
+                    </g>
+                  </g>
+                </defs>
+                <rect x="4" y="4" width="632" height="402" rx="16" fill="url(#shellG)" stroke="rgba(255,255,255,.7)" stroke-width="2"/>
+                <rect x="16" y="16" width="608" height="378" rx="10" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>
+                <g clip-path="url(#innerClip)">
+                  <circle id="spoolL" cx="180" cy="192" r="125" fill="url(#tapeG)"/>
+                  <circle id="spoolR" cx="450" cy="192" r="66" fill="url(#tapeG)"/>
+                </g>
+                <g class="hub-rot"><use href="#hubArt" x="180" y="192"/></g>
+                <g class="hub-rot"><use href="#hubArt" x="450" y="192"/></g>
+                <rect x="246" y="156" width="138" height="66" rx="3" fill="rgba(18,18,18,.6)" stroke="rgba(255,255,255,.22)"/>
+                <g stroke="rgba(255,255,255,.7)" stroke-width="2"><line x1="274" y1="190" x2="274" y2="212"/><line x1="296" y1="190" x2="296" y2="212"/><line x1="316" y1="190" x2="316" y2="212"/><line x1="336" y1="190" x2="336" y2="212"/><line x1="358" y1="190" x2="358" y2="212"/></g>
+                <rect x="50" y="44" width="540" height="96" rx="3" fill="url(#paperG)" stroke="rgba(0,0,0,.14)"/>
+                <circle cx="88" cy="92" r="26" fill="url(#dotG)"/>
+                <g stroke="#8d8a82" stroke-width="1.2"><line x1="124" y1="108" x2="578" y2="108"/><line x1="124" y1="128" x2="578" y2="128"/></g>
+                <text id="cassetteSideTag" x="128" y="62" font-size="13" font-weight="700" fill="#55524a" letter-spacing="1.5" font-family="ui-monospace,Menlo,monospace">SIDE A</text>
+                <text x="578" y="62" text-anchor="end" font-size="13" font-weight="700" fill="#55524a" letter-spacing="1.5" font-family="ui-monospace,Menlo,monospace">C-90</text>
+                <text id="windTag" class="wind-tag" x="353" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="#d1241a">▶▶</text>
+                <g mask="url(#inkMask1)"><text id="cassTitle" class="hand" x="128" y="102" font-size="36" fill="#1c1b19">Pink Ocean (Lo-Fi)</text></g>
+                <rect x="50" y="240" width="540" height="52" fill="url(#paperG)" stroke="rgba(0,0,0,.14)"/>
+                <g mask="url(#inkMask2)"><text id="cassArtist" class="hand" x="66" y="277" font-size="28" fill="#1c1b19">VinylPod Demo Synth</text></g>
+                <path d="M130 300 H510 L552 392 H88 Z" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
+                <rect x="282" y="338" width="76" height="22" rx="2" fill="url(#copperG)" stroke="#3c3c3c"/>
+                <g fill="rgba(0,0,0,.28)" stroke="rgba(255,255,255,.4)"><circle cx="175" cy="352" r="9"/><circle cx="225" cy="352" r="9"/><circle cx="415" cy="352" r="9"/><circle cx="465" cy="352" r="9"/></g>
+                <circle cx="320" cy="314" r="7" fill="url(#screwG)"/>
+                <g><circle cx="66" cy="366" r="21" fill="#f2f0e8" stroke="#a9a69b" stroke-width="2"/><circle cx="66" cy="366" r="8" fill="#6e6b63"/><circle cx="574" cy="366" r="21" fill="#f2f0e8" stroke="#a9a69b" stroke-width="2"/><circle cx="574" cy="366" r="8" fill="#6e6b63"/></g>
+                <g fill="url(#screwG)" stroke="#111" stroke-width=".8"><circle cx="26" cy="26" r="8"/><circle cx="614" cy="26" r="8"/><circle cx="26" cy="384" r="8"/><circle cx="614" cy="384" r="8"/></g>
+                <path d="M16 16 H380 L240 394 H16 Z" fill="#fff" opacity=".06" pointer-events="none"/>
+              </svg>
             </div>
             <div class="cassette-keys">
               <button class="deck-key subtle" id="deckRepeatBtn" aria-label="Повтор">
@@ -434,6 +537,18 @@
       <div class="setting-row"><span>Автоцвет по обложке</span><label class="switch"><input type="checkbox" id="autoColorToggle" checked /><span class="slider"></span></label></div>
       <div class="setting-row"><span>Свой цвет фона</span><div class="color-dots" id="colorDots"><input type="color" id="colorPicker" value="#8c7ae6" /></div></div>
       <div class="setting-row"><span>Виниловый рычаг</span><label class="switch"><input type="checkbox" id="armToggle" checked /><span class="slider"></span></label></div>
+      <div class="setting-row"><span>Анимация кассеты</span><label class="switch"><input type="checkbox" id="cassAnimToggle" checked /><span class="slider"></span></label></div>
+      <div class="setting-row col" id="cassStyleRow">
+        <div class="setting-row-head"><span>Смена трека (кассета)</span><span class="setting-val" id="cassStyleVal">Перемотка</span></div>
+        <div class="pills-scroll" id="cassStylePills">
+          <button type="button" class="room-pill" data-fx="rewind">Перемотка</button>
+          <button type="button" class="room-pill" data-fx="flip">Переворот</button>
+          <button type="button" class="room-pill" data-fx="eject">Вставка</button>
+          <button type="button" class="room-pill" data-fx="slide">Сдвиг</button>
+          <button type="button" class="room-pill" data-fx="fade">Растворение</button>
+        </div>
+        <p class="effect-sub">Перемотка: катушки крутятся вперёд/назад, плёнка перематывается. Название заново «пишется» от руки.</p>
+      </div>
       <div class="setting-row">
         <span>Треск винила</span>
         <div class="crackle-controls" id="crackleControls">
@@ -887,11 +1002,10 @@
       stopDemoSynth();
       currentIdx = (idx + tracks.length) % tracks.length; const t = tracks[currentIdx];
       vinylDiscShell.classList.add(dir === 'prev' ? 'slide-prev' : 'slide-next');
-      cassetteDeck.classList.add(dir === 'prev' ? 'flip-prev' : 'flip-next');
-      setTimeout(() => { vinylDiscShell.classList.remove('slide-next', 'slide-prev'); cassetteDeck.classList.remove('flip-next', 'flip-prev'); flipCassetteSide(); }, 180);
+      setTimeout(() => vinylDiscShell.classList.remove('slide-next', 'slide-prev'), 340);
       $('vpMarquee_title').textContent = t.title;
       $('vpMarquee_artist').textContent = t.artist;
-      $('cassetteLabelInner').textContent = `${t.artist} — ${t.title}`;
+      cassFx(dir, () => { setCassetteLabel(t); flipCassetteSide(); });
       $('vinylLabel').style.backgroundImage = t.cover ? `url("${t.cover}")` : '';
       refreshColors(); refreshMarquees();
       const db = await openDB();
@@ -908,8 +1022,8 @@
       };
       renderLibrary();
     };
-    const nextTrack = (dir = 'next') => { if (!tracks.length) { flipCassetteSide(); showToast('Следующий (демо)'); return; } if (shuffleOn && tracks.length > 1) { let r = currentIdx; while (r === currentIdx) r = Math.floor(Math.random() * tracks.length); playTrackAt(r, dir); } else playTrackAt(currentIdx + 1, dir); };
-    const prevTrack = () => { if (!tracks.length) { flipCassetteSide(); showToast('Предыдущий (демо)'); return; } if (audioEl.currentTime > 3) { audioEl.currentTime = 0; return; } playTrackAt(currentIdx - 1, 'prev'); };
+    const nextTrack = (dir = 'next') => { if (!tracks.length) { cassFx('next', flipCassetteSide); showToast('Следующий (демо)'); return; } if (shuffleOn && tracks.length > 1) { let r = currentIdx; while (r === currentIdx) r = Math.floor(Math.random() * tracks.length); playTrackAt(r, dir); } else playTrackAt(currentIdx + 1, dir); };
+    const prevTrack = () => { if (!tracks.length) { cassFx('prev', flipCassetteSide); showToast('Предыдущий (демо)'); return; } if (audioEl.currentTime > 3) { audioEl.currentTime = 0; return; } playTrackAt(currentIdx - 1, 'prev'); };
 
     const syncRS = () => {
       ['repeatBtn', 'deckRepeatBtn'].forEach((id) => $(id).classList.toggle('active', repeatOne));
@@ -942,7 +1056,7 @@
       t.cover = draftCoverData || makeDefaultCover(t.title, t.artist); await putMeta(t);
       if (tracks[currentIdx]?.id === t.id) {
         $('vpMarquee_title').textContent = t.title; $('vpMarquee_artist').textContent = t.artist;
-        $('cassetteLabelInner').textContent = `${t.artist} — ${t.title}`;
+        setCassetteLabel(t);
         $('vinylLabel').style.backgroundImage = `url("${t.cover}")`; refreshMarquees();
       }
       $('editModalBackdrop').classList.remove('open'); renderLibrary(); refreshColors(); showToast('Сохранено');
@@ -1054,6 +1168,7 @@
     $('vpWnReopenBtn').onclick = () => wnModal.classList.add('open');
 
     const paintMode = () => {
+      setTimeout(() => refitCassette(), 0);
       playerShell.classList.toggle('mode-cassette', playerMode === 'cassette');
       document.querySelectorAll('.mode-opt[data-mode]').forEach((x) => x.classList.toggle('active', x.dataset.mode === playerMode));
     };
@@ -1065,7 +1180,7 @@
     audioEl.onpause = () => { if (!usingDemoSynth && !audioEl.ended && isPlaying) setPlayUI(false); };
     audioEl.onplay = () => { if (!usingDemoSynth && !isPlaying) setPlayUI(true); };
     const fmtT = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-    audioEl.ontimeupdate = () => { if (!audioEl.duration) return; $('progressBar').value = (audioEl.currentTime / audioEl.duration) * 100; $('currentTime').textContent = fmtT(audioEl.currentTime); $('durationTime').textContent = `-${fmtT(audioEl.duration - audioEl.currentTime)}`; };
+    audioEl.ontimeupdate = () => { if (!audioEl.duration) return; setSpool(audioEl.currentTime / audioEl.duration); $('progressBar').value = (audioEl.currentTime / audioEl.duration) * 100; $('currentTime').textContent = fmtT(audioEl.currentTime); $('durationTime').textContent = `-${fmtT(audioEl.duration - audioEl.currentTime)}`; };
     audioEl.onloadedmetadata = () => { $('progressBar').value = 0; $('currentTime').textContent = '0:00'; $('durationTime').textContent = `-${fmtT(audioEl.duration || 0)}`; };
     $('progressBar').oninput = (e) => { if (audioEl.duration) audioEl.currentTime = (+e.target.value / 100) * audioEl.duration; };
 
@@ -1087,10 +1202,75 @@
       window.addEventListener('load', () => navigator.serviceWorker.register(`./sw.js?v=${VP_VER}`).then(sendStrict).catch(() => {}));
     }
 
+    // ===== Кассета: катушки, «рукописная» надпись, анимации смены трека =====
+    let cassAnim = localStorage.getItem('vp_cass_anim') !== '0';
+    let cassStyle = localStorage.getItem('vp_cass_style') || 'rewind';
+    const CASS_STYLES = { rewind: 'Перемотка', flip: 'Переворот', eject: 'Вставка', slide: 'Сдвиг', fade: 'Растворение' };
+    if (!CASS_STYLES[cassStyle]) cassStyle = 'rewind';
+    let spoolLock = false, spoolP = 0, fxBusy = false, cassLabel = { title: '', artist: '' };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const drawSpool = (p) => { $('spoolL').setAttribute('r', (125 - 58 * p).toFixed(1)); $('spoolR').setAttribute('r', (66 + 58 * p).toFixed(1)); };
+    const setSpool = (p) => { if (spoolLock) return; spoolP = Math.max(0, Math.min(1, p)); drawSpool(spoolP); };
+    const tweenSpool = (from, to, ms) => new Promise((res) => {
+      const t0 = performance.now();
+      const step = (now) => { const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; drawSpool(from + (to - from) * e); k < 1 ? requestAnimationFrame(step) : res(); };
+      requestAnimationFrame(step);
+    });
+    const drawInk = () => ['inkRect', 'inkRect2'].forEach((id) => { const r = $(id); r.classList.remove('drawing'); void r.getBoundingClientRect(); if (cassAnim) r.classList.add('drawing'); });
+    const fitSvgText = (el, full, max, base, min) => {
+      el.textContent = full; let sz = base; el.setAttribute('font-size', sz);
+      while (el.getComputedTextLength() > max && sz > min) { sz -= 2; el.setAttribute('font-size', sz); }
+      let tx = full;
+      while (tx.length > 3 && el.getComputedTextLength() > max) { tx = tx.slice(0, -2); el.textContent = tx.trimEnd() + '…'; }
+    };
+    const refitCassette = () => {
+      if (!$('cassetteStage').offsetParent) return;
+      fitSvgText($('cassTitle'), cassLabel.title, 440, 36, 16);
+      fitSvgText($('cassArtist'), cassLabel.artist, 520, 28, 14);
+    };
+    const setCassetteLabel = (t) => {
+      cassLabel = { title: t.title || '', artist: t.artist || '' };
+      $('cassTitle').style.opacity = ''; $('cassArtist').style.opacity = '';
+      $('cassTitle').textContent = cassLabel.title; $('cassArtist').textContent = cassLabel.artist;
+      refitCassette(); drawInk(); spoolP = 0; if (!spoolLock) drawSpool(0);
+    };
+    const cassFx = async (dir, swap) => {
+      const d = cassetteDeck;
+      if (!cassAnim || playerMode !== 'cassette' || fxBusy) { swap(); return; }
+      fxBusy = true; d.dataset.fx = cassStyle; d.dataset.dir = dir;
+      try {
+        if (cassStyle === 'rewind') {
+          d.classList.add('fx-wind'); $('windTag').textContent = dir === 'prev' ? '◀◀' : '▶▶';
+          $('cassTitle').style.opacity = 0; $('cassArtist').style.opacity = 0;
+          spoolLock = true;
+          await tweenSpool(spoolP, dir === 'prev' ? 0 : 1, 900);
+          swap(); drawSpool(0);
+          await wait(250);
+          spoolLock = false; d.classList.remove('fx-wind');
+        } else {
+          d.classList.add('fx-out'); await wait(460);
+          swap();
+          d.style.transition = 'none'; d.classList.remove('fx-out'); d.classList.add('fx-in');
+          void d.offsetWidth; d.style.transition = ''; d.classList.remove('fx-in');
+          await wait(480);
+        }
+      } finally { spoolLock = false; fxBusy = false; d.classList.remove('fx-wind', 'fx-out', 'fx-in'); }
+    };
+    $('cassAnimToggle').checked = cassAnim;
+    const paintCassStyleUI = () => {
+      $('cassStyleRow').style.opacity = cassAnim ? 1 : .45;
+      $('cassStyleVal').textContent = CASS_STYLES[cassStyle];
+      document.querySelectorAll('#cassStylePills .room-pill').forEach((b) => b.classList.toggle('active', b.dataset.fx === cassStyle));
+    };
+    $('cassAnimToggle').onchange = (e) => { cassAnim = e.target.checked; localStorage.setItem('vp_cass_anim', cassAnim ? '1' : '0'); paintCassStyleUI(); drawInk(); };
+    document.querySelectorAll('#cassStylePills .room-pill').forEach((b) => b.onclick = () => { cassStyle = b.dataset.fx; localStorage.setItem('vp_cass_style', cassStyle); paintCassStyleUI(); showToast('Смена трека: ' + CASS_STYLES[cassStyle]); });
+    paintCassStyleUI();
+
     (async () => {
       await loadAllTracks();
       renderLibrary();
       paintMode();
+      setCassetteLabel({ title: 'Pink Ocean (Lo-Fi)', artist: 'VinylPod Demo Synth' });
       updateCrackle();
       applyGraph();
       refreshMarquees();
