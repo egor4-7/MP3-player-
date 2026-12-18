@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="VinylPod" />
   <meta name="theme-color" content="#16161a" />
-  <title>VinylPod v1.2.7 — Офлайн Плеер</title>
+  <title>VinylPod v1.3.0-beta.1 — Офлайн Плеер</title>
   <style>
     :root {
       --c1: #8c7ae6; --c2: #f78fb3; --c3: #3a3a40;
@@ -54,6 +54,13 @@
     .icon-btn:active, .offline-pill-btn:active, .ctrl-btn:active, .deck-key:active, .more-btn:active, .upload-btn:active, .save-pos-btn:active, .vp-chip-btn:active { transform: scale(0.88); }
     .icon-btn { position: relative; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.12); display: grid; place-items: center; cursor: pointer; color: #fff; font-size: 13px; font-weight: 700; flex-shrink: 0; }
     .icon-btn.eq-active::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: #30d158; box-shadow: 0 0 6px #30d158; }
+    .vp-badge {
+      position: absolute; top: -5px; right: -5px;
+      min-width: 17px; height: 17px; padding: 0 4px;
+      border-radius: 999px; background: #ff453a; color: #fff;
+      font-size: 10.5px; font-weight: 800; line-height: 17px; text-align: center;
+      box-shadow: 0 2px 8px rgba(255,69,58,.55); pointer-events: none;
+    }
     .offline-pill-btn { height: 36px; padding: 0 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.12); color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; flex-shrink: 0; }
     .offline-pill-btn.strict-on { background: rgba(48,209,88,.22); border-color: rgba(48,209,88,.65); color: #a9f5bc; }
     .offline-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff9f0a; flex-shrink: 0; }
@@ -91,18 +98,6 @@
     .player-shell.mode-cassette .cassette-stage { display: flex; }
     .player-shell.mode-cassette .player-bottom .controls-row { display: none; }
     .cassette-deck { position: relative; width: min(92vw,372px); aspect-ratio: 1.58/1; border-radius: 16px; background: linear-gradient(145deg,#272221,#1d1918 55%,#161312); padding: 15px 22px 0; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; overflow: hidden; transform-style: preserve-3d; transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(var(--cassette-scale)); transition: transform .34s cubic-bezier(.22,1,.36,1), opacity .24s ease; box-shadow: 0 24px 50px rgba(0,0,0,.6); }
-    .cassette-deck.flip-next { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale)*.94)) perspective(900px) rotateX(76deg); opacity: .3; }
-    .cassette-deck.flip-prev { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale)*.94)) perspective(900px) rotateX(-76deg); opacity: .3; }
-    .cassette-paper-label { width: 100%; height: 36px; border-radius: 6px; background: #b8b3b0; padding: 4px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; overflow: hidden; }
-    .cassette-side-tag { font-size: 10px; font-weight: 800; color: #242020; background: rgba(255,255,255,.48); padding: 2px 5px; border-radius: 3px; flex-shrink: 0; }
-    .cassette-label-name { flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; font-size: 12px; font-weight: 700; color: #1f1b1b; }
-    .cassette-window { position: relative; width: 82%; height: 76px; margin: 7px auto 4px; border-radius: 5px; background: rgba(188,176,154,.88); border: 2px solid #121010; overflow: hidden; }
-    .tape-reel-roll { position: absolute; top: 50%; border-radius: 50%; transform: translate(-50%,-50%); background: #2c2220; display: grid; place-items: center; transition: width .35s linear, height .35s linear; }
-    .tape-reel-roll.left { left: 26%; width: var(--tape-left); height: var(--tape-left); }
-    .tape-reel-roll.right { left: 74%; width: var(--tape-right); height: var(--tape-right); }
-    .cassette-hub { width: 44px; height: 44px; border-radius: 50%; background: #e2e0de; border: 2px solid #2b2625; animation: spin 2.8s linear infinite; animation-play-state: paused; }
-    .cassette-deck.playing .cassette-hub { animation-play-state: running; }
-    .cassette-trapezoid { width: 72%; height: 32px; margin: 4px auto 0; background: #1a1615; border-radius: 8px 8px 0 0; }
     .cassette-keys { width: min(92vw,372px); display: flex; align-items: center; justify-content: space-between; transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(var(--cassette-scale)); }
     .deck-key, .ctrl-btn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.11); color: #fff; display: grid; place-items: center; cursor: pointer; }
     .deck-key.play-key, .ctrl-btn#playBtn { width: 60px; height: 60px; }
@@ -218,6 +213,60 @@
     .mode-opt { border: 0; background: transparent; color: #3a3a3c; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 9px; cursor: pointer; }
     .mode-opt.active { background: #ff2d55; color: #fff; }
     .del-btn { border: 0; background: none; color: #6e6e73; font-size: 18px; cursor: pointer; }
+
+    /* ===== Раздел «Обновление ПО» (0% -> 100% + плашка успеха) ===== */
+    .vp-update-card {
+      margin-top: 10px; padding: 14px; border-radius: 18px;
+      background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .vp-update-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .vp-update-title { font-size: 15px; font-weight: 700; }
+    .vp-update-sub { font-size: 12px; opacity: .75; margin-top: 2px; }
+    .vp-changelog-box { padding: 10px 12px; border-radius: 14px; background: rgba(0,0,0,.22); }
+    .vp-changelog-box ul { margin: 4px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
+    .vp-history-btn {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.09); color: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .vp-confirm-btn {
+      width: 100%; padding: 12px 14px; border-radius: 14px; border: 0;
+      background: #0a84ff; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .vp-confirm-btn:disabled { opacity: .55; cursor: default; }
+    .vp-install-box {
+      padding: 12px 14px; border-radius: 16px;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.24);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      display: none; flex-direction: column; gap: 8px;
+    }
+    .vp-install-box.open { display: flex; }
+    .vp-install-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
+    .vp-install-bar { width: 100%; height: 7px; border-radius: 99px; background: rgba(255,255,255,.18); overflow: hidden; }
+    .vp-install-fill {
+      width: 0%; height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, #0a84ff, #30d158);
+      transition: width .22s cubic-bezier(.22,1,.36,1);
+    }
+    .vp-installed-pill {
+      display: none; align-items: center; gap: 8px;
+      padding: 8px 12px; border-radius: 99px;
+      background: rgba(48,209,88,.2); border: 1px solid rgba(48,209,88,.6);
+      color: #c8f9d6; font-size: 12.5px; font-weight: 700;
+      transform: scale(.92); opacity: 0;
+      transition: transform .28s cubic-bezier(.34,1.56,.64,1), opacity .22s ease;
+    }
+    .vp-installed-pill.show { display: inline-flex; transform: scale(1); opacity: 1; }
+    .vp-check-circle {
+      width: 20px; height: 20px; border-radius: 50%; background: #30d158; color: #0b1f12;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .vp-check-path { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .35s ease .08s; }
+    .vp-installed-pill.show .vp-check-path { stroke-dashoffset: 0; }
+    .vp-history-list { display: flex; flex-direction: column; gap: 10px; }
+    .vp-history-card { padding: 12px; border-radius: 14px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+    .vp-history-top { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px; }
 
     .vp-modal-backdrop { position: fixed; inset: 0; z-index: 65; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(0,0,0,.62); backdrop-filter: blur(10px); }
     .vp-modal-backdrop.open { display: flex; }
@@ -575,6 +624,59 @@
       <div class="setting-row"><span>Задержка (Echo)</span><label class="switch"><input type="checkbox" id="delayToggle" /><span class="slider green"></span></label></div>
       <div class="setting-row"><span>Искажение (Vintage)</span><label class="switch"><input type="checkbox" id="distortionToggle" /><span class="slider green"></span></label></div>
 
+      <div class="settings-section-title">Обновление ПО</div>
+      <section class="vp-update-card" id="vpUpdateSection">
+        <div class="vp-update-head">
+          <div>
+            <div class="vp-update-title">Обновление ПО</div>
+            <div class="vp-update-sub" id="vpUpdateMeta">Версия 1.3.0-beta.1 • Проверка...</div>
+          </div>
+          <button type="button" class="vp-chip-btn" id="vpCheckUpdateBtn">Проверить</button>
+        </div>
+
+        <div class="setting-row" style="margin:0;padding:8px 10px;">
+          <span>Автообновление</span>
+          <label class="switch"><input type="checkbox" id="vpAutoUpdateToggle" checked /><span class="slider green"></span></label>
+        </div>
+
+        <div class="setting-row" style="margin:0;padding:8px 10px;">
+          <span>Бета-обновления</span>
+          <label class="switch"><input type="checkbox" id="vpBetaUpdateToggle" checked /><span class="slider"></span></label>
+        </div>
+
+        <div class="vp-changelog-box">
+          <div style="font-size:12px;font-weight:700;opacity:.85;">Что нового</div>
+          <ul id="vpChangelogList"></ul>
+        </div>
+
+        <button type="button" class="vp-history-btn" id="vpOpenHistoryBtn">
+          <span>Прошлые версии</span>
+          <span aria-hidden="true">›</span>
+        </button>
+
+        <button type="button" class="vp-confirm-btn" id="vpConfirmInstallBtn">
+          Подтвердить обновление ПО
+        </button>
+
+        <div class="vp-install-box" id="vpInstallBox" aria-live="polite">
+          <div class="vp-install-top">
+            <span id="vpInstallStage">Подготовка пакета...</span>
+            <span id="vpInstallPct">0%</span>
+          </div>
+          <div class="vp-install-bar">
+            <div class="vp-install-fill" id="vpInstallFill"></div>
+          </div>
+          <div class="vp-installed-pill" id="vpInstalledPill">
+            <span class="vp-check-circle" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                <path class="vp-check-path" d="M3.5 8.5L6.5 11.5L12.8 4.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span id="vpInstalledText">Успешно установлено</span>
+          </div>
+        </div>
+      </section>
+
       <div class="setting-row"><span>Поддержка</span><a class="save-pos-btn" href="https://pay.cloudtips.ru/p/6ce3fa3d" target="_blank" rel="noopener noreferrer">CloudTips</a></div>
       <div class="vp-faq-section">
         <details><summary>Как выделить несколько треков?</summary><p>Удерживайте любой трек в Библиотеке — откроется панель выбора, «Выделить все», «Удалить» и «Удалить все».</p></details>
@@ -587,6 +689,17 @@
       </div>
     </div>
   </aside>
+
+  <div class="vp-modal-backdrop" id="vpHistoryModal">
+    <div class="vp-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">Прошлые версии</h3>
+        <button type="button" class="del-btn" style="color:#fff;" id="vpCloseHistoryBtn">✕</button>
+      </div>
+      <div style="font-size:12px;opacity:.75;">Локальные треки в IndexedDB не затрагиваются. Откат на старые сборки для пользователей отключён.</div>
+      <div class="vp-history-list" id="vpHistoryList"></div>
+    </div>
+  </div>
 
   <div class="vp-modal-backdrop" id="offlineInfoModal">
     <div class="vp-modal">
@@ -637,7 +750,7 @@
   <audio id="audioEl" playsinline></audio>
 
   <script>
-    const VP_VER = '1.2.6';
+    const VP_VER = '1.3.0-beta.1';
     const SEEN_KEY = 'vp_whats_new_seen_v126';
     const DB_NAME = 'VinylPodOfflineDB';
     const $ = (id) => document.getElementById(id);
@@ -824,7 +937,6 @@
         eqFilters = EQ_FREQS.map((f, i) => { const b = audioCtx.createBiquadFilter(); b.type = i === 0 ? 'lowshelf' : (i === 9 ? 'highshelf' : 'peaking'); b.frequency.value = f; b.Q.value = 1.2; return b; });
         distNode = audioCtx.createWaveShaper(); distNode.curve = null; distNode.oversample = '4x';
         compNode = audioCtx.createDynamicsCompressor(); normNode = audioCtx.createDynamicsCompressor();
-        // Кроссфид: L/R напрямую + низкочастотная примесь противоположного канала
         cfSplit = audioCtx.createChannelSplitter(2); cfMerge = audioCtx.createChannelMerger(2);
         cfD = [audioCtx.createGain(), audioCtx.createGain()]; cfX = [audioCtx.createGain(), audioCtx.createGain()];
         const cfLp = [audioCtx.createBiquadFilter(), audioCtx.createBiquadFilter()];
@@ -909,32 +1021,20 @@
     $('delayToggle').onchange = (e) => { delOn = e.target.checked; applyGraph(); };
     $('distortionToggle').onchange = (e) => { distOn = e.target.checked; applyGraph(); };
 
-    // Демо-синтезатор Web Audio для мгновенного предпросмотра без файлов
     const startDemoSynth = () => {
-      stopDemoSynth();
-      ensureCtx();
-      usingDemoSynth = true;
+      stopDemoSynth(); ensureCtx(); usingDemoSynth = true;
       const notes = [220, 261.63, 329.63, 392, 329.63, 261.63, 293.66, 349.23];
       const playNote = () => {
         if (!usingDemoSynth || !audioCtx) return;
         const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.value = notes[demoStep % notes.length];
-        demoStep++;
+        osc.type = 'triangle'; osc.frequency.value = notes[demoStep % notes.length]; demoStep++;
         const now = audioCtx.currentTime;
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.045, now + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.44);
+        gain.gain.setValueAtTime(0.001, now); gain.gain.exponentialRampToValueAtTime(0.045, now + 0.04); gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
+        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.44);
       };
-      playNote();
-      demoTimer = setInterval(playNote, 480);
+      playNote(); demoTimer = setInterval(playNote, 480);
     };
-    const stopDemoSynth = () => {
-      usingDemoSynth = false;
-      if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
-    };
+    const stopDemoSynth = () => { usingDemoSynth = false; if (demoTimer) { clearInterval(demoTimer); demoTimer = null; } };
 
     let dbRef = null;
     const openDB = () => new Promise((res, rej) => {
@@ -966,21 +1066,14 @@
     };
 
     const togglePlay = () => {
-      if (isPlaying) {
-        audioEl.pause();
-        stopDemoSynth();
-        setPlayUI(false);
-        return;
-      }
+      if (isPlaying) { audioEl.pause(); stopDemoSynth(); setPlayUI(false); return; }
       if (tracks.length && audioEl.src) {
         ensureCtx();
         audioEl.play().then(() => setPlayUI(true)).catch(() => { setPlayUI(false); showToast('Не удалось воспроизвести'); });
       } else if (tracks.length) {
         playTrackAt(currentIdx >= 0 ? currentIdx : 0, 'next');
       } else {
-        startDemoSynth();
-        setPlayUI(true);
-        showToast('Демо-синтезатор запущен');
+        startDemoSynth(); setPlayUI(true); showToast('Демо-синтезатор запущен');
       }
     };
 
@@ -992,10 +1085,7 @@
     };
     const refreshMarquees = () => requestAnimationFrame(() => { checkMarquee('trackTitle', 'vpMarquee_title'); checkMarquee('trackArtist', 'vpMarquee_artist'); checkMarquee('cassetteLabelText', 'cassetteLabelInner'); });
 
-    const flipCassetteSide = () => {
-      cassetteSide = cassetteSide === 'A' ? 'B' : 'A';
-      $('cassetteSideTag').textContent = `SIDE ${cassetteSide}`;
-    };
+    const flipCassetteSide = () => { cassetteSide = cassetteSide === 'A' ? 'B' : 'A'; $('cassetteSideTag').textContent = `SIDE ${cassetteSide}`; };
 
     const playTrackAt = async (idx, dir = 'next') => {
       if (!tracks.length) return;
@@ -1003,8 +1093,7 @@
       currentIdx = (idx + tracks.length) % tracks.length; const t = tracks[currentIdx];
       vinylDiscShell.classList.add(dir === 'prev' ? 'slide-prev' : 'slide-next');
       setTimeout(() => vinylDiscShell.classList.remove('slide-next', 'slide-prev'), 340);
-      $('vpMarquee_title').textContent = t.title;
-      $('vpMarquee_artist').textContent = t.artist;
+      $('vpMarquee_title').textContent = t.title; $('vpMarquee_artist').textContent = t.artist;
       cassFx(dir, () => { setCassetteLabel(t); flipCassetteSide(); });
       $('vinylLabel').style.backgroundImage = t.cover ? `url("${t.cover}")` : '';
       refreshColors(); refreshMarquees();
@@ -1012,7 +1101,7 @@
       const q = db.transaction('blobs', 'readonly').objectStore('blobs').get(t.id);
       q.onsuccess = () => {
         const b = q.result?.blob; if (!b) return;
-        if (tracks[currentIdx]?.id !== t.id) return; // быстрое переключение — игнорируем устаревший ответ
+        if (tracks[currentIdx]?.id !== t.id) return;
         if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
         currentBlobUrl = URL.createObjectURL(b); audioEl.src = currentBlobUrl;
         applyGraph();
@@ -1047,17 +1136,12 @@
     $('removeCoverBtn').onclick = () => { draftCoverData = ''; $('editCoverPreview').src = makeDefaultCover($('editTitle').value, $('editArtist').value); };
     $('saveEditBtn').onclick = async () => {
       const t = tracks.find((x) => x.id === editingTrackId); if (!t) return;
-      t.title = $('editTitle').value.trim() || t.title;
-      t.artist = $('editArtist').value.trim() || 'Локальный трек';
-      t.album = $('editAlbum').value.trim();
-      t.genre = $('editGenre').value.trim();
-      t.year = $('editYear').value.trim();
-      t.lyrics = $('editLyrics').value;
-      t.cover = draftCoverData || makeDefaultCover(t.title, t.artist); await putMeta(t);
+      t.title = $('editTitle').value.trim() || t.title; t.artist = $('editArtist').value.trim() || 'Локальный трек';
+      t.album = $('editAlbum').value.trim(); t.genre = $('editGenre').value.trim(); t.year = $('editYear').value.trim();
+      t.lyrics = $('editLyrics').value; t.cover = draftCoverData || makeDefaultCover(t.title, t.artist); await putMeta(t);
       if (tracks[currentIdx]?.id === t.id) {
         $('vpMarquee_title').textContent = t.title; $('vpMarquee_artist').textContent = t.artist;
-        setCassetteLabel(t);
-        $('vinylLabel').style.backgroundImage = `url("${t.cover}")`; refreshMarquees();
+        setCassetteLabel(t); $('vinylLabel').style.backgroundImage = `url("${t.cover}")`; refreshMarquees();
       }
       $('editModalBackdrop').classList.remove('open'); renderLibrary(); refreshColors(); showToast('Сохранено');
     };
@@ -1163,7 +1247,7 @@
     $('closeOfflineInfoBtn').onclick = () => $('offlineInfoModal').classList.remove('open');
 
     const wnModal = $('vpWhatsNewModal');
-    const closeWn = () => { localStorage.setItem(SEEN_KEY, VP_VER); wnModal.classList.remove('open'); };
+    const closeWn = () => { localStorage.setItem(SEEN_KEY, '1.2.6'); wnModal.classList.remove('open'); };
     $('vpWnCloseBtn').onclick = $('vpWnCloseX').onclick = closeWn;
     $('vpWnReopenBtn').onclick = () => wnModal.classList.add('open');
 
@@ -1197,9 +1281,146 @@
     offBtn.onclick = () => { strictOff = !strictOff; localStorage.setItem('vp_strict_offline', strictOff ? '1' : '0'); sendStrict(); paintOff(); };
     paintOff();
 
+    // ===== Контракт обновлений ПО (version.json + SW + 0..100% + галочка) =====
+    let vpManifest = null, vpPendingVersion = '', vpWaitingWorker = null, vpInstalling = false;
+    const parseSemver = (v = '') => {
+      const clean = String(v).trim().replace(/^v/i, '');
+      const [core, pre = ''] = clean.split('-');
+      const p = core.split('.').map((n) => parseInt(n, 10) || 0);
+      return { major: p[0] || 0, minor: p[1] || 0, patch: p[2] || 0, isPre: Boolean(pre), pre };
+    };
+    const isNewerVersion = (remote, local) => {
+      const a = parseSemver(remote), b = parseSemver(local);
+      if (a.major !== b.major) return a.major > b.major;
+      if (a.minor !== b.minor) return a.minor > b.minor;
+      if (a.patch !== b.patch) return a.patch > b.patch;
+      if (!a.isPre && b.isPre) return true;
+      if (a.isPre && !b.isPre) return false;
+      return a.pre.localeCompare(b.pre) > 0;
+    };
+    const fmtDate = (raw) => {
+      if (!raw) return '—';
+      const d = new Date(String(raw).replace(' ', 'T'));
+      return Number.isNaN(d.getTime()) ? raw : d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    };
+    const setSettingsBadge = (count) => {
+      const btn = $('openSettingsTop'); if (!btn) return;
+      let badge = btn.querySelector('.vp-badge');
+      if (count > 0) {
+        if (!badge) { badge = document.createElement('span'); badge.className = 'vp-badge'; btn.appendChild(badge); }
+        badge.textContent = String(count);
+      } else if (badge) badge.remove();
+    };
+    const renderUpdateSection = () => {
+      const isBeta = Boolean($('vpBetaUpdateToggle')?.checked);
+      const ch = vpManifest?.[isBeta ? 'beta' : 'stable'] || vpManifest?.stable;
+      const ver = ch?.version || VP_VER;
+      $('vpUpdateMeta').textContent = `Версия ${ver} • Обновлено: ${fmtDate(ch?.updatedAt)}`;
+      const items = Array.isArray(ch?.changelog) ? ch.changelog : [];
+      $('vpChangelogList').innerHTML = items.length ? items.map((x) => `<li>${esc(x)}</li>`).join('') : '<li>Список изменений не указан.</li>';
+      const newer = ch?.version ? isNewerVersion(ch.version, VP_VER) : false;
+      vpPendingVersion = newer ? ch.version : '';
+      setSettingsBadge((newer ? 1 : 0) + (vpWaitingWorker ? 1 : 0));
+    };
+    const checkSoftwareUpdate = async () => {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      try {
+        const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal });
+        if (!res.ok) return;
+        vpManifest = await res.json();
+        renderUpdateSection();
+      } catch {} finally { clearTimeout(timer); }
+    };
+    const setInstallProgress = (pct, stage) => {
+      const c = Math.max(0, Math.min(100, Math.round(pct)));
+      $('vpInstallFill').style.width = `${c}%`;
+      $('vpInstallPct').textContent = `${c}%`;
+      if (stage) $('vpInstallStage').textContent = stage;
+    };
+    const confirmSoftwareUpdate = async () => {
+      if (vpInstalling) return;
+      vpInstalling = true;
+      const isBeta = Boolean($('vpBetaUpdateToggle')?.checked);
+      const channel = isBeta ? 'beta' : 'stable';
+      const btn = $('vpConfirmInstallBtn'), box = $('vpInstallBox'), pill = $('vpInstalledPill');
+      btn.disabled = true; pill.classList.remove('show'); box.classList.add('open');
+      try {
+        sessionStorage.setItem('vp_resume_state', JSON.stringify({
+          trackId: tracks[currentIdx]?.id ?? null,
+          time: audioEl.currentTime || 0,
+          wasPlaying: isPlaying && !usingDemoSynth,
+          channel, at: Date.now()
+        }));
+      } catch {}
+      const steps = [
+        [18, 'Проверка манифеста...'],
+        [46, channel === 'beta' ? 'Загрузка бета-сборки...' : 'Загрузка пакета обновления...'],
+        [78, 'Обновление кэша оболочки...'],
+        [96, 'Финализация установки...']
+      ];
+      for (const [pct, label] of steps) { setInstallProgress(pct, label); await new Promise((r) => setTimeout(r, 240)); }
+      let controllerChanged = false;
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration().catch(() => null);
+        const worker = vpWaitingWorker || reg?.waiting;
+        const guardKey = 'vp_sw_reloaded_url';
+        if (worker && sessionStorage.getItem(guardKey) !== worker.scriptURL) {
+          controllerChanged = await new Promise((resolve) => {
+            const t = setTimeout(() => resolve(false), 1800);
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+              clearTimeout(t);
+              sessionStorage.setItem(guardKey, worker.scriptURL || '');
+              resolve(true);
+            }, { once: true });
+            worker.postMessage({ type: 'SKIP_WAITING' });
+          });
+        }
+      }
+      setInstallProgress(100, 'Готово');
+      $('vpInstalledText').textContent = vpPendingVersion ? `Успешно установлено (${channel === 'beta' ? 'Beta ' : ''}v${vpPendingVersion})` : 'Успешно установлено';
+      requestAnimationFrame(() => pill.classList.add('show'));
+      await new Promise((r) => setTimeout(r, 950));
+      if (controllerChanged) window.location.reload();
+      else { vpInstalling = false; btn.disabled = false; }
+    };
+
+    const betaToggle = $('vpBetaUpdateToggle'), autoToggle = $('vpAutoUpdateToggle');
+    const savedBeta = localStorage.getItem('vp_beta_updates_enabled');
+    if (savedBeta !== null) betaToggle.checked = savedBeta === '1';
+    const savedAuto = localStorage.getItem('vp_auto_updates_enabled');
+    if (savedAuto !== null) autoToggle.checked = savedAuto === '1';
+    betaToggle.onchange = () => { localStorage.setItem('vp_beta_updates_enabled', betaToggle.checked ? '1' : '0'); renderUpdateSection(); };
+    autoToggle.onchange = () => { localStorage.setItem('vp_auto_updates_enabled', autoToggle.checked ? '1' : '0'); };
+    $('vpCheckUpdateBtn').onclick = checkSoftwareUpdate;
+    $('vpConfirmInstallBtn').onclick = confirmSoftwareUpdate;
+    $('vpOpenHistoryBtn').onclick = () => {
+      const list = $('vpHistoryList'), hist = Array.isArray(vpManifest?.history) ? vpManifest.history : [];
+      list.innerHTML = hist.length
+        ? hist.map((r) => `<div class="vp-history-card"><div class="vp-history-top"><strong>v${esc(r.version)}${r.channel ? ` · ${esc(r.channel)}` : ''}</strong><span>${esc(fmtDate(r.updatedAt))}</span></div><ul>${(r.changelog || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')
+        : '<div class="vp-update-sub">История прошлых версий пока пуста.</div>';
+      $('vpHistoryModal').classList.add('open');
+    };
+    $('vpCloseHistoryBtn').onclick = () => $('vpHistoryModal').classList.remove('open');
+
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.addEventListener('controllerchange', () => { sendStrict(); if (localStorage.getItem(SEEN_KEY) !== VP_VER) wnModal.classList.add('open'); });
-      window.addEventListener('load', () => navigator.serviceWorker.register(`./sw.js?v=${VP_VER}`).then(sendStrict).catch(() => {}));
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        sendStrict();
+        if (localStorage.getItem(SEEN_KEY) !== '1.2.6') wnModal.classList.add('open');
+      });
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register(`./sw.js?v=${VP_VER}`).then((reg) => {
+          sendStrict();
+          if (reg.waiting) { vpWaitingWorker = reg.waiting; renderUpdateSection(); }
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', () => {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) { vpWaitingWorker = nw; renderUpdateSection(); }
+            });
+          });
+        }).catch(() => {});
+      });
     }
 
     // ===== Кассета: катушки, «рукописная» надпись, анимации смены трека =====
@@ -1274,7 +1495,9 @@
       updateCrackle();
       applyGraph();
       refreshMarquees();
-      if (localStorage.getItem(SEEN_KEY) !== VP_VER) setTimeout(() => wnModal.classList.add('open'), 350);
+      renderUpdateSection();
+      if (autoToggle.checked) checkSoftwareUpdate();
+      if (localStorage.getItem(SEEN_KEY) !== '1.2.6') setTimeout(() => wnModal.classList.add('open'), 350);
     })();
   </script>
 </body>
