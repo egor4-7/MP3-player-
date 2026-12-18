@@ -387,15 +387,11 @@
       .cassette-stage { gap: 10px; }
     }
 
-    /* Убираем лишние полосы и чёрные обводки; делаем цифры видными */
+    /* Убираем лишние полосы и чёрную галку */
     .drawer-header,
     .player-shell.glass-ui ~ .drawer .drawer-header {
       border-bottom-color: transparent !important;
       box-shadow: none !important;
-    }
-    .dot.active {
-      outline: 2px solid rgba(255, 255, 255, 0.9) !important;
-      outline-offset: 2px;
     }
     .vp-check-circle {
       background: transparent !important;
@@ -407,13 +403,29 @@
     .crackle-controls.active {
       opacity: 1;
     }
+
+    /* Базовый цвет цифр — чёрный/тёмный (для белой шторки без стекла) */
     .crackle-val,
-    .setting-val,
+    .setting-val {
+      color: #1c1c1e !important;
+      font-weight: 700;
+      text-shadow: none !important;
+    }
+
+    /* При включённом «Жидком стекле» — светлые цифры с лёгкой тенью */
     .player-shell.glass-ui ~ .drawer .crackle-val,
     .player-shell.glass-ui ~ .drawer .setting-val {
-      color: rgba(255, 255, 255, 0.94) !important;
-      font-weight: 700;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      color: rgba(255, 255, 255, 0.96) !important;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    /* Активная точка цвета: тёмная обводка на белом, белая на стекле */
+    .dot.active {
+      outline: 2px solid #1c1c1e !important;
+      outline-offset: 2px;
+    }
+    .player-shell.glass-ui ~ .drawer .dot.active {
+      outline-color: rgba(255, 255, 255, 0.92) !important;
     }
   </style>
 </head>
