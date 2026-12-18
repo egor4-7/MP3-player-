@@ -372,7 +372,6 @@
     .cassette-deck.fx-out[data-fx="eject"] { transform: translate3d(var(--cassette-x),calc(var(--cassette-y) - 45% * var(--fx-sign)),0) scale(calc(var(--cassette-scale)*.9)); opacity: 0; }
     .cassette-deck.fx-in[data-fx="eject"]  { transform: translate3d(var(--cassette-x),calc(var(--cassette-y) + 45% * var(--fx-sign)),0) scale(calc(var(--cassette-scale)*.9)); opacity: 0; }
     .cassette-deck.fx-out[data-fx="fade"], .cassette-deck.fx-in[data-fx="fade"] { opacity: 0; filter: blur(10px); transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale)*.96)); }
-    /* Доп. анимация переворота кассеты при смене стороны (SIDE A ↔ SIDE B) */
     .cassette-deck.fx-side-flip {
       animation: vpSideFlip 0.72s cubic-bezier(.34,1.2,.64,1);
     }
@@ -386,6 +385,35 @@
       .cassette-deck { width: min(clamp(290px, 40vw, 380px), calc((100dvh - 200px) * 1.56)); }
       .cassette-keys { width: clamp(290px, 40vw, 380px); }
       .cassette-stage { gap: 10px; }
+    }
+
+    /* Убираем лишние полосы и чёрные обводки; делаем цифры видными */
+    .drawer-header,
+    .player-shell.glass-ui ~ .drawer .drawer-header {
+      border-bottom-color: transparent !important;
+      box-shadow: none !important;
+    }
+    .dot.active {
+      outline: 2px solid rgba(255, 255, 255, 0.9) !important;
+      outline-offset: 2px;
+    }
+    .vp-check-circle {
+      background: transparent !important;
+      color: #30d158 !important;
+    }
+    .crackle-controls {
+      opacity: 0.78;
+    }
+    .crackle-controls.active {
+      opacity: 1;
+    }
+    .crackle-val,
+    .setting-val,
+    .player-shell.glass-ui ~ .drawer .crackle-val,
+    .player-shell.glass-ui ~ .drawer .setting-val {
+      color: rgba(255, 255, 255, 0.94) !important;
+      font-weight: 700;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
     }
   </style>
 </head>
@@ -1550,7 +1578,6 @@
       }
       if (el.getComputedTextLength() <= max) return;
 
-      // Если всё равно длинно — аккуратно переносим на 2 строчки
       const words = text.split(/\s+/);
       let line1 = '', line2 = '';
       if (words.length > 1) {
@@ -1580,7 +1607,6 @@
       t2.textContent = line2;
       el.appendChild(t1);
       el.appendChild(t2);
-      // Обрезаем вторую строку с многоточием, если и она шире окна
       while (t2.textContent.length > 3 && t2.getComputedTextLength() > max) {
         t2.textContent = t2.textContent.slice(0, -2).trimEnd() + '…';
       }
