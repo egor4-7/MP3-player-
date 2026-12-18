@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'vinylpod-beta';
-const CACHE_VERSION = '1.3.0-beta.1';
+const CACHE_VERSION = '1.3.0-beta.2';
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 
 const CORE_ASSETS = [
@@ -53,7 +53,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // version.json всегда идёт в сеть без кэша (с фолбэком в кэш только при офлайне)
+  // version.json всегда идёт в сеть без кэша (фолбэк в кэш только при офлайне)
   if (url.pathname.endsWith('/version.json') || url.pathname === 'version.json') {
     event.respondWith(
       fetch(new Request(req, { cache: 'no-store' }))
