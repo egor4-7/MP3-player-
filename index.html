@@ -7,16 +7,16 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="VinylPod" />
   <meta name="theme-color" content="#16161a" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <link rel="icon" type="image/jpeg" href="./imresizer-resize-E11DC95C-D7A5-4A54-A9D0-C602B4D30D1F.jpg" />
-  <title>VinylPod v1.3.0-beta.2 — Офлайн Плеер</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.3.0" />
+  <link rel="icon" type="image/jpeg" href="./imresizer-resize-E11DC95C-D7A5-4A54-A9D0-C602B4D30D1F.jpg?v=1.3.0" />
+  <title>VinylPod — Офлайн Плеер</title>
   <style>
     :root {
       --c1: #8c7ae6; --c2: #f78fb3; --c3: #3a3a40;
       --pulse: 1; --glow: 0.58;
       --vinyl-scale: 1; --vinyl-x: 0px; --vinyl-y: 0px;
       --cassette-scale: 1; --cassette-x: 0px; --cassette-y: 0px;
-      --icon-scale: 1; --tape-left: 78px; --tape-right: 44px;
+      --icon-scale: 1;
       --text-main: #ffffff; --text-muted: rgba(255, 255, 255, 0.72);
       --safe-top: env(safe-area-inset-top, 14px);
       --safe-bottom: env(safe-area-inset-bottom, 18px);
@@ -34,9 +34,9 @@
       z-index: 20; pointer-events: none;
     }
     .player-shell { position: relative; width: 100%; display: flex; justify-content: center; isolation: isolate; }
-    .live-bg { position: absolute; inset: -26%; z-index: 0; pointer-events: none; filter: saturate(1.5) contrast(1.08); transition: opacity 0.35s ease; }
+    .live-bg { position: absolute; inset: -26%; z-index: 0; pointer-events: none; filter: saturate(1.45) contrast(1.06); transition: opacity 0.35s ease; }
     .player-shell.no-blur .live-bg { opacity: 0.16; }
-    .orb { position: absolute; border-radius: 50%; filter: blur(64px); opacity: var(--glow); will-change: transform, opacity; transition: background 0.7s ease; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(64px); opacity: var(--glow); transition: background 0.7s ease; }
     .orb-1 { width: 82%; height: 62%; top: -10%; left: -15%; background: var(--c1); animation: drift1 9s ease-in-out infinite alternate; animation-play-state: paused; }
     .orb-2 { width: 80%; height: 60%; bottom: -10%; right: -15%; background: var(--c2); animation: drift2 11s ease-in-out infinite alternate; animation-play-state: paused; }
     .orb-3 { width: 68%; height: 52%; top: 26%; left: 16%; background: var(--c3); animation: drift3 7.5s ease-in-out infinite alternate; animation-play-state: paused; }
@@ -44,12 +44,12 @@
     .live-pulse-layer {
       position: absolute; inset: 0; z-index: 1;
       background: radial-gradient(circle at 35% 45%, var(--c1) 0%, transparent 62%), radial-gradient(circle at 75% 60%, var(--c2) 0%, transparent 68%);
-      filter: saturate(1.55); opacity: calc(var(--glow) * 0.72); transform: scale(var(--pulse)); pointer-events: none;
+      filter: saturate(1.45); opacity: calc(var(--glow) * 0.55); pointer-events: none;
     }
     .bg-scrim { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,.24), rgba(0,0,0,.08) 50%, rgba(0,0,0,.48)); pointer-events: none; }
-    @keyframes drift1 { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(20%,16%) scale(1.18); } }
-    @keyframes drift2 { 0% { transform: translate(0,0) scale(1.05); } 100% { transform: translate(-20%,-14%) scale(1.22); } }
-    @keyframes drift3 { 0% { transform: translate(-10%,8%) scale(.95); } 100% { transform: translate(14%,-12%) scale(1.2); } }
+    @keyframes drift1 { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(16%,12%) scale(1.12); } }
+    @keyframes drift2 { 0% { transform: translate(0,0) scale(1.04); } 100% { transform: translate(-16%,-11%) scale(1.14); } }
+    @keyframes drift3 { 0% { transform: translate(-8%,6%) scale(.96); } 100% { transform: translate(12%,-10%) scale(1.12); } }
 
     .app { position: relative; z-index: 2; width: 100%; max-width: 440px; height: 100dvh; max-height: 100dvh; padding: calc(var(--safe-top) + 10px) 18px calc(var(--safe-bottom) + 18px); display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
     .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; min-width: 0; }
@@ -62,22 +62,19 @@
     .icon-btn:active, .offline-pill-btn:active, .ctrl-btn:active, .deck-key:active, .more-btn:active, .upload-btn:active, .save-pos-btn:active, .vp-chip-btn:active { transform: scale(0.88); }
     .icon-btn { position: relative; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.12); display: grid; place-items: center; cursor: pointer; color: #fff; font-size: 13px; font-weight: 700; flex-shrink: 0; }
     .icon-btn.eq-active::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: #30d158; box-shadow: 0 0 6px #30d158; }
-    .vp-badge {
-      position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px;
-      border-radius: 999px; background: #ff453a; color: #fff; font-size: 10.5px; font-weight: 800; line-height: 17px; text-align: center;
-      box-shadow: 0 2px 8px rgba(255,69,58,.55); pointer-events: none;
-    }
+    .info-glyph { display: inline-block; line-height: 1; font-size: 14px; font-weight: 700; transform: scale(var(--icon-scale)); transform-origin: center; }
     .offline-pill-btn { height: 36px; padding: 0 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.12); color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; flex-shrink: 0; }
     .offline-pill-btn.strict-on { background: rgba(48,209,88,.22); border-color: rgba(48,209,88,.65); color: #a9f5bc; }
     .offline-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff9f0a; flex-shrink: 0; }
     .offline-pill-btn.strict-on .offline-dot { background: #30d158; box-shadow: 0 0 6px #30d158; }
 
     .player-shell.glass-ui .icon-btn, .player-shell.glass-ui .offline-pill-btn, .player-shell.glass-ui .ctrl-btn, .player-shell.glass-ui .deck-key, .player-shell.glass-ui .more-btn {
-      background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.34);
+      background: linear-gradient(145deg, rgba(255,255,255,.24), rgba(255,255,255,.08));
+      border: 1px solid rgba(255,255,255,.38);
       backdrop-filter: blur(22px) saturate(1.7); -webkit-backdrop-filter: blur(22px) saturate(1.7);
-      box-shadow: 0 8px 24px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.32);
+      box-shadow: 0 8px 24px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.45);
     }
-    .top-actions .icon-btn svg, .controls-row .ctrl-btn svg, .cassette-keys .deck-key svg, .more-btn svg { transform: scale(var(--icon-scale)); }
+    .top-actions .icon-btn svg, .controls-row .ctrl-btn svg, .cassette-keys .deck-key svg, .more-btn svg { transform: scale(var(--icon-scale)); transform-origin: center; }
 
     .main-layout { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; }
     .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 14px 12px; overflow: visible; }
@@ -85,9 +82,8 @@
       position: relative; width: min(74vw, 296px); height: min(74vw, 296px);
       display: grid; place-items: center; transform-origin: center center;
       transform: translate3d(var(--vinyl-x), var(--vinyl-y), 0) scale(var(--vinyl-scale));
-      will-change: transform;
     }
-    .vinyl-glow { position: absolute; inset: 6px; border-radius: 50%; background: var(--c1); filter: blur(38px) saturate(1.55); opacity: calc(var(--glow) * .95); transform: scale(calc(var(--pulse) * 1.03)); }
+    .vinyl-glow { position: absolute; inset: 6px; border-radius: 50%; background: var(--c1); filter: blur(38px) saturate(1.45); opacity: calc(var(--glow) * .85); pointer-events: none; }
     .vinyl-disc-shell { position: relative; width: 95%; height: 95%; border-radius: 50%; display: grid; place-items: center; transition: transform .55s cubic-bezier(.22,1,.36,1), opacity .4s ease; }
     .vinyl-disc-shell.slide-next { transform: translateX(-36px) rotate(-12deg) scale(.95); opacity: .25; }
     .vinyl-disc-shell.slide-prev { transform: translateX(36px) rotate(12deg) scale(.95); opacity: .25; }
@@ -114,7 +110,6 @@
       transform-style: preserve-3d;
       transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(var(--cassette-scale));
       transition: opacity .46s ease, filter .46s ease;
-      will-change: transform;
     }
     .cassette-keys {
       width: min(84vw, 336px); display: flex; align-items: center; justify-content: space-between;
@@ -132,8 +127,8 @@
     .track-title, .track-artist { overflow: hidden; display: flex; align-items: center; }
     .track-title { font-size: 22px; font-weight: 700; }
     .track-artist { font-size: 15px; color: var(--text-muted); margin-top: 2px; }
-    .vp-marquee-inner, .cassette-label-inner { display: inline-block; white-space: nowrap; will-change: transform; }
-    .vp-marquee-inner.marquee-active, .cassette-label-inner.marquee-active { animation: vpMarquee var(--marquee-dur,9s) ease-in-out infinite; }
+    .vp-marquee-inner { display: inline-block; white-space: nowrap; }
+    .vp-marquee-inner.marquee-active { animation: vpMarquee var(--marquee-dur,9s) ease-in-out infinite; }
     @keyframes vpMarquee { 0%,18%{transform:translateX(0)} 72%,86%{transform:translateX(calc(var(--marquee-shift,0px)*-1))} 100%{transform:translateX(0)} }
     .more-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.14); color: #fff; display: grid; place-items: center; cursor: pointer; }
     .progress-bar { width: 100%; height: 5px; -webkit-appearance: none; appearance: none; background: rgba(255,255,255,.28); border-radius: 99px; outline: none; }
@@ -145,9 +140,9 @@
     .edge-swipe-hint.left { left: 6px; } .edge-swipe-hint.right { right: 6px; }
     .edge-swipe-hint.show { opacity: 1; }
 
-    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.28); opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 30; }
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.36); opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 30; }
     .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
-    .drawer { position: fixed; left: 50%; bottom: -80px; transform: translate(-50%,105%); width: 100%; max-width: 440px; max-height: calc(86dvh + 80px); background: #fff; color: #1c1c1e; border-radius: 28px 28px 0 0; padding: 18px 20px calc(var(--safe-bottom) + 104px); display: flex; flex-direction: column; gap: 10px; transition: transform .3s cubic-bezier(.22,1,.36,1), background .25s ease, color .25s ease; z-index: 31; overflow-y: auto; scroll-padding-top: 64px; }
+    .drawer { position: fixed; left: 50%; bottom: -80px; transform: translate(-50%,105%); width: 100%; max-width: 440px; max-height: calc(86dvh + 80px); background: #fff; color: #1c1c1e; border-radius: 28px 28px 0 0; padding: 18px 20px calc(var(--safe-bottom) + 104px); display: flex; flex-direction: column; gap: 10px; transition: transform .3s cubic-bezier(.22,1,.36,1), background .25s ease, color .25s ease; z-index: 31; overflow-y: auto; scroll-padding-top: 64px; -webkit-overflow-scrolling: touch; }
     .drawer > * { flex-shrink: 0; }
     .drawer.open { transform: translate(-50%,0); }
     .drawer.eq-drawer { background: #242426; color: #fff; }
@@ -155,40 +150,41 @@
       display: flex; align-items: center; justify-content: space-between;
       position: sticky; top: -18px; background: #ffffff; color: #1c1c1e; z-index: 12;
       margin: -18px -20px 4px; padding: 18px 20px 12px; border-radius: 28px 28px 0 0;
-      border-bottom-color: transparent !important; box-shadow: none !important;
     }
     .drawer.eq-drawer .drawer-header { background: #242426; color: #fff; }
     .drawer-header h2 { margin: 0; font-size: 20px; }
 
-    :root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E")}
-    .player-shell.glass-ui .icon-btn, .player-shell.glass-ui .offline-pill-btn, .player-shell.glass-ui .ctrl-btn, .player-shell.glass-ui .deck-key, .player-shell.glass-ui .more-btn {
-      background: var(--grain), linear-gradient(145deg, rgba(255,255,255,.26), rgba(255,255,255,.08));
-      border: 1px solid rgba(255,255,255,.42);
-      backdrop-filter: blur(28px) saturate(1.9) brightness(1.08); -webkit-backdrop-filter: blur(28px) saturate(1.9) brightness(1.08);
-      box-shadow: 0 8px 24px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.1);
-    }
     .player-shell.glass-ui ~ .drawer {
       color: #fff;
-      background: var(--grain), linear-gradient(155deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.07) 45%, rgba(255,255,255,.15) 100%), linear-gradient(rgba(18,20,32,.34), rgba(18,20,32,.34));
-      backdrop-filter: blur(44px) saturate(1.8) brightness(1.08); -webkit-backdrop-filter: blur(44px) saturate(1.8) brightness(1.08);
-      border: 1px solid rgba(255,255,255,.4);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 50px rgba(255,255,255,.06), 0 -20px 60px rgba(0,0,0,.35);
+      background: rgba(20, 22, 32, 0.84);
+      backdrop-filter: blur(36px) saturate(1.7); -webkit-backdrop-filter: blur(36px) saturate(1.7);
+      border: 1px solid rgba(255,255,255,.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 -20px 60px rgba(0,0,0,.45);
     }
-    .player-shell.glass-ui ~ .drawer .drawer-header { background: rgba(20,22,32,.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: #fff; }
-    .player-shell.glass-ui ~ .drawer .setting-row { background: rgba(255,255,255,.09); border-radius: 14px; border-bottom: 0; margin-bottom: 6px; }
-    .player-shell.glass-ui ~ .drawer .settings-section-title { color: rgba(255,255,255,.62); }
-    .player-shell.glass-ui ~ .drawer .track-item, .player-shell.glass-ui ~ .drawer .fx-panel, .player-shell.glass-ui ~ .drawer .lib-search-box { background: rgba(255,255,255,.1); color: #f5f6fa; }
+    .player-shell.glass-ui ~ .drawer .drawer-header { background: rgba(20, 22, 34, 0.96); color: #fff; }
+    .player-shell.glass-ui ~ .drawer .setting-row { background: rgba(255,255,255,.11); border-radius: 14px; border-bottom: 0; margin-bottom: 6px; }
+    .player-shell.glass-ui ~ .drawer .settings-section-title { color: rgba(255,255,255,.66); }
+    .player-shell.glass-ui ~ .drawer .track-item { background: rgba(28, 31, 44, 0.88); border: 1px solid rgba(255,255,255,.12); color: #fff; }
+    .player-shell.glass-ui ~ .drawer .track-item.selected { background: rgba(255,45,85,.24); }
+    .player-shell.glass-ui ~ .drawer .track-item-title { color: #ffffff; }
+    .player-shell.glass-ui ~ .drawer .track-item-artist, .player-shell.glass-ui ~ .drawer .track-more-btn, .player-shell.glass-ui ~ .drawer .del-btn { color: rgba(255,255,255,.78); }
+    .player-shell.glass-ui ~ .drawer .lib-search-box { background: rgba(255,255,255,.14); }
+    .player-shell.glass-ui ~ .drawer .lib-search-input { color: #fff; }
+    .player-shell.glass-ui ~ .drawer .lib-search-input::placeholder { color: rgba(255,255,255,.6); }
+    .player-shell.glass-ui ~ .drawer .fx-panel { background: rgba(255,255,255,.1); color: #fff; }
     .player-shell.glass-ui ~ .drawer .mode-segment { background: rgba(255,255,255,.14); }
     .player-shell.glass-ui ~ .drawer .mode-opt { color: #fff; }
     .player-shell.glass-ui ~ .drawer .mode-opt.active { background: #ff2d55; }
     .player-shell.glass-ui ~ .drawer .room-pill { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.24); }
     .player-shell.glass-ui ~ .drawer .room-pill.active { background: #0a84ff; border-color: #0a84ff; }
-    .player-shell.glass-ui ~ .drawer .lib-search-input { color: #f5f6fa; }
-    .player-shell.glass-ui ~ .drawer .lib-search-input::placeholder { color: rgba(255,255,255,.55); }
-    .player-shell.glass-ui ~ .drawer .del-btn, .player-shell.glass-ui ~ .drawer .track-more-btn { color: rgba(255,255,255,.75); }
-    .player-shell.glass-ui ~ .drawer .track-item-title, .player-shell.glass-ui ~ .drawer summary { color: #f5f6fa; }
-    .player-shell.glass-ui ~ .drawer .track-item-artist, .player-shell.glass-ui ~ .drawer details p, .player-shell.glass-ui ~ .drawer .effect-sub { color: rgba(255,255,255,.72); }
-    .vp-modal { background: var(--grain), linear-gradient(155deg, rgba(255,255,255,.22), rgba(255,255,255,.06)), rgba(22,24,36,.5); backdrop-filter: blur(40px) saturate(1.8); -webkit-backdrop-filter: blur(40px) saturate(1.8); border: 1px solid rgba(255,255,255,.34); box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
+    .player-shell.glass-ui ~ .drawer .vp-chip-btn { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.2); }
+    .player-shell.glass-ui ~ .drawer .vp-chip-btn.active { background: #ff2d55; color: #fff; border-color: #ff2d55; }
+    .player-shell.glass-ui ~ .drawer .setting-val, .player-shell.glass-ui ~ .drawer .crackle-val { color: rgba(255,255,255,.96); }
+    .player-shell.glass-ui ~ .drawer .effect-sub { color: rgba(255,255,255,.74); }
+    .player-shell.glass-ui ~ .drawer .vp-faq-section details { background: rgba(28, 31, 44, 0.88); border: 1px solid rgba(255,255,255,.14); }
+    .player-shell.glass-ui ~ .drawer .vp-faq-section summary { color: #fff; }
+    .player-shell.glass-ui ~ .drawer .vp-faq-section details p { color: rgba(255,255,255,.82); }
+    .player-shell.glass-ui ~ .drawer .vp-social-btn { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.2); }
 
     .eq-preset-select-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #18181a; padding: 8px 12px; border-radius: 14px; }
     .eq-select { flex: 1; max-width: 220px; background: #2c2c2e; color: #fff; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 7px 10px; font-size: 14px; font-weight: 600; outline: none; }
@@ -208,14 +204,12 @@
     .lib-tabs::-webkit-scrollbar { display: none; }
     .vp-chip-btn { flex-shrink: 0; border: 1px solid rgba(0,0,0,.1); background: #f2f2f7; color: #1c1c1e; border-radius: 99px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .vp-chip-btn.active { background: #ff2d55; color: #fff; border-color: #ff2d55; }
-    .player-shell.glass-ui ~ .drawer .vp-chip-btn { background: rgba(255,255,255,.12); color: #f5f6fa; border-color: rgba(255,255,255,.18); }
-    .player-shell.glass-ui ~ .drawer .vp-chip-btn.active { background: #ff2d55; color: #fff; border-color: #ff2d55; }
-    .select-bar { display: none; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; padding: 8px 10px; border-radius: 14px; background: rgba(255,45,85,.14); }
+    .select-bar { display: none; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; padding: 8px 10px; border-radius: 14px; background: rgba(255,45,85,.18); }
     .select-bar.open { display: flex; }
     .upload-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .upload-btn { padding: 12px 10px; border-radius: 16px; border: 0; background: #ff2d55; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .upload-btn.secondary { background: #1c1c1e; }
-    .import-box { display: none; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(255,45,85,.1); }
+    .import-box { display: none; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(255,45,85,.14); }
     .import-box.active { display: flex; }
     .import-track { width: 100%; height: 6px; border-radius: 99px; background: rgba(255,255,255,.2); overflow: hidden; }
     .import-fill { height: 100%; width: 0%; background: #ff2d55; }
@@ -223,7 +217,7 @@
     .lib-search-input { width: 100%; border: 0; background: transparent; color: #1c1c1e; font-size: 14px; outline: none; }
     .track-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
     .track-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 16px; background: #f5f5f7; cursor: pointer; }
-    .track-item.selected { outline: 2px solid #ff2d55; background: rgba(255,45,85,.14); }
+    .track-item.selected { outline: 2px solid #ff2d55; background: rgba(255,45,85,.16); }
     .track-cover { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: #2c2c2e; }
     .track-item-info { flex: 1; min-width: 0; }
     .track-item-title { font-size: 14px; font-weight: 600; color: #1c1c1e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -235,8 +229,7 @@
     .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid rgba(0,0,0,.06); font-size: 15px; font-weight: 500; }
     .setting-row.col { flex-direction: column; align-items: stretch; gap: 8px; }
     .setting-row-head { display: flex; align-items: center; justify-content: space-between; }
-    .setting-val { font-size: 13px; color: #1c1c1e !important; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .player-shell.glass-ui ~ .drawer .setting-val { color: rgba(255, 255, 255, 0.96) !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) !important; }
+    .setting-val { font-size: 13px; color: #1c1c1e; font-weight: 700; font-variant-numeric: tabular-nums; }
     .effect-sub { font-size: 12px; color: #6e6e73; margin: 0; }
     .settings-section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #8e8e93; margin: 12px 0 4px; }
     .fx-panel { display: none; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; background: #f5f5f7; }
@@ -255,54 +248,22 @@
     .switch input:checked + .slider::before { transform: translateX(20px); }
     .color-dots { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 216px; justify-content: flex-end; }
     .dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
-    .dot.active { outline: 2px solid #1c1c1e !important; outline-offset: 2px; }
-    .player-shell.glass-ui ~ .drawer .dot.active { outline-color: rgba(255, 255, 255, 0.92) !important; }
+    .dot.active { outline: 2px solid #1c1c1e; outline-offset: 2px; }
     .crackle-controls { display: inline-flex; align-items: center; gap: 8px; opacity: 0.78; }
     .crackle-controls.active { opacity: 1; }
     .crackle-slider { width: 76px; height: 4px; -webkit-appearance: none; appearance: none; background: rgba(120,120,128,.32); border-radius: 99px; opacity: .45; pointer-events: none; }
     .crackle-controls.active .crackle-slider { opacity: 1; pointer-events: auto; }
     .crackle-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%; background: #ff2d55; }
-    .crackle-val { min-width: 34px; text-align: right; font-size: 12px; color: #1c1c1e !important; font-weight: 700; }
-    .player-shell.glass-ui ~ .drawer .crackle-val { color: rgba(255, 255, 255, 0.96) !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) !important; }
+    .crackle-val { min-width: 34px; text-align: right; font-size: 12px; color: #1c1c1e; font-weight: 700; }
     .save-pos-btn { border: 0; border-radius: 10px; background: #ff2d55; color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; cursor: pointer; text-decoration: none; }
     .mode-segment { display: grid; grid-template-columns: 1fr 1fr; background: #f2f2f7; padding: 3px; border-radius: 12px; gap: 4px; }
     .mode-opt { border: 0; background: transparent; color: #3a3a3c; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 9px; cursor: pointer; }
     .mode-opt.active { background: #ff2d55; color: #fff; }
     .del-btn { border: 0; background: none; color: #6e6e73; font-size: 18px; cursor: pointer; }
 
-    .vp-update-card { margin-top: 10px; padding: 14px; border-radius: 18px; background: rgba(0,0,0,.04); border: 1px solid rgba(0,0,0,.08); display: flex; flex-direction: column; gap: 10px; }
-    .player-shell.glass-ui ~ .drawer .vp-update-card { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2); }
-    .vp-update-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .vp-update-title { font-size: 15px; font-weight: 700; }
-    .vp-update-sub { font-size: 12px; opacity: .78; margin-top: 2px; }
-    .vp-status-line { font-size: 12.5px; font-weight: 700; color: #15803d; margin-top: 4px; }
-    .player-shell.glass-ui ~ .drawer .vp-status-line { color: #86efac; }
-    .vp-changelog-box { padding: 10px 12px; border-radius: 14px; background: rgba(0,0,0,.08); }
-    .player-shell.glass-ui ~ .drawer .vp-changelog-box { background: rgba(0,0,0,.24); }
-    .vp-changelog-box ul { margin: 4px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
-    .vp-history-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(0,0,0,.1); background: rgba(255,255,255,.8); color: #1c1c1e; font-size: 13.5px; font-weight: 700; cursor: pointer; }
-    .player-shell.glass-ui ~ .drawer .vp-history-btn { border-color: rgba(255,255,255,.18); background: rgba(255,255,255,.09); color: #fff; }
-    .vp-confirm-btn { width: 100%; padding: 12px 14px; border-radius: 14px; border: 0; background: #0a84ff; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .vp-confirm-btn:disabled { opacity: .48; cursor: default; }
-    .vp-install-box { padding: 12px 14px; border-radius: 16px; background: rgba(0,0,0,.05); border: 1px solid rgba(0,0,0,.12); display: none; flex-direction: column; gap: 8px; }
-    .player-shell.glass-ui ~ .drawer .vp-install-box { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.24); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-    .vp-install-box.open { display: flex; }
-    .vp-install-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
-    .vp-install-bar { width: 100%; height: 7px; border-radius: 99px; background: rgba(120,120,128,.22); overflow: hidden; }
-    .vp-install-fill { width: 0%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #0a84ff, #30d158); transition: width .22s cubic-bezier(.22,1,.36,1); }
-    .vp-installed-pill { display: none; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 99px; background: rgba(22,163,74,.16); border: 1px solid rgba(22,163,74,.55); color: #14532d; font-size: 12.5px; font-weight: 700; transform: scale(.92); opacity: 0; transition: transform .28s cubic-bezier(.34,1.56,.64,1), opacity .22s ease; }
-    .player-shell.glass-ui ~ .drawer .vp-installed-pill { background: rgba(48,209,88,.22); border-color: rgba(48,209,88,.65); color: #e8fff0; }
-    .vp-installed-pill.show { display: inline-flex; transform: scale(1); opacity: 1; }
-    .vp-check-circle { width: 20px; height: 20px; border-radius: 50%; background: transparent !important; color: #30d158 !important; display: grid; place-items: center; flex-shrink: 0; }
-    .vp-check-path { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .35s ease .08s; }
-    .vp-installed-pill.show .vp-check-path { stroke-dashoffset: 0; }
-    .vp-history-list { display: flex; flex-direction: column; gap: 10px; }
-    .vp-history-card { padding: 12px; border-radius: 14px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
-    .vp-history-top { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px; }
-
     .vp-modal-backdrop { position: fixed; inset: 0; z-index: 65; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(0,0,0,.62); backdrop-filter: blur(10px); }
     .vp-modal-backdrop.open { display: flex; }
-    .vp-modal { width: 100%; max-width: 410px; max-height: 88dvh; overflow-y: auto; border-radius: 22px; padding: 18px; color: #fff; display: flex; flex-direction: column; gap: 10px; }
+    .vp-modal { width: 100%; max-width: 410px; max-height: 88dvh; overflow-y: auto; border-radius: 22px; padding: 18px; color: #fff; background: rgba(24, 26, 36, 0.92); border: 1px solid rgba(255,255,255,.28); display: flex; flex-direction: column; gap: 10px; }
     .vp-input, .vp-textarea { width: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,.16); background: rgba(0,0,0,.28); color: #fff; padding: 9px 12px; font-size: 13.5px; outline: none; }
     .vp-cover-box { display: flex; align-items: center; gap: 12px; }
     .vp-cover-prev { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #141519; }
@@ -312,7 +273,6 @@
     .vp-faq-section details p { margin: 6px 0 0; font-size: 12.5px; color: #6e6e73; }
     .vp-social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
     .vp-social-btn { height: 38px; border-radius: 12px; border: 1px solid rgba(0,0,0,.08); background: #f2f2f7; color: #1c1c1e; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .vp-social-btn.full { grid-column: 1 / -1; }
     .vp-toast { position: fixed; left: 50%; bottom: calc(var(--safe-bottom) + 22px); transform: translateX(-50%) translateY(16px); background: #1c1c1e; color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 13px; opacity: 0; pointer-events: none; transition: .2s; z-index: 95; }
     .vp-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -330,13 +290,6 @@
     .cassette-deck[data-dir="prev"].fx-wind .hub-rot { animation-direction: reverse; }
     .cassette-deck { --fx-sign: 1; }
     .cassette-deck[data-dir="prev"] { --fx-sign: -1; }
-    .cassette-deck.fx-out[data-fx="flip"] { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale)*.94)) perspective(900px) rotateX(calc(88deg * var(--fx-sign))); opacity: .15; }
-    .cassette-deck.fx-in[data-fx="flip"]  { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale)*.94)) perspective(900px) rotateX(calc(-88deg * var(--fx-sign))); opacity: .15; }
-    .cassette-deck.fx-out[data-fx="slide"] { transform: translate3d(calc(var(--cassette-x) - 75% * var(--fx-sign)),var(--cassette-y),0) scale(var(--cassette-scale)); opacity: 0; }
-    .cassette-deck.fx-in[data-fx="slide"]  { transform: translate3d(calc(var(--cassette-x) + 75% * var(--fx-sign)),var(--cassette-y),0) scale(var(--cassette-scale)); opacity: 0; }
-    .cassette-deck.fx-out[data-fx="eject"] { transform: translate3d(var(--cassette-x),calc(var(--cassette-y) - 45% * var(--fx-sign)),0) scale(calc(var(--cassette-scale)*.9)); opacity: 0; }
-    .cassette-deck.fx-in[data-fx="eject"]  { transform: translate3d(var(--cassette-x),calc(var(--cassette-y) + 45% * var(--fx-sign)),0) scale(calc(var(--cassette-scale)*.9)); opacity: 0; }
-    .cassette-deck.fx-out[data-fx="fade"], .cassette-deck.fx-in[data-fx="fade"] { opacity: 0; filter: blur(10px); transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale)*.96)); }
     .cassette-deck.fx-side-flip { animation: vpSideFlip 0.72s cubic-bezier(.34,1.2,.64,1); }
     @keyframes vpSideFlip {
       0% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(var(--cassette-scale)) perspective(1000px) rotateY(0deg); }
@@ -352,8 +305,7 @@
       .main-layout { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr); align-items: center; gap: 32px; }
       .stage { max-height: none; overflow: visible; padding: 14px 18px; }
       .turntable { width: min(30vw, 42vh, 290px); height: min(30vw, 42vh, 290px); }
-      .cassette-deck { width: min(clamp(260px, 34vw, 330px), calc((100dvh - 230px) * 1.56)); }
-      .cassette-keys { width: min(clamp(260px, 34vw, 330px), calc((100dvh - 230px) * 1.56)); }
+      .cassette-deck, .cassette-keys { width: min(clamp(260px, 34vw, 330px), calc((100dvh - 230px) * 1.56)); }
       .cassette-stage { gap: 12px; }
     }
   </style>
@@ -370,7 +322,7 @@
         <h1>VinylPod</h1>
         <div class="top-actions">
           <button type="button" class="offline-pill-btn" id="offlineModeBtn"><span class="offline-dot"></span><span id="offlineBtnText">Офлайн</span></button>
-          <button type="button" class="icon-btn" id="openOfflineInfoBtn" aria-label="Информация">i</button>
+          <button type="button" class="icon-btn" id="openOfflineInfoBtn" aria-label="Информация"><span class="info-glyph">i</span></button>
           <button type="button" class="icon-btn" id="openEqTop" aria-label="Эквалайзер">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="6" y1="4" x2="6" y2="20"></line><circle cx="6" cy="9" r="2.2" fill="currentColor"></circle><line x1="12" y1="4" x2="12" y2="20"></line><circle cx="12" cy="15" r="2.2" fill="currentColor"></circle><line x1="18" y1="4" x2="18" y2="20"></line><circle cx="18" cy="10" r="2.2" fill="currentColor"></circle></svg>
           </button>
@@ -625,52 +577,6 @@
       <div class="setting-row"><span>Задержка (Echo)</span><label class="switch"><input type="checkbox" id="delayToggle" /><span class="slider green"></span></label></div>
       <div class="setting-row"><span>Искажение (Vintage)</span><label class="switch"><input type="checkbox" id="distortionToggle" /><span class="slider green"></span></label></div>
 
-      <div class="settings-section-title">Обновление ПО</div>
-      <section class="vp-update-card" id="vpUpdateSection">
-        <div class="vp-update-head">
-          <div>
-            <div class="vp-update-title">Обновление ПО</div>
-            <div class="vp-update-sub" id="vpUpdateMeta">Версия 1.3.0-beta.2 • Проверка...</div>
-            <div class="vp-status-line" id="vpUpdateStatus">У вас новейшее ПО</div>
-          </div>
-          <button type="button" class="vp-chip-btn" id="vpCheckUpdateBtn">Проверить</button>
-        </div>
-        <div class="setting-row" style="margin:0;padding:8px 10px;">
-          <span>Автообновление</span>
-          <label class="switch"><input type="checkbox" id="vpAutoUpdateToggle" checked /><span class="slider green"></span></label>
-        </div>
-        <div class="setting-row" style="margin:0;padding:8px 10px;">
-          <span>Бета-обновления</span>
-          <label class="switch"><input type="checkbox" id="vpBetaUpdateToggle" checked /><span class="slider"></span></label>
-        </div>
-        <div class="vp-changelog-box">
-          <div style="font-size:12px;font-weight:700;opacity:.85;">Что нового</div>
-          <ul id="vpChangelogList"></ul>
-        </div>
-        <button type="button" class="vp-history-btn" id="vpOpenHistoryBtn">
-          <span>Прошлые версии</span>
-          <span aria-hidden="true">›</span>
-        </button>
-        <button type="button" class="vp-confirm-btn" id="vpConfirmInstallBtn" style="display:none;" disabled>
-          Подтвердить обновление ПО
-        </button>
-        <div class="vp-install-box" id="vpInstallBox" aria-live="polite">
-          <div class="vp-install-top">
-            <span id="vpInstallStage">Подготовка пакета...</span>
-            <span id="vpInstallPct">0%</span>
-          </div>
-          <div class="vp-install-bar"><div class="vp-install-fill" id="vpInstallFill"></div></div>
-          <div class="vp-installed-pill" id="vpInstalledPill">
-            <span class="vp-check-circle" aria-hidden="true">
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
-                <path class="vp-check-path" d="M3.5 8.5L6.5 11.5L12.8 4.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </span>
-            <span id="vpInstalledText">Успешно установлено</span>
-          </div>
-        </div>
-      </section>
-
       <div class="setting-row"><span>Поддержка</span><a class="save-pos-btn" href="https://pay.cloudtips.ru/p/6ce3fa3d" target="_blank" rel="noopener noreferrer">CloudTips</a></div>
       <div class="vp-faq-section">
         <details><summary>Как выделить несколько треков?</summary><p>Удерживайте любой трек в Библиотеке — откроется панель выбора, «Выделить все», «Удалить» и «Удалить все».</p></details>
@@ -679,36 +585,10 @@
         <div class="vp-social-grid">
           <button type="button" class="vp-social-btn" id="vpTgBtn">Telegram @egor23u</button>
           <button type="button" class="vp-social-btn" id="vpThBtn">Threads @egor1999u</button>
-          <button type="button" class="vp-social-btn full" id="vpWnReopenBtn">Что нового (v1.3.0-beta.2)</button>
         </div>
       </div>
     </div>
   </aside>
-
-  <div class="vp-modal-backdrop" id="vpCheckModal">
-    <div class="vp-modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;" id="vpCheckModalTitle">Проверка обновлений</h3>
-        <button type="button" class="del-btn" style="color:#fff;" id="vpCloseCheckBtn">✕</button>
-      </div>
-      <p style="margin:0;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.88);" id="vpCheckModalText">У вас новейшее ПО.</p>
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
-        <button type="button" class="vp-chip-btn" id="vpCheckOkBtn">Понятно</button>
-        <button type="button" class="save-pos-btn" id="vpCheckInstallBtn" style="display:none;">Подтвердить обновление ПО</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="vp-modal-backdrop" id="vpHistoryModal">
-    <div class="vp-modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;">Прошлые версии</h3>
-        <button type="button" class="del-btn" style="color:#fff;" id="vpCloseHistoryBtn">✕</button>
-      </div>
-      <div style="font-size:12px;opacity:.75;">Локальные треки в IndexedDB не затрагиваются. Откат на старые сборки для пользователей отключён.</div>
-      <div class="vp-history-list" id="vpHistoryList"></div>
-    </div>
-  </div>
 
   <div class="vp-modal-backdrop" id="offlineInfoModal">
     <div class="vp-modal">
@@ -741,28 +621,10 @@
     </div>
   </div>
 
-  <div class="vp-modal-backdrop" id="vpWhatsNewModal">
-    <div class="vp-modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);">v1.3.0-beta.2</span><button type="button" class="del-btn" style="color:#fff;" id="vpWnCloseX">✕</button></div>
-      <h3 style="margin:0;">Что нового</h3>
-      <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.5;color:rgba(255,255,255,.88);">
-        <li>Убрано дёргание винила и кассеты при пульсации и масштабировании</li>
-        <li>Снята обрезка деки и кассеты при максимальном масштабе в портрете и landscape</li>
-        <li>Стабилизирован 3D-переворот кассеты (SIDE A/B) и подключение Web Audio EQ</li>
-        <li>Сохранены Liquid Glass, офлайн-кэш IndexedDB и 10-полосный EQ</li>
-      </ul>
-      <button type="button" class="save-pos-btn" id="vpWnCloseBtn" style="padding:11px;font-size:14px;">Закрыть</button>
-    </div>
-  </div>
-
   <div class="vp-toast" id="vpToast"></div>
   <audio id="audioEl" playsinline></audio>
 
   <script>
-    const VP_VER = '1.3.0-beta.2';
-    const SEEN_KEY = 'vp_whats_new_seen_v130b2';
-    const AUTO_KEY = 'vp_auto_updates_enabled';
-    const RELOAD_GUARD_KEY = 'vp_sw_reloaded_url';
     const DB_NAME = 'VinylPodOfflineDB';
     const $ = (id) => document.getElementById(id);
     const audioEl = $('audioEl');
@@ -896,17 +758,18 @@
       } catch {}
     }
 
-    let smoothEnergy = 0;
+    let smoothEnergy = 0, lastPulseCommit = 0;
     const animateBeat = (ts) => {
-      let target = 0;
-      const active = !document.hidden && isPlaying && (usingDemoSynth || !audioEl.paused);
-      const useEnv = currentEnvelope && !usingDemoSynth;
-      playerShell.classList.toggle('vp-beat-fallback', active && !useEnv);
-      if (active) target = useEnv ? (currentEnvelope[Math.floor(audioEl.currentTime * ENVELOPE_FPS)] || 0.35) : (0.45 + 0.35 * Math.sin(ts * 0.0042));
-      smoothEnergy += (target - smoothEnergy) * 0.12;
-      const s = document.documentElement.style;
-      s.setProperty('--pulse', (1 + smoothEnergy * 0.14).toFixed(3));
-      s.setProperty('--glow', (0.52 + smoothEnergy * 0.38).toFixed(3));
+      if (ts - lastPulseCommit > 75) {
+        lastPulseCommit = ts;
+        let target = 0;
+        const active = !document.hidden && isPlaying && (usingDemoSynth || !audioEl.paused);
+        const useEnv = currentEnvelope && !usingDemoSynth;
+        playerShell.classList.toggle('vp-beat-fallback', active && !useEnv);
+        if (active) target = useEnv ? (currentEnvelope[Math.floor(audioEl.currentTime * ENVELOPE_FPS)] || 0.35) : (0.45 + 0.35 * Math.sin(ts * 0.003));
+        smoothEnergy += (target - smoothEnergy) * 0.14;
+        document.documentElement.style.setProperty('--glow', (0.5 + smoothEnergy * 0.32).toFixed(3));
+      }
       requestAnimationFrame(animateBeat);
     };
     requestAnimationFrame(animateBeat);
@@ -1266,10 +1129,6 @@
     ['closeEqBtn', 'closeLibraryBtn', 'closeSettingsBtn'].forEach((id) => $(id).onclick = closeDrawers); backdrop.onclick = closeDrawers;
     $('openOfflineInfoBtn').onclick = () => $('offlineInfoModal').classList.add('open'); $('closeOfflineInfoBtn').onclick = () => $('offlineInfoModal').classList.remove('open');
 
-    const wnModal = $('vpWhatsNewModal');
-    const closeWn = () => { localStorage.setItem(SEEN_KEY, VP_VER); wnModal.classList.remove('open'); };
-    $('vpWnCloseBtn').onclick = $('vpWnCloseX').onclick = closeWn; $('vpWnReopenBtn').onclick = () => wnModal.classList.add('open');
-
     const paintMode = () => { setTimeout(() => refitCassette(), 0); playerShell.classList.toggle('mode-cassette', playerMode === 'cassette'); document.querySelectorAll('.mode-opt[data-mode]').forEach((x) => x.classList.toggle('active', x.dataset.mode === playerMode)); };
     document.querySelectorAll('.mode-opt[data-mode]').forEach((b) => b.onclick = () => { playerMode = b.dataset.mode; localStorage.setItem('vp_mode', playerMode); paintMode(); refreshMarquees(); });
     $('playBtn').onclick = $('deckPlayBtn').onclick = vinylDisc.onclick = cassetteDeck.onclick = togglePlay;
@@ -1291,78 +1150,9 @@
     offBtn.onclick = () => { strictOff = !strictOff; localStorage.setItem('vp_strict_offline', strictOff ? '1' : '0'); sendStrict(); paintOff(); };
     paintOff();
 
-    let vpManifest = null, vpPendingVersion = '', vpWaitingWorker = null, vpInstalling = false;
-    const isAutoUpdateEnabled = () => localStorage.getItem(AUTO_KEY) !== '0';
-    const parseSemver = (v = '') => { const clean = String(v).trim().replace(/^v/i, ''); const [core, pre = ''] = clean.split('-'); const p = core.split('.').map((n) => parseInt(n, 10) || 0); return { major: p[0] || 0, minor: p[1] || 0, patch: p[2] || 0, isPre: Boolean(pre), pre }; };
-    const isNewerVersion = (remote, local) => { const a = parseSemver(remote), b = parseSemver(local); if (a.major !== b.major) return a.major > b.major; if (a.minor !== b.minor) return a.minor > b.minor; if (a.patch !== b.patch) return a.patch > b.patch; if (!a.isPre && b.isPre) return true; if (a.isPre && !b.isPre) return false; return a.pre.localeCompare(b.pre) > 0; };
-    const fmtDate = (raw) => { if (!raw) return '—'; const d = new Date(String(raw).replace(' ', 'T')); return Number.isNaN(d.getTime()) ? raw : d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
-    const setSettingsBadge = (count) => { const btn = $('openSettingsTop'); if (!btn) return; let badge = btn.querySelector('.vp-badge'); if (count > 0) { if (!badge) { badge = document.createElement('span'); badge.className = 'vp-badge'; btn.appendChild(badge); } badge.textContent = String(count); } else if (badge) badge.remove(); };
-    const openCheckModal = (title, text, canInstall) => { $('vpCheckModalTitle').textContent = title; $('vpCheckModalText').textContent = text; $('vpCheckInstallBtn').style.display = canInstall ? '' : 'none'; $('vpCheckModal').classList.add('open'); };
-    const renderUpdateSection = (showModal = false) => {
-      const isBeta = Boolean($('vpBetaUpdateToggle')?.checked), ch = vpManifest?.[isBeta ? 'beta' : 'stable'] || vpManifest?.stable;
-      const ver = ch?.version || VP_VER; $('vpUpdateMeta').textContent = `Версия ${ver} • Обновлено: ${fmtDate(ch?.updatedAt)}`;
-      const items = Array.isArray(ch?.changelog) ? ch.changelog : [];
-      $('vpChangelogList').innerHTML = items.length ? items.map((x) => `<li>${esc(x)}</li>`).join('') : '<li>Список изменений не указан.</li>';
-      const newer = ch?.version ? isNewerVersion(ch.version, VP_VER) : false; vpPendingVersion = newer ? ch.version : '';
-      const canInstall = Boolean(vpWaitingWorker || newer);
-      $('vpUpdateStatus').textContent = vpWaitingWorker ? 'Готово к установке (ожидает перезапуск)' : (newer ? `Доступно обновление ${isBeta ? 'Beta ' : ''}v${ch.version}` : 'У вас новейшее ПО');
-      const confirmBtn = $('vpConfirmInstallBtn'); confirmBtn.style.display = canInstall ? '' : 'none'; confirmBtn.disabled = !canInstall;
-      setSettingsBadge((newer ? 1 : 0) + (vpWaitingWorker ? 1 : 0));
-      if (showModal) openCheckModal(canInstall ? 'Найдено обновление' : 'Проверка обновлений', canInstall ? `${$('vpUpdateStatus').textContent} (${fmtDate(ch?.updatedAt)}).` : 'У вас новейшее ПО.', canInstall);
-    };
-    const checkSoftwareUpdate = async (showModal = false) => {
-      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 5000);
-      try { const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal }); if (!res.ok) { if (showModal) openCheckModal('Проверка обновлений', 'Не удалось загрузить version.json.', false); return; } vpManifest = await res.json(); renderUpdateSection(showModal); }
-      catch { if (showModal) openCheckModal('Проверка обновлений', 'Нет сети — показано текущее состояние.', false); } finally { clearTimeout(timer); }
-    };
-    const setInstallProgress = (pct, stage) => { const c = Math.max(0, Math.min(100, Math.round(pct))); $('vpInstallFill').style.width = `${c}%`; $('vpInstallPct').textContent = `${c}%`; if (stage) $('vpInstallStage').textContent = stage; };
-    const confirmSoftwareUpdate = async () => {
-      if (vpInstalling) return; $('vpCheckModal').classList.remove('open'); vpInstalling = true;
-      const isBeta = Boolean($('vpBetaUpdateToggle')?.checked), channel = isBeta ? 'beta' : 'stable';
-      const btn = $('vpConfirmInstallBtn'), box = $('vpInstallBox'), pill = $('vpInstalledPill');
-      btn.disabled = true; pill.classList.remove('show'); box.classList.add('open');
-      try { sessionStorage.setItem('vp_resume_state', JSON.stringify({ trackId: tracks[currentIdx]?.id ?? null, time: audioEl.currentTime || 0, wasPlaying: isPlaying && !usingDemoSynth, channel, at: Date.now() })); } catch {}
-      for (const [pct, label] of [[18, 'Проверка манифеста...'], [46, channel === 'beta' ? 'Загрузка бета-сборки...' : 'Загрузка пакета обновления...'], [78, 'Обновление кэша оболочки...'], [96, 'Финализация установки...']]) { setInstallProgress(pct, label); await new Promise((r) => setTimeout(r, 240)); }
-      let controllerChanged = false;
-      if ('serviceWorker' in navigator) {
-        const reg = await navigator.serviceWorker.getRegistration().catch(() => null), worker = vpWaitingWorker || reg?.waiting;
-        if (worker) {
-          controllerChanged = await new Promise((resolve) => {
-            const t = setTimeout(() => resolve(false), 1800);
-            navigator.serviceWorker.addEventListener('controllerchange', () => { clearTimeout(t); sessionStorage.setItem(RELOAD_GUARD_KEY, worker.scriptURL || ''); resolve(true); }, { once: true });
-            worker.postMessage({ type: 'SKIP_WAITING' });
-          });
-          vpWaitingWorker = null; reg?.update?.().catch(() => {});
-        }
-      }
-      setInstallProgress(100, 'Готово'); $('vpInstalledText').textContent = vpPendingVersion ? `Успешно установлено (${channel === 'beta' ? 'Beta ' : ''}v${vpPendingVersion})` : 'Успешно установлено';
-      requestAnimationFrame(() => pill.classList.add('show')); await new Promise((r) => setTimeout(r, 950));
-      if (controllerChanged) window.location.reload(); else { vpInstalling = false; renderUpdateSection(false); }
-    };
-
-    const betaToggle = $('vpBetaUpdateToggle'), autoToggle = $('vpAutoUpdateToggle');
-    const savedBeta = localStorage.getItem('vp_beta_updates_enabled'); if (savedBeta !== null) betaToggle.checked = savedBeta === '1'; autoToggle.checked = isAutoUpdateEnabled();
-    betaToggle.onchange = () => { localStorage.setItem('vp_beta_updates_enabled', betaToggle.checked ? '1' : '0'); renderUpdateSection(false); };
-    autoToggle.onchange = () => { localStorage.setItem(AUTO_KEY, autoToggle.checked ? '1' : '0'); };
-    $('vpCheckUpdateBtn').onclick = () => checkSoftwareUpdate(true); $('vpCloseCheckBtn').onclick = $('vpCheckOkBtn').onclick = () => $('vpCheckModal').classList.remove('open');
-    $('vpCheckInstallBtn').onclick = $('vpConfirmInstallBtn').onclick = confirmSoftwareUpdate;
-    $('vpOpenHistoryBtn').onclick = () => { const list = $('vpHistoryList'), hist = Array.isArray(vpManifest?.history) ? vpManifest.history : []; list.innerHTML = hist.length ? hist.map((r) => `<div class="vp-history-card"><div class="vp-history-top"><strong>v${esc(r.version)}${r.channel ? ` · ${esc(r.channel)}` : ''}</strong><span>${esc(fmtDate(r.updatedAt))}</span></div><ul>${(r.changelog || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('') : '<div class="vp-update-sub">История прошлых версий пока пуста.</div>'; $('vpHistoryModal').classList.add('open'); };
-    $('vpCloseHistoryBtn').onclick = () => $('vpHistoryModal').classList.remove('open');
-
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        sendStrict(); const ctrlUrl = navigator.serviceWorker.controller?.scriptURL || '';
-        if (ctrlUrl && sessionStorage.getItem(RELOAD_GUARD_KEY) === ctrlUrl) return;
-        if (ctrlUrl) sessionStorage.setItem(RELOAD_GUARD_KEY, ctrlUrl);
-        vpWaitingWorker = null; renderUpdateSection(false);
-        if (localStorage.getItem(SEEN_KEY) !== VP_VER) wnModal.classList.add('open');
-      });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register(`./sw.js?v=${VP_VER}`).then((reg) => {
-          sendStrict(); if (reg.waiting) { vpWaitingWorker = reg.waiting; renderUpdateSection(false); }
-          reg.addEventListener('updatefound', () => { const nw = reg.installing; if (!nw) return; nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) { vpWaitingWorker = nw; renderUpdateSection(false); } }); });
-          if (isAutoUpdateEnabled()) reg.update().catch(() => {});
-        }).catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=1.3.0').then(() => sendStrict()).catch(() => {});
       });
     }
 
@@ -1379,16 +1169,6 @@
       const text = String(full || '').trim(); el.innerHTML = ''; el.setAttribute('y', baseY); el.textContent = text;
       let sz = base; el.setAttribute('font-size', sz);
       while (el.getComputedTextLength() > max && sz > min) { sz -= 2; el.setAttribute('font-size', sz); }
-      if (el.getComputedTextLength() <= max) return;
-      const words = text.split(/\s+/); let line1 = '', line2 = '';
-      if (words.length > 1) { for (const w of words) { const test = line1 ? `${line1} ${w}` : w; el.textContent = test; if (!line1 || el.getComputedTextLength() <= max) line1 = test; else line2 = line2 ? `${line2} ${w}` : w; } }
-      else { const mid = Math.ceil(text.length / 2); line1 = text.slice(0, mid); line2 = text.slice(mid); }
-      const ns = 'http://www.w3.org/2000/svg', twoSize = Math.max(min - 2, Math.round(base * 0.62)), lineGap = Math.round(twoSize * 1.15);
-      el.textContent = ''; el.setAttribute('font-size', twoSize);
-      const t1 = document.createElementNS(ns, 'tspan'); t1.setAttribute('x', xPos); t1.setAttribute('y', baseY - Math.round(lineGap * 0.45)); t1.textContent = line1;
-      const t2 = document.createElementNS(ns, 'tspan'); t2.setAttribute('x', xPos); t2.setAttribute('dy', lineGap); t2.textContent = line2;
-      el.appendChild(t1); el.appendChild(t2);
-      while (t2.textContent.length > 3 && t2.getComputedTextLength() > max) t2.textContent = t2.textContent.slice(0, -2).trimEnd() + '…';
     };
     const refitCassette = () => { if (!$('cassetteStage').offsetParent) return; fitSvgText($('cassTitle'), cassLabel.title, 440, 36, 20, 102, 128); fitSvgText($('cassArtist'), cassLabel.artist, 516, 28, 16, 277, 66); };
     const setCassetteLabel = (t) => { cassLabel = { title: t.title || '', artist: t.artist || '' }; $('cassTitle').style.opacity = ''; $('cassArtist').style.opacity = ''; refitCassette(); drawInk(); spoolP = 0; if (!spoolLock) drawSpool(0); };
@@ -1424,20 +1204,6 @@
       await loadAllTracks(); renderLibrary(); paintMode();
       setCassetteLabel({ title: 'Pink Ocean (Lo-Fi)', artist: 'VinylPod Demo Synth' });
       updateCrackle(); applyGraph(); refreshMarquees(); syncMediaSession();
-      try {
-        const raw = sessionStorage.getItem('vp_resume_state');
-        if (raw) {
-          sessionStorage.removeItem('vp_resume_state');
-          const st = JSON.parse(raw);
-          if (st?.trackId && Date.now() - st.at < 30000) {
-            const idx = tracks.findIndex((t) => t.id === st.trackId);
-            if (idx >= 0) playTrackAt(idx, 'next', st.time || 0, Boolean(st.wasPlaying));
-          }
-        }
-      } catch {}
-      renderUpdateSection(false);
-      if (isAutoUpdateEnabled()) checkSoftwareUpdate(false);
-      if (localStorage.getItem(SEEN_KEY) !== VP_VER) setTimeout(() => wnModal.classList.add('open'), 350);
     })();
   </script>
 </body>
