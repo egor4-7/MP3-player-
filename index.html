@@ -1,1 +1,1268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VinylPod" />
+  <meta name="theme-color" content="#16161a" />
+  <link rel="manifest" href="./manifest.json?v=1.3.3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.3.3" />
+  <link rel="icon" type="image/jpeg" href="./imresizer-resize-E11DC95C-D7A5-4A54-A9D0-C602B4D30D1F.jpg?v=1.3.3" />
+  <title>VinylPod — Офлайн Плеер</title>
+  <style>
+    :root {
+      --c1: #8c7ae6; --c2: #f78fb3; --c3: #3a3a40;
+      --pulse: 1; --glow: 0.58;
+      --vinyl-scale: 0.5; --vinyl-x: 0px; --vinyl-y: 0px;
+      --cassette-scale: 0.5; --cassette-x: 0px; --cassette-y: 0px;
+      --icon-scale: 1;
+      --text-main: #ffffff; --text-muted: rgba(255, 255, 255, 0.72);
+      --safe-top: env(safe-area-inset-top, 14px);
+      --safe-bottom: env(safe-area-inset-bottom, 18px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--c3); color: var(--text-main); overflow: hidden;
+    }
+    .bottom-bar-fill { display: none; }
+    .player-shell {
+      position: fixed; inset: 0; width: 100%; height: auto; min-height: 0; max-height: none;
+      display: flex; justify-content: center; isolation: isolate; overflow: hidden;
+      background: var(--c3); color: var(--text-main);
+    }
+    .live-bg { position: absolute; inset: -26%; z-index: 0; pointer-events: none; filter: saturate(1.45) contrast(1.06); transition: opacity 0.35s ease; }
+    .player-shell.no-blur .live-bg { opacity: 0.16; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(64px); opacity: var(--glow); transition: background 0.7s ease; }
+    .orb-1 { width: 82%; height: 62%; top: -10%; left: -15%; background: var(--c1); animation: drift1 9s ease-in-out infinite alternate; animation-play-state: paused; }
+    .orb-2 { width: 80%; height: 60%; bottom: -10%; right: -15%; background: var(--c2); animation: drift2 11s ease-in-out infinite alternate; animation-play-state: paused; }
+    .orb-3 { width: 68%; height: 52%; top: 26%; left: 16%; background: var(--c3); animation: drift3 7.5s ease-in-out infinite alternate; animation-play-state: paused; }
+    .player-shell.is-playing .orb, .player-shell.vp-beat-fallback .orb { animation-play-state: running; }
+    .live-pulse-layer {
+      position: absolute; inset: 0; z-index: 1;
+      background: radial-gradient(circle at 35% 45%, var(--c1) 0%, transparent 62%), radial-gradient(circle at 75% 60%, var(--c2) 0%, transparent 68%);
+      filter: saturate(1.45); opacity: calc(var(--glow) * 0.55); pointer-events: none;
+    }
+    .bg-scrim { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,.24), rgba(0,0,0,.08) 50%, rgba(0,0,0,.48)); pointer-events: none; }
+    @keyframes drift1 { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(16%,12%) scale(1.12); } }
+    @keyframes drift2 { 0% { transform: translate(0,0) scale(1.04); } 100% { transform: translate(-16%,-11%) scale(1.14); } }
+    @keyframes drift3 { 0% { transform: translate(-8%,6%) scale(.96); } 100% { transform: translate(12%,-10%) scale(1.12); } }
 
+    .app { position: relative; z-index: 2; width: 100%; max-width: 440px; height: 100%; padding: calc(var(--safe-top) + 10px) 18px calc(var(--safe-bottom) + 18px); display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; min-width: 0; }
+    .top-bar h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; flex-shrink: 0; }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; min-width: 0; }
+
+    .icon-btn, .offline-pill-btn, .ctrl-btn, .deck-key, .more-btn, .upload-btn, .save-pos-btn, .vp-chip-btn {
+      transition: transform 0.16s cubic-bezier(.22,1,.36,1), background 0.2s ease, border-color 0.2s ease;
+    }
+    .icon-btn:active, .offline-pill-btn:active, .ctrl-btn:active, .deck-key:active, .more-btn:active, .upload-btn:active, .save-pos-btn:active, .vp-chip-btn:active { transform: scale(0.88); }
+    .icon-btn { position: relative; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.12); display: grid; place-items: center; cursor: pointer; color: #fff; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+    .icon-btn.eq-active::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: #30d158; box-shadow: 0 0 6px #30d158; }
+    .info-glyph { display: inline-block; line-height: 1; font-size: 14px; font-weight: 700; transform: scale(var(--icon-scale)); transform-origin: center; }
+    .offline-pill-btn { height: 36px; padding: 0 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.12); color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; flex-shrink: 0; }
+    .offline-pill-btn.strict-on { background: rgba(48,209,88,.22); border-color: rgba(48,209,88,.65); color: #a9f5bc; }
+    .offline-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff9f0a; flex-shrink: 0; }
+    .offline-pill-btn.strict-on .offline-dot { background: #30d158; box-shadow: 0 0 6px #30d158; }
+
+    .player-shell.glass-ui .icon-btn, .player-shell.glass-ui .offline-pill-btn, .player-shell.glass-ui .ctrl-btn, .player-shell.glass-ui .deck-key, .player-shell.glass-ui .more-btn {
+      background: linear-gradient(145deg, rgba(255,255,255,.24), rgba(255,255,255,.08));
+      border: 1px solid rgba(255,255,255,.38);
+      backdrop-filter: blur(22px) saturate(1.7); -webkit-backdrop-filter: blur(22px) saturate(1.7);
+      box-shadow: 0 8px 24px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.45);
+    }
+    .top-actions .icon-btn svg, .controls-row .ctrl-btn svg, .cassette-keys .deck-key svg, .more-btn svg { transform: scale(var(--icon-scale)); transform-origin: center; }
+
+    .main-layout { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; }
+    .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 14px 12px; overflow: visible; }
+    .turntable {
+      position: relative; width: min(92vw, 390px); height: auto; aspect-ratio: 1 / 1; flex-shrink: 0;
+      display: grid; place-items: center; transform-origin: center center;
+      transform: translate3d(var(--vinyl-x), var(--vinyl-y), 0) scale(calc(var(--vinyl-scale) * 2));
+    }
+    .vinyl-glow { position: absolute; inset: 6px; border-radius: 50%; background: var(--c1); filter: blur(38px) saturate(1.45); opacity: calc(var(--glow) * .85); pointer-events: none; }
+    .vinyl-disc-shell, .vinyl-disc { aspect-ratio: 1 / 1; }
+    .vinyl-disc-shell { position: relative; width: 95%; height: 95%; border-radius: 50%; display: grid; place-items: center; transition: transform .55s cubic-bezier(.22,1,.36,1), opacity .4s ease; }
+    .vinyl-disc-shell.slide-next { transform: translateX(-36px) rotate(-12deg) scale(.95); opacity: .25; }
+    .vinyl-disc-shell.slide-prev { transform: translateX(36px) rotate(12deg) scale(.95); opacity: .25; }
+    .vinyl-disc { position: relative; width: 100%; height: 100%; border-radius: 50%; background: repeating-radial-gradient(circle at center,#101013 0 2px,#222229 3px,#101013 4.5px); box-shadow: 0 26px 58px rgba(0,0,0,.65); display: grid; place-items: center; cursor: pointer; animation: spin 7s linear infinite; animation-play-state: paused; }
+    .vinyl-disc.playing { animation-play-state: running; }
+    .vinyl-label { position: relative; width: 47%; height: 47%; border-radius: 50%; background: linear-gradient(135deg,#636366,#3a3a3c); background-size: cover; background-position: center; display: grid; place-items: center; border: 2px solid rgba(255,255,255,.16); }
+    .vinyl-hole { width: 18px; height: 18px; border-radius: 50%; background: #111114; box-shadow: inset 0 1px 3px rgba(255,255,255,.25); }
+    @keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+
+    .tonearm-wrap { position: absolute; top: 0; right: -6%; width: 26%; height: 74%; pointer-events: none; z-index: 4; transition: opacity .25s ease; }
+    .tonearm-wrap.hidden { opacity: 0; }
+    .tonearm-base { position: absolute; top: 0; right: 2px; width: 48px; height: 48px; border-radius: 50%; background: radial-gradient(circle at 30% 28%,#8a8a93,#3a3a40 52%,#17171b); }
+    .tonearm-arm { position: absolute; top: 24px; right: 23px; width: 6px; height: 78%; border-radius: 99px; background: linear-gradient(90deg,#fff,#9e9ea8 48%,#d8d8e2 82%,#63636b); transform-origin: 50% 0%; transform: rotate(-28deg); transition: transform .65s cubic-bezier(.34,1.3,.64,1); }
+    .tonearm-arm.active { transform: rotate(14deg); }
+    .tonearm-headshell { position: absolute; bottom: -8px; left: -6px; width: 18px; height: 28px; border-radius: 5px; background: #1c1c20; border: 1px solid rgba(255,255,255,.25); transform: rotate(24deg); }
+
+    .cassette-stage { display: none; width: 100%; flex-direction: column; align-items: center; gap: 14px; overflow: visible; }
+    .player-shell.mode-cassette .turntable { display: none; }
+    .player-shell.mode-cassette .cassette-stage { display: flex; }
+    .cassette-deck {
+      position: relative; width: min(94vw, 410px); aspect-ratio: 640 / 410;
+      display: block; cursor: pointer; overflow: visible; transform-origin: center center;
+      transform-style: preserve-3d;
+      transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale) * 2));
+      transition: opacity .46s ease, filter .46s ease, translate .46s ease, rotate .46s ease;
+    }
+    .cassette-deck.fx-out, .cassette-deck.fx-in { opacity: 0; filter: blur(4px); }
+    .cassette-deck[data-fx="slide"].fx-out { translate: -80px 0; }
+    .cassette-deck[data-fx="slide"].fx-in  { translate: 80px 0; }
+    .cassette-deck[data-fx="eject"].fx-out { translate: 0 60px; }
+    .cassette-deck[data-fx="eject"].fx-in  { translate: 0 -60px; }
+    .cassette-deck[data-fx="flip"].fx-out, .cassette-deck[data-fx="flip"].fx-in { rotate: y 90deg; }
+    .cassette-keys { display: none; }
+    .deck-key, .ctrl-btn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.11); color: #fff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; aspect-ratio: 1 / 1; }
+    .deck-key.play-key, .ctrl-btn#playBtn { width: 60px; height: 60px; }
+    .deck-key.subtle, .ctrl-btn.subtle { color: rgba(255,255,255,.62); }
+    .deck-key.subtle.active, .ctrl-btn.subtle.active { color: #fff; border-color: #ff2d55; background: rgba(255,45,85,.28); }
+
+    .player-bottom { display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 5; }
+    .track-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .track-meta { min-width: 0; flex: 1; overflow: hidden; }
+    .track-title, .track-artist { overflow: hidden; display: flex; align-items: center; }
+    .track-title { font-size: 22px; font-weight: 700; }
+    .track-artist { font-size: 15px; color: var(--text-muted); margin-top: 2px; }
+    .vp-marquee-inner { display: inline-block; white-space: nowrap; }
+    .vp-marquee-inner.marquee-active { animation: vpMarquee var(--marquee-dur,9s) ease-in-out infinite; }
+    @keyframes vpMarquee { 0%,18%{transform:translateX(0)} 72%,86%{transform:translateX(calc(var(--marquee-shift,0px)*-1))} 100%{transform:translateX(0)} }
+    .more-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.14); color: #fff; display: grid; place-items: center; cursor: pointer; }
+    .progress-bar { width: 100%; height: 5px; -webkit-appearance: none; appearance: none; background: rgba(255,255,255,.28); border-radius: 99px; outline: none; }
+    .progress-bar::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+    .time-row { display: flex; justify-content: space-between; font-size: 12px; color: rgba(255,255,255,.65); margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .controls-row { display: flex; align-items: center; justify-content: space-between; }
+
+    .edge-swipe-hint { position: fixed; top: 50%; transform: translateY(-50%); width: 38px; height: 92px; border-radius: 20px; background: rgba(255,255,255,.16); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.3); display: grid; place-items: center; color: #fff; opacity: 0; pointer-events: none; transition: opacity .15s ease; z-index: 25; }
+    .edge-swipe-hint.left { left: 6px; } .edge-swipe-hint.right { right: 6px; }
+    .edge-swipe-hint.show { opacity: 1; }
+
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.36); opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 30; }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer { position: fixed; left: 50%; bottom: -80px; transform: translate(-50%,105%); width: 100%; max-width: 440px; max-height: calc(86dvh + 80px); background: #fff; color: #1c1c1e; border-radius: 28px 28px 0 0; padding: 18px 20px calc(var(--safe-bottom) + 104px); display: flex; flex-direction: column; gap: 10px; transition: transform .3s cubic-bezier(.22,1,.36,1), background .25s ease, color .25s ease; z-index: 31; overflow-y: auto; scroll-padding-top: 64px; -webkit-overflow-scrolling: touch; }
+    .drawer > * { flex-shrink: 0; }
+    .drawer.open { transform: translate(-50%,0); }
+    .drawer.eq-drawer { background: #242426; color: #fff; }
+    .drawer-header {
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: -18px; background: #ffffff; color: #1c1c1e; z-index: 12;
+      margin: -18px -20px 4px; padding: 18px 20px 12px; border-radius: 28px 28px 0 0;
+    }
+    .drawer.eq-drawer .drawer-header { background: #242426; color: #fff; }
+    .drawer-header h2 { margin: 0; font-size: 20px; }
+
+    .player-shell.glass-ui ~ .drawer {
+      color: #fff;
+      background: rgba(20, 22, 32, 0.84);
+      backdrop-filter: blur(36px) saturate(1.7); -webkit-backdrop-filter: blur(36px) saturate(1.7);
+      border: 1px solid rgba(255,255,255,.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 -20px 60px rgba(0,0,0,.45);
+    }
+    .player-shell.glass-ui ~ .drawer .drawer-header { background: rgba(20, 22, 34, 0.96); color: #fff; }
+    .player-shell.glass-ui ~ .drawer .setting-row { background: rgba(255,255,255,.11); border-radius: 14px; border-bottom: 0; margin-bottom: 6px; }
+    .player-shell.glass-ui ~ .drawer .settings-section-title { color: rgba(255,255,255,.66); }
+    .player-shell.glass-ui ~ .drawer .track-item { background: rgba(28, 31, 44, 0.88); border: 1px solid rgba(255,255,255,.12); color: #fff; }
+    .player-shell.glass-ui ~ .drawer .track-item.selected { background: rgba(255,45,85,.24); }
+    .player-shell.glass-ui ~ .drawer .track-item-title { color: #ffffff; }
+    .player-shell.glass-ui ~ .drawer .track-item-artist, .player-shell.glass-ui ~ .drawer .track-more-btn, .player-shell.glass-ui ~ .drawer .del-btn { color: rgba(255,255,255,.78); }
+    .player-shell.glass-ui ~ .drawer .lib-search-box { background: rgba(255,255,255,.14); }
+    .player-shell.glass-ui ~ .drawer .lib-search-input { color: #fff; }
+    .player-shell.glass-ui ~ .drawer .lib-search-input::placeholder { color: rgba(255,255,255,.6); }
+    .player-shell.glass-ui ~ .drawer .fx-panel { background: rgba(255,255,255,.1); color: #fff; }
+    .player-shell.glass-ui ~ .drawer .mode-segment { background: rgba(255,255,255,.14); }
+    .player-shell.glass-ui ~ .drawer .mode-opt { color: #fff; }
+    .player-shell.glass-ui ~ .drawer .mode-opt.active { background: #ff2d55; }
+    .player-shell.glass-ui ~ .drawer .room-pill { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.24); }
+    .player-shell.glass-ui ~ .drawer .room-pill.active { background: #0a84ff; border-color: #0a84ff; }
+    .player-shell.glass-ui ~ .drawer .vp-chip-btn { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.2); }
+    .player-shell.glass-ui ~ .drawer .vp-chip-btn.active { background: #ff2d55; color: #fff; border-color: #ff2d55; }
+    .player-shell.glass-ui ~ .drawer .upload-btn.secondary {
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      color: #ffffff;
+    }
+    .player-shell.glass-ui ~ .drawer .setting-val, .player-shell.glass-ui ~ .drawer .crackle-val { color: rgba(255,255,255,.96); }
+    .player-shell.glass-ui ~ .drawer .effect-sub { color: rgba(255,255,255,.74); }
+    .player-shell.glass-ui ~ .drawer .vp-faq-section details { background: rgba(28, 31, 44, 0.88); border: 1px solid rgba(255,255,255,.14); }
+    .player-shell.glass-ui ~ .drawer .vp-faq-section summary { color: #fff; }
+    .player-shell.glass-ui ~ .drawer .vp-faq-section details p { color: rgba(255,255,255,.82); }
+    .player-shell.glass-ui ~ .drawer .vp-social-btn { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.2); }
+
+    .eq-preset-select-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #18181a; padding: 8px 12px; border-radius: 14px; }
+    .eq-select { flex: 1; max-width: 220px; background: #2c2c2e; color: #fff; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 7px 10px; font-size: 14px; font-weight: 600; outline: none; }
+    .eq-bands-grid { display: grid; grid-template-columns: repeat(10,1fr); gap: 4px; padding: 10px 2px 4px; background: #1c1c1e; border-radius: 18px; }
+    .eq-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .eq-db { font-size: 9px; color: rgba(255,255,255,.65); height: 12px; font-variant-numeric: tabular-nums; }
+    .eq-slider-wrap { height: 136px; width: 28px; display: flex; align-items: center; justify-content: center; }
+    .eq-vslider { -webkit-appearance: none; appearance: none; width: 128px; height: 4px; background: rgba(255,255,255,.22); border-radius: 99px; transform: rotate(-90deg); outline: none; }
+    .eq-vslider::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+    .eq-freq { font-size: 10px; color: rgba(255,255,255,.55); }
+    .preamp-box { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; background: #1c1c1e; border-radius: 16px; }
+    .preamp-top { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; }
+    .preamp-row { display: flex; align-items: center; gap: 10px; }
+    .preamp-step { width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #fff; font-size: 18px; cursor: pointer; }
+
+    .lib-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .lib-tabs::-webkit-scrollbar { display: none; }
+    .vp-chip-btn { flex-shrink: 0; border: 1px solid rgba(0,0,0,.1); background: #f2f2f7; color: #1c1c1e; border-radius: 99px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .vp-chip-btn.active { background: #ff2d55; color: #fff; border-color: #ff2d55; }
+    .select-bar { display: none; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; padding: 8px 10px; border-radius: 14px; background: rgba(255,45,85,.18); }
+    .select-bar.open { display: flex; }
+    .upload-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .upload-btn { padding: 12px 10px; border-radius: 16px; border: 0; background: #ff2d55; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .upload-btn.secondary { background: #1c1c1e; }
+    .import-box { display: none; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(255,45,85,.14); }
+    .import-box.active { display: flex; }
+    .import-track { width: 100%; height: 6px; border-radius: 99px; background: rgba(255,255,255,.2); overflow: hidden; }
+    .import-fill { height: 100%; width: 0%; background: #ff2d55; }
+    .lib-search-box { display: flex; align-items: center; height: 40px; border-radius: 14px; background: #f2f2f7; padding: 0 12px; }
+    .lib-search-input { width: 100%; border: 0; background: transparent; color: #1c1c1e; font-size: 14px; outline: none; }
+    .track-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .track-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 16px; background: #f5f5f7; cursor: pointer; }
+    .track-item.selected { outline: 2px solid #ff2d55; background: rgba(255,45,85,.16); }
+    .track-cover { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: #2c2c2e; }
+    .track-item-info { flex: 1; min-width: 0; }
+    .track-item-title { font-size: 14px; font-weight: 600; color: #1c1c1e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-item-artist { font-size: 12px; color: #6e6e73; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-chk { width: 18px; height: 18px; accent-color: #ff2d55; flex-shrink: 0; }
+    .track-more-btn { width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: #6e6e73; font-size: 18px; cursor: pointer; flex-shrink: 0; }
+    .track-more-btn.liked { color: #ff2d55; }
+
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid rgba(0,0,0,.06); font-size: 15px; font-weight: 500; }
+    .setting-row.col { flex-direction: column; align-items: stretch; gap: 8px; }
+    .setting-row-head { display: flex; align-items: center; justify-content: space-between; }
+    .setting-val { font-size: 13px; color: #1c1c1e; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .effect-sub { font-size: 12px; color: #6e6e73; margin: 0; }
+    .settings-section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #8e8e93; margin: 12px 0 4px; }
+    .fx-panel { display: none; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; background: #f5f5f7; }
+    .fx-panel.open { display: flex; }
+    .pills-scroll { display: flex; gap: 6px; overflow-x: auto; }
+    .room-pill { flex-shrink: 0; border: 1px solid rgba(0,0,0,.08); background: #fff; color: #1c1c1e; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 99px; cursor: pointer; }
+    .room-pill.active { background: #0a84ff; color: #fff; }
+    .size-slider, .preamp-slider { flex: 1; height: 4px; -webkit-appearance: none; appearance: none; background: rgba(120,120,128,.32); border-radius: 99px; }
+    .size-slider::-webkit-slider-thumb, .preamp-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #ff2d55; }
+    .switch { position: relative; width: 50px; height: 30px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; border-radius: 99px; background: #d1d1d6; transition: .25s; cursor: pointer; }
+    .slider::before { content: ""; position: absolute; width: 26px; height: 26px; left: 2px; top: 2px; border-radius: 50%; background: #fff; transition: .25s; }
+    .switch input:checked + .slider { background: #ff2d55; }
+    .switch input:checked + .slider.green { background: #30d158; }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+    .color-dots { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 216px; justify-content: flex-end; }
+    .dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
+    .dot.active { outline: 2px solid #1c1c1e; outline-offset: 2px; }
+    .crackle-controls { display: inline-flex; align-items: center; gap: 8px; opacity: 0.78; }
+    .crackle-controls.active { opacity: 1; }
+    .crackle-slider { width: 76px; height: 4px; -webkit-appearance: none; appearance: none; background: rgba(120,120,128,.32); border-radius: 99px; opacity: .45; pointer-events: none; }
+    .crackle-controls.active .crackle-slider { opacity: 1; pointer-events: auto; }
+    .crackle-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%; background: #ff2d55; }
+    .crackle-val { min-width: 34px; text-align: right; font-size: 12px; color: #1c1c1e; font-weight: 700; }
+    .save-pos-btn { border: 0; border-radius: 10px; background: #ff2d55; color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; cursor: pointer; text-decoration: none; }
+    .mode-segment { display: grid; grid-template-columns: 1fr 1fr; background: #f2f2f7; padding: 3px; border-radius: 12px; gap: 4px; }
+    .mode-opt { border: 0; background: transparent; color: #3a3a3c; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 9px; cursor: pointer; }
+    .mode-opt.active { background: #ff2d55; color: #fff; }
+    .del-btn { border: 0; background: none; color: #6e6e73; font-size: 18px; cursor: pointer; }
+
+    .vp-modal-backdrop { position: fixed; inset: 0; z-index: 65; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(0,0,0,.62); backdrop-filter: blur(10px); }
+    .vp-modal-backdrop.open { display: flex; }
+    .vp-modal { width: 100%; max-width: 410px; max-height: 88dvh; overflow-y: auto; border-radius: 22px; padding: 18px; color: #fff; background: rgba(24, 26, 36, 0.92); border: 1px solid rgba(255,255,255,.28); display: flex; flex-direction: column; gap: 10px; }
+    .vp-input, .vp-textarea { width: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,.16); background: rgba(0,0,0,.28); color: #fff; padding: 9px 12px; font-size: 13.5px; outline: none; }
+    .vp-cover-box { display: flex; align-items: center; gap: 12px; }
+    .vp-cover-prev { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #141519; }
+    .vp-faq-section { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .vp-faq-section details { background: #f5f5f7; border-radius: 12px; padding: 10px 12px; }
+    .vp-faq-section summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #1c1c1e; list-style: none; }
+    .vp-faq-section details p { margin: 6px 0 0; font-size: 12.5px; color: #6e6e73; }
+    .vp-social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .vp-social-btn { height: 38px; border-radius: 12px; border: 1px solid rgba(0,0,0,.08); background: #f2f2f7; color: #1c1c1e; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .vp-toast { position: fixed; left: 50%; bottom: calc(var(--safe-bottom) + 22px); transform: translateX(-50%) translateY(16px); background: #1c1c1e; color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 13px; opacity: 0; pointer-events: none; transition: .2s; z-index: 95; }
+    .vp-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .cassette-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 22px 26px rgba(0,0,0,.45)); }
+    .cassette-svg .hand { font-family: "Bradley Hand", "Segoe Print", "Marker Felt", "Noteworthy", "Comic Sans MS", cursive; font-weight: 700; letter-spacing: .6px; transition: opacity .35s ease; }
+    .hub-rot { transform-box: fill-box; transform-origin: center; animation: spin 2.8s linear infinite; animation-play-state: paused; }
+    .cassette-deck.playing .hub-rot { animation-play-state: running; }
+    .ink-rect { transform-box: fill-box; transform-origin: 0 50%; }
+    .ink-rect.drawing { animation: inkDraw 2s cubic-bezier(.45,.05,.35,1) both; }
+    .ink-rect.ink2.drawing { animation-delay: .9s; }
+    @keyframes inkDraw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .wind-tag { opacity: 0; transition: opacity .2s ease; }
+    .cassette-deck.fx-wind .wind-tag { opacity: 1; }
+    .cassette-deck.fx-wind .hub-rot { animation-duration: .22s; animation-play-state: running; }
+    .cassette-deck[data-dir="prev"].fx-wind .hub-rot { animation-direction: reverse; }
+    .cassette-deck { --fx-sign: 1; }
+    .cassette-deck[data-dir="prev"] { --fx-sign: -1; }
+    .cassette-deck.fx-side-flip { animation: vpSideFlip 0.72s cubic-bezier(.34,1.2,.64,1); }
+    @keyframes vpSideFlip {
+      0% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale) * 2)) perspective(1000px) rotateY(0deg); }
+      48% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale) * 1.86)) perspective(1000px) rotateY(90deg); opacity: .75; }
+      52% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale) * 1.86)) perspective(1000px) rotateY(-90deg); opacity: .75; }
+      100% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale) * 2)) perspective(1000px) rotateY(0deg); opacity: 1; }
+    }
+
+    @media (orientation: landscape) {
+      .app { max-width: min(1020px,94vw); padding: calc(var(--safe-top) + 10px) 28px calc(var(--safe-bottom) + 18px); }
+      .top-bar { flex-wrap: nowrap; }
+      .offline-pill-btn { max-width: 132px; overflow: hidden; text-overflow: ellipsis; }
+      .main-layout { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr); align-items: center; gap: 32px; }
+      .stage { max-height: none; overflow: visible; padding: 14px 18px; }
+      .turntable { width: min(36vw, 48vh, 340px); height: min(36vw, 48vh, 340px); aspect-ratio: 1 / 1; flex-shrink: 0; }
+      .cassette-deck { width: min(clamp(280px, 38vw, 370px), calc((100dvh - 210px) * 1.56)); }
+      .cassette-stage { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bottom-bar-fill" aria-hidden="true"></div>
+  <div class="player-shell glass-ui" id="playerShell">
+    <div class="live-bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="live-pulse-layer"></div>
+    <div class="bg-scrim"></div>
+
+    <div class="app">
+      <header class="top-bar">
+        <h1>VinylPod</h1>
+        <div class="top-actions">
+          <button type="button" class="offline-pill-btn" id="offlineModeBtn"><span class="offline-dot"></span><span id="offlineBtnText">Офлайн</span></button>
+          <button type="button" class="icon-btn" id="openOfflineInfoBtn" aria-label="Информация"><span class="info-glyph">i</span></button>
+          <button type="button" class="icon-btn" id="openEqTop" aria-label="Эквалайзер">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="6" y1="4" x2="6" y2="20"></line><circle cx="6" cy="9" r="2.2" fill="currentColor"></circle><line x1="12" y1="4" x2="12" y2="20"></line><circle cx="12" cy="15" r="2.2" fill="currentColor"></circle><line x1="18" y1="4" x2="18" y2="20"></line><circle cx="18" cy="10" r="2.2" fill="currentColor"></circle></svg>
+          </button>
+          <button type="button" class="icon-btn" id="openLibraryTop" aria-label="Библиотека">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+          </button>
+          <button type="button" class="icon-btn" id="openSettingsTop" aria-label="Настройки">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="main-layout">
+        <main class="stage">
+          <div class="turntable" id="turntable">
+            <div class="vinyl-glow"></div>
+            <div class="vinyl-disc-shell" id="vinylDiscShell">
+              <div class="vinyl-disc" id="vinylDisc"><div class="vinyl-label" id="vinylLabel"><div class="vinyl-hole"></div></div></div>
+            </div>
+            <div class="tonearm-wrap" id="tonearmWrap">
+              <div class="tonearm-base"></div>
+              <div class="tonearm-arm" id="tonearmArm"><div class="tonearm-headshell"></div></div>
+            </div>
+          </div>
+
+          <div class="cassette-stage" id="cassetteStage">
+            <div class="cassette-deck" id="cassetteDeck">
+              <svg class="cassette-svg" viewBox="0 0 640 410" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="shellG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient>
+                  <linearGradient id="paperG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf9f2"/><stop offset="1" stop-color="#e4e0d2"/></linearGradient>
+                  <radialGradient id="tapeG" cx=".5" cy=".5" r=".5"><stop offset=".5" stop-color="#14100d"/><stop offset=".92" stop-color="#2b221d"/><stop offset="1" stop-color="#40342c"/></radialGradient>
+                  <radialGradient id="hubG" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fbfaf5"/><stop offset="1" stop-color="#bcb9ae"/></radialGradient>
+                  <radialGradient id="screwG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#9a9aa0"/><stop offset="1" stop-color="#26262a"/></radialGradient>
+                  <radialGradient id="dotG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff6d5e"/><stop offset="1" stop-color="#d1241a"/></radialGradient>
+                  <linearGradient id="copperG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9ae95"/><stop offset="1" stop-color="#7d5f49"/></linearGradient>
+                  <linearGradient id="inkG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".94" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+                  <clipPath id="innerClip"><rect x="16" y="16" width="608" height="378" rx="10"/></clipPath>
+                  <mask id="inkMask1" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="410"><rect class="ink-rect" id="inkRect" x="120" y="64" width="470" height="76" fill="url(#inkG)"/></mask>
+                  <mask id="inkMask2" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="410"><rect class="ink-rect ink2" id="inkRect2" x="56" y="240" width="534" height="52" fill="url(#inkG)"/></mask>
+                  <g id="hubArt">
+                    <circle r="58" fill="url(#hubG)" stroke="#8f8c82" stroke-width="2"/>
+                    <circle r="38" fill="#57544d"/><circle r="32" fill="#2d2b27" opacity=".5"/>
+                    <g fill="#f3f1ea" stroke="#9a978d" stroke-width="1">
+                      <rect x="-5" y="-39" width="10" height="15" rx="2"/><rect x="-5" y="-39" width="10" height="15" rx="2" transform="rotate(60)"/><rect x="-5" y="-39" width="10" height="15" rx="2" transform="rotate(120)"/>
+                      <rect x="-5" y="-39" width="10" height="15" rx="2" transform="rotate(180)"/><rect x="-5" y="-39" width="10" height="15" rx="2" transform="rotate(240)"/><rect x="-5" y="-39" width="10" height="15" rx="2" transform="rotate(300)"/>
+                    </g>
+                  </g>
+                </defs>
+                <rect x="4" y="4" width="632" height="402" rx="16" fill="url(#shellG)" stroke="rgba(255,255,255,.7)" stroke-width="2"/>
+                <rect x="16" y="16" width="608" height="378" rx="10" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>
+                <g clip-path="url(#innerClip)">
+                  <circle id="spoolL" cx="180" cy="192" r="125" fill="url(#tapeG)"/>
+                  <circle id="spoolR" cx="450" cy="192" r="66" fill="url(#tapeG)"/>
+                </g>
+                <g class="hub-rot"><use href="#hubArt" x="180" y="192"/></g>
+                <g class="hub-rot"><use href="#hubArt" x="450" y="192"/></g>
+                <rect x="246" y="156" width="138" height="66" rx="3" fill="rgba(18,18,18,.6)" stroke="rgba(255,255,255,.22)"/>
+                <g stroke="rgba(255,255,255,.7)" stroke-width="2"><line x1="274" y1="190" x2="274" y2="212"/><line x1="296" y1="190" x2="296" y2="212"/><line x1="316" y1="190" x2="316" y2="212"/><line x1="336" y1="190" x2="336" y2="212"/><line x1="358" y1="190" x2="358" y2="212"/></g>
+                <rect x="50" y="44" width="540" height="96" rx="3" fill="url(#paperG)" stroke="rgba(0,0,0,.14)"/>
+                <circle cx="88" cy="92" r="26" fill="url(#dotG)"/>
+                <g stroke="#8d8a82" stroke-width="1.2"><line x1="124" y1="108" x2="578" y2="108"/><line x1="124" y1="128" x2="578" y2="128"/></g>
+                <text id="cassetteSideTag" x="128" y="62" font-size="13" font-weight="700" fill="#55524a" letter-spacing="1.5" font-family="ui-monospace,Menlo,monospace">SIDE A</text>
+                <text x="578" y="62" text-anchor="end" font-size="13" font-weight="700" fill="#55524a" letter-spacing="1.5" font-family="ui-monospace,Menlo,monospace">C-90</text>
+                <text id="windTag" class="wind-tag" x="353" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="#d1241a">▶▶</text>
+                <g mask="url(#inkMask1)"><text id="cassTitle" class="hand" x="128" y="102" font-size="36" fill="#1c1b19">Pink Ocean (Lo-Fi)</text></g>
+                <rect x="50" y="240" width="540" height="52" fill="url(#paperG)" stroke="rgba(0,0,0,.14)"/>
+                <g mask="url(#inkMask2)"><text id="cassArtist" class="hand" x="66" y="277" font-size="28" fill="#1c1b19">VinylPod Demo Synth</text></g>
+                <path d="M130 300 H510 L552 392 H88 Z" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
+                <rect x="282" y="338" width="76" height="22" rx="2" fill="url(#copperG)" stroke="#3c3c3c"/>
+                <g fill="rgba(0,0,0,.28)" stroke="rgba(255,255,255,.4)"><circle cx="175" cy="352" r="9"/><circle cx="225" cy="352" r="9"/><circle cx="415" cy="352" r="9"/><circle cx="465" cy="352" r="9"/></g>
+                <circle cx="320" cy="314" r="7" fill="url(#screwG)"/>
+                <g><circle cx="66" cy="366" r="21" fill="#f2f0e8" stroke="#a9a69b" stroke-width="2"/><circle cx="66" cy="366" r="8" fill="#6e6b63"/><circle cx="574" cy="366" r="21" fill="#f2f0e8" stroke="#a9a69b" stroke-width="2"/><circle cx="574" cy="366" r="8" fill="#6e6b63"/></g>
+                <g fill="url(#screwG)" stroke="#111" stroke-width=".8"><circle cx="26" cy="26" r="8"/><circle cx="614" cy="26" r="8"/><circle cx="26" cy="384" r="8"/><circle cx="614" cy="384" r="8"/></g>
+                <path d="M16 16 H380 L240 394 H16 Z" fill="#fff" opacity=".06" pointer-events="none"/>
+              </svg>
+            </div>
+            <div class="cassette-keys">
+              <button class="deck-key subtle" id="deckRepeatBtn" aria-label="Повтор">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+              </button>
+              <button class="deck-key" id="deckPrevBtn" aria-label="Назад"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg></button>
+              <button class="deck-key play-key" id="deckPlayBtn" aria-label="Воспроизвести"><svg id="deckPlayIcon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+              <button class="deck-key" id="deckNextBtn" aria-label="Вперёд"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg></button>
+              <button class="deck-key subtle" id="deckShuffleBtn" aria-label="Перемешать">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+              </button>
+            </div>
+          </div>
+        </main>
+
+        <section class="player-bottom">
+          <div class="track-header">
+            <div class="track-meta">
+              <div class="track-title" id="trackTitle"><span class="vp-marquee-inner" id="vpMarquee_title">Pink Ocean (Lo-Fi)</span></div>
+              <div class="track-artist" id="trackArtist"><span class="vp-marquee-inner" id="vpMarquee_artist">VinylPod Demo Synth</span></div>
+            </div>
+            <button class="more-btn" id="openTrackEditTop" aria-label="Редактировать трек">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>
+            </button>
+          </div>
+          <div>
+            <input type="range" class="progress-bar" id="progressBar" min="0" max="100" value="0" step="0.1" />
+            <div class="time-row"><span id="currentTime">0:00</span><span id="durationTime">0:00</span></div>
+          </div>
+          <div class="controls-row">
+            <button class="ctrl-btn subtle" id="repeatBtn" aria-label="Повтор">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+            </button>
+            <button class="ctrl-btn" id="prevBtn" aria-label="Назад"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg></button>
+            <button class="ctrl-btn" id="playBtn" aria-label="Воспроизвести"><svg id="playIcon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+            <button class="ctrl-btn" id="nextBtn" aria-label="Вперёд"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg></button>
+            <button class="ctrl-btn subtle" id="shuffleBtn" aria-label="Перемешать">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="edge-swipe-hint left" id="swipeHintLeft"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg></div>
+  <div class="edge-swipe-hint right" id="swipeHintRight"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg></div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <aside class="drawer eq-drawer" id="eqDrawer">
+    <div class="drawer-header">
+      <h2>Эквалайзер</h2>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <label class="switch"><input type="checkbox" id="eqToggle" /><span class="slider green"></span></label>
+        <button type="button" class="del-btn" id="closeEqBtn" style="color:#fff;">✕</button>
+      </div>
+    </div>
+    <div class="eq-preset-select-row">
+      <span>Пресет</span>
+      <select class="eq-select" id="eqPresetSelect">
+        <option value="custom" hidden>Свой (Custom)</option>
+        <option value="flat">Flat</option><option value="hall">HALL</option><option value="iphone15">iPhone 15</option>
+        <option value="acoustic">Acoustic</option><option value="bassBooster">Bass Booster</option><option value="bassReducer">Bass Reducer</option>
+        <option value="classical">Classical</option><option value="dance">Dance</option><option value="deep">Deep</option>
+        <option value="electronic">Electronic</option><option value="hipHop">Hip-Hop</option><option value="jazz">Jazz</option>
+        <option value="latin">Latin</option><option value="loudness">Loudness</option><option value="lounge">Lounge</option>
+        <option value="piano">Piano</option><option value="pop">Pop</option><option value="rnb">R&amp;B</option>
+        <option value="rock">Rock</option><option value="smallSpeakers">Small Speakers</option><option value="spokenWord">Spoken Word</option>
+        <option value="trebleBooster">Treble Booster</option><option value="trebleReducer">Treble Reducer</option><option value="vocalBooster">Vocal Booster</option>
+      </select>
+    </div>
+    <div class="eq-bands-grid" id="eqBandsGrid"></div>
+    <div class="preamp-box">
+      <div class="preamp-top"><span>Предусилитель</span><span id="preampVal">0.0 dB</span></div>
+      <div class="preamp-row">
+        <button type="button" class="preamp-step" id="preampMinus">−</button>
+        <input type="range" class="preamp-slider" id="preampSlider" min="-12" max="12" step="0.5" value="0" />
+        <button type="button" class="preamp-step" id="preampPlus">+</button>
+      </div>
+    </div>
+  </aside>
+
+  <aside class="drawer" id="libraryDrawer">
+    <div class="drawer-header"><h2 id="libraryTitle">Библиотека</h2><button type="button" class="del-btn" id="closeLibraryBtn">✕</button></div>
+    <div class="lib-tabs" id="libTabs">
+      <button type="button" class="vp-chip-btn active" data-tab="tracks">Треки</button>
+      <button type="button" class="vp-chip-btn" data-tab="artists">Исполнители</button>
+      <button type="button" class="vp-chip-btn" data-tab="albums">Альбомы</button>
+      <button type="button" class="vp-chip-btn" data-tab="genres">Жанры</button>
+      <button type="button" class="vp-chip-btn" data-tab="favorites">Избранное</button>
+    </div>
+    <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.wav,.aac,.flac,.ogg,.opus" multiple hidden />
+    <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
+    <div class="upload-row">
+      <button class="upload-btn" id="uploadTrigger" type="button">+ Файлы MP3</button>
+      <button class="upload-btn secondary" id="folderTrigger" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Папка</span>
+      </button>
+    </div>
+    <div class="import-box" id="importBox">
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;"><span id="importText">Импорт: 0 / 0</span><button type="button" class="vp-chip-btn active" id="stopImportBtn">Стоп</button></div>
+      <div class="import-track"><div class="import-fill" id="importFill"></div></div>
+    </div>
+    <div class="lib-search-box"><input type="text" id="libSearchInput" class="lib-search-input" placeholder="Поиск по библиотеке..." autocomplete="off" /></div>
+    <div class="select-bar" id="selectBar">
+      <span id="selectCount" style="font-size:12.5px;font-weight:700;">Выбрано: 0</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="vp-chip-btn" id="selectAllBtn">Выделить все</button>
+        <button type="button" class="vp-chip-btn active" id="deleteSelectedBtn">Удалить</button>
+        <button type="button" class="vp-chip-btn" id="deleteAllBtn">Удалить все</button>
+        <button type="button" class="vp-chip-btn" id="cancelSelectBtn">Отмена</button>
+      </div>
+    </div>
+    <div class="track-list" id="trackList"></div>
+  </aside>
+
+  <aside class="drawer" id="settingsDrawer">
+    <div class="drawer-header"><h2>Настройки</h2><button type="button" class="del-btn" id="closeSettingsBtn">✕</button></div>
+    <div id="settingsBody">
+      <div class="setting-row"><span>Жидкое стекло (Блюр)</span><label class="switch"><input type="checkbox" id="glassToggle" checked /><span class="slider"></span></label></div>
+      <div class="setting-row"><span>Живой фон (Live)</span><label class="switch"><input type="checkbox" id="blurToggle" checked /><span class="slider"></span></label></div>
+      <div class="setting-row">
+        <span>Интерфейс</span>
+        <div class="mode-segment">
+          <button type="button" class="mode-opt active" data-mode="vinyl">Винил</button>
+          <button type="button" class="mode-opt" data-mode="cassette">Кассета</button>
+        </div>
+      </div>
+      <div class="setting-row col">
+        <div class="setting-row-head"><span>Винил / Кассета / Иконки</span><span class="setting-val" id="scaleSummary">50% / 50% / 100%</span></div>
+        <input type="range" class="size-slider" id="vinylScaleSlider" min="1" max="100" value="50" />
+        <input type="range" class="size-slider" id="cassetteScaleSlider" min="1" max="100" value="50" />
+        <input type="range" class="size-slider" id="iconScaleSlider" min="80" max="135" value="100" />
+      </div>
+      <div class="setting-row col">
+        <div class="setting-row-head"><span>Позиция винила (X / Y)</span><span class="setting-val" id="vinylPosVal">0px / 0px</span></div>
+        <input type="range" class="size-slider" id="vinylXSlider" min="-140" max="140" step="2" value="0" />
+        <input type="range" class="size-slider" id="vinylYSlider" min="-140" max="140" step="2" value="0" />
+        <div class="setting-row-head"><span>Позиция кассеты (X / Y)</span><span class="setting-val" id="cassPosVal">0px / 0px</span></div>
+        <input type="range" class="size-slider" id="cassXSlider" min="-140" max="140" step="2" value="0" />
+        <input type="range" class="size-slider" id="cassYSlider" min="-140" max="140" step="2" value="0" />
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" class="vp-chip-btn" id="resetPosBtn">Сбросить позицию</button>
+        </div>
+      </div>
+      <div class="setting-row"><span>Автоцвет по обложке</span><label class="switch"><input type="checkbox" id="autoColorToggle" checked /><span class="slider"></span></label></div>
+      <div class="setting-row"><span>Свой цвет фона</span><div class="color-dots" id="colorDots"><input type="color" id="colorPicker" value="#8c7ae6" /></div></div>
+      <div class="setting-row"><span>Виниловый рычаг</span><label class="switch"><input type="checkbox" id="armToggle" checked /><span class="slider"></span></label></div>
+      <div class="setting-row"><span>Анимация кассеты</span><label class="switch"><input type="checkbox" id="cassAnimToggle" checked /><span class="slider"></span></label></div>
+      <div class="setting-row"><span>Переворот кассеты (SIDE A/B)</span><label class="switch"><input type="checkbox" id="cassFlipSideToggle" checked /><span class="slider green"></span></label></div>
+      <div class="setting-row col" id="cassStyleRow">
+        <div class="setting-row-head"><span>Смена трека (кассета)</span><span class="setting-val" id="cassStyleVal">Перемотка</span></div>
+        <div class="pills-scroll" id="cassStylePills">
+          <button type="button" class="room-pill" data-fx="rewind">Перемотка</button>
+          <button type="button" class="room-pill" data-fx="flip">Переворот</button>
+          <button type="button" class="room-pill" data-fx="eject">Вставка</button>
+          <button type="button" class="room-pill" data-fx="slide">Сдвиг</button>
+          <button type="button" class="room-pill" data-fx="fade">Растворение</button>
+        </div>
+        <p class="effect-sub">Перемотка: катушки крутятся вперёд/назад, плёнка перематывается. Если включён тумблер «Переворот кассеты (SIDE A/B)», при смене стороны добавляется 3D-переворот.</p>
+      </div>
+      <div class="setting-row">
+        <span>Треск винила</span>
+        <div class="crackle-controls" id="crackleControls">
+          <input type="range" class="crackle-slider" id="crackleSlider" min="0" max="100" value="35" />
+          <span class="crackle-val" id="crackleVal">35%</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="crackleToggle" /><span class="slider"></span></label>
+      </div>
+
+      <div class="settings-section-title">Аудиоэффекты</div>
+      <div class="setting-row"><span>Нормализация громкости</span><label class="switch"><input type="checkbox" id="normToggle" /><span class="slider green"></span></label></div>
+      <div class="setting-row"><span>Компрессор</span><label class="switch"><input type="checkbox" id="compToggle" /><span class="slider green"></span></label></div>
+      <div class="setting-row"><span>Реверберация</span><label class="switch"><input type="checkbox" id="reverbToggle" /><span class="slider green"></span></label></div>
+      <div class="fx-panel" id="reverbPanel">
+        <div class="pills-scroll" id="roomPills">
+          <button type="button" class="room-pill" data-room="smallRoom">Small Room</button>
+          <button type="button" class="room-pill" data-room="mediumRoom">Medium Room</button>
+          <button type="button" class="room-pill active" data-room="mediumChamber">Medium Chamber</button>
+          <button type="button" class="room-pill" data-room="cathedral">Cathedral</button>
+        </div>
+        <input type="range" class="size-slider" id="reverbMixSlider" min="0" max="100" value="50" />
+      </div>
+      <div class="setting-row"><span>Кроссфид</span><label class="switch"><input type="checkbox" id="crossfeedToggle" /><span class="slider green"></span></label></div>
+      <div class="setting-row"><span>Задержка (Echo)</span><label class="switch"><input type="checkbox" id="delayToggle" /><span class="slider green"></span></label></div>
+      <div class="setting-row"><span>Искажение (Vintage)</span><label class="switch"><input type="checkbox" id="distortionToggle" /><span class="slider green"></span></label></div>
+
+      <div class="setting-row"><span>Поддержка</span><a class="save-pos-btn" href="https://pay.cloudtips.ru/p/6ce3fa3d" target="_blank" rel="noopener noreferrer">CloudTips</a></div>
+      <div class="vp-faq-section">
+        <details><summary>Как выделить несколько треков?</summary><p>Удерживайте любой трек в Библиотеке — откроется панель выбора, «Выделить все», «Удалить» и «Удалить все».</p></details>
+        <details><summary>Работает ли предпросмотр без MP3?</summary><p>Да, встроенный демо-синтезатор запускается автоматически при нажатии Play.</p></details>
+        <details><summary>Сохранится ли музыка при обновлении?</summary><p>Да, треки и обложки лежат в локальной базе IndexedDB браузера и не удаляются при обновлении кэша приложения.</p></details>
+        <div class="vp-social-grid">
+          <button type="button" class="vp-social-btn" id="vpTgBtn">Telegram @egor23u</button>
+          <button type="button" class="vp-social-btn" id="vpThBtn">Threads @egor1999u</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="vp-modal-backdrop" id="offlineInfoModal">
+    <div class="vp-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">Офлайн-режим и кэш</h3><button type="button" class="del-btn" style="color:#fff;" id="closeOfflineInfoBtn">✕</button></div>
+      <p style="margin:0;font-size:13px;line-height:1.45;color:rgba(255,255,255,.85);">Локальные треки хранятся в <b>IndexedDB</b>, а режим строгого кэша переключает сетевые запросы через <code>SET_STRICT_OFFLINE</code>.</p>
+    </div>
+  </div>
+
+  <div class="vp-modal-backdrop" id="editModalBackdrop">
+    <div class="vp-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">Редактировать трек</h3><button type="button" class="del-btn" style="color:#fff;" id="closeEditModal">✕</button></div>
+      <div class="vp-cover-box">
+        <img id="editCoverPreview" class="vp-cover-prev" alt="" />
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <input type="file" id="editCoverInput" accept="image/*" hidden />
+          <button type="button" class="vp-chip-btn active" id="pickCoverBtn">Загрузить обложку</button>
+          <button type="button" class="vp-chip-btn" id="removeCoverBtn">Удалить обложку</button>
+        </div>
+      </div>
+      <input class="vp-input" id="editTitle" placeholder="Название" />
+      <input class="vp-input" id="editArtist" placeholder="Исполнитель" />
+      <input class="vp-input" id="editAlbum" placeholder="Альбом" />
+      <input class="vp-input" id="editGenre" placeholder="Жанр" />
+      <input class="vp-input" id="editYear" placeholder="Год" />
+      <textarea class="vp-textarea" id="editLyrics" rows="4" placeholder="Текст песни"></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="vp-chip-btn" id="cancelEditBtn">Отмена</button>
+        <button type="button" class="save-pos-btn" id="saveEditBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="vp-toast" id="vpToast"></div>
+  <audio id="audioEl" playsinline></audio>
+
+  <script>
+    const DB_NAME = 'VinylPodOfflineDB';
+    const $ = (id) => document.getElementById(id);
+    const audioEl = $('audioEl');
+    const playerShell = $('playerShell');
+    const vinylDisc = $('vinylDisc');
+    const vinylDiscShell = $('vinylDiscShell');
+    const cassetteDeck = $('cassetteDeck');
+    const tonearmArm = $('tonearmArm');
+
+    let tracks = [], currentIdx = -1, currentBlobUrl = null, isPlaying = false, usingDemoSynth = false;
+    let repeatOne = false, shuffleOn = false, activeTab = 'tracks', activeFilter = '';
+    let selectMode = false, selectedIds = new Set(), editingTrackId = null, draftCoverData = '';
+    let playerMode = localStorage.getItem('vp_mode') || 'vinyl';
+    let glassEnabled = localStorage.getItem('vp_glass') !== '0';
+    let autoColor = localStorage.getItem('vp_autocolor') !== '0';
+    let manualColor = localStorage.getItem('vp_color') || '#8c7ae6';
+    let currentEnvelope = null, envToken = 0, cancelImport = false, isImporting = false, cassetteSide = 'A';
+    let demoTimer = null, demoStep = 0, noClickUntil = 0;
+    const ENVELOPE_FPS = 20;
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const showToast = (msg) => { const t = $('vpToast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2200); };
+
+    const makeDefaultCover = (title, artist) => {
+      const txt = encodeURIComponent(`${artist || 'VP'} • ${title || 'Track'}`.slice(0, 24));
+      return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%238c7ae6'/%3E%3Cstop offset='100%25' stop-color='%23ff2d6f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='240' height='240' fill='url(%23g)'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='15' font-family='sans-serif'%3E${txt}%3C/text%3E%3C/svg%3E`;
+    };
+
+    const compressCover = (blob) => new Promise((res) => {
+      const u = URL.createObjectURL(blob), img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas'); c.width = 240; c.height = 240;
+          const ctx = c.getContext('2d'), m = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 240, 240);
+          URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.78));
+        } catch { URL.revokeObjectURL(u); res(''); }
+      };
+      img.onerror = () => { URL.revokeObjectURL(u); res(''); };
+      img.src = u;
+    });
+
+    const decodeID3Text = (bytes) => {
+      const enc = bytes[0], data = bytes.subarray(1);
+      try {
+        if (enc === 3) return new TextDecoder('utf-8').decode(data).replace(/\0/g, '').trim();
+        if (enc === 1) return new TextDecoder('utf-16').decode(data).replace(/\0/g, '').trim();
+        if (enc === 2) return new TextDecoder('utf-16be').decode(data).replace(/\0/g, '').trim();
+        return new TextDecoder('windows-1251').decode(data).replace(/\0/g, '').trim();
+      } catch { return new TextDecoder('utf-8').decode(data).replace(/\0/g, '').trim(); }
+    };
+
+    async function parseID3Full(file) {
+      const out = { title: file.name.replace(/\.[^/.]+$/, ''), artist: 'Локальный трек', album: 'Синглы', genre: 'Electronic', year: '', cover: '' };
+      const parts = out.title.split(' - ');
+      if (parts.length > 1) { out.artist = parts[0].trim(); out.title = parts.slice(1).join(' - ').trim(); }
+      try {
+        const buf = await file.slice(0, 2 * 1024 * 1024).arrayBuffer(), v = new DataView(buf);
+        if (v.byteLength > 10 && String.fromCharCode(v.getUint8(0), v.getUint8(1), v.getUint8(2)) === 'ID3') {
+          const ver = v.getUint8(3);
+          const size = ((v.getUint8(6) & 127) << 21) | ((v.getUint8(7) & 127) << 14) | ((v.getUint8(8) & 127) << 7) | (v.getUint8(9) & 127);
+          let off = 10; const lim = Math.min(10 + size, v.byteLength);
+          while (off + 10 < lim) {
+            const id = String.fromCharCode(v.getUint8(off), v.getUint8(off + 1), v.getUint8(off + 2), v.getUint8(off + 3));
+            if (!/^[A-Z0-9]{4}$/.test(id)) break;
+            const fsz = ver === 4 ? ((v.getUint8(off + 4) & 127) << 21) | ((v.getUint8(off + 5) & 127) << 14) | ((v.getUint8(off + 6) & 127) << 7) | (v.getUint8(off + 7) & 127) : v.getUint32(off + 4);
+            off += 10; if (fsz <= 0 || off + fsz > lim) break;
+            const bytes = new Uint8Array(buf, off, fsz);
+            if (id === 'TIT2') { const t = decodeID3Text(bytes); if (t) out.title = t; }
+            else if (id === 'TPE1') { const t = decodeID3Text(bytes); if (t) out.artist = t; }
+            else if (id === 'TALB') { const t = decodeID3Text(bytes); if (t) out.album = t; }
+            else if (id === 'TCON') { const t = decodeID3Text(bytes); if (t) out.genre = t.replace(/^\(\d+\)/, '').trim() || out.genre; }
+            else if (id === 'TYER' || id === 'TDRC') { const t = decodeID3Text(bytes); if (t) out.year = t.slice(0, 4); }
+            else if (id === 'APIC' && !out.cover) {
+              let p = 1, mime = '';
+              while (p < bytes.length && bytes[p] !== 0) mime += String.fromCharCode(bytes[p++]);
+              p += 2;
+              if (bytes[0] === 1 || bytes[0] === 2) { while (p + 1 < bytes.length && !(bytes[p] === 0 && bytes[p + 1] === 0)) p += 2; p += 2; }
+              else { while (p < bytes.length && bytes[p] !== 0) p++; p++; }
+              if (p < bytes.length) out.cover = await compressCover(new Blob([bytes.subarray(p)], { type: mime || 'image/jpeg' }));
+            }
+            off += fsz;
+          }
+        }
+      } catch {}
+      if (!out.cover) out.cover = makeDefaultCover(out.title, out.artist);
+      return out;
+    }
+
+    const setPalette = (c) => {
+      const s = document.documentElement.style;
+      s.setProperty('--c1', c[0]); s.setProperty('--c2', c[1]); s.setProperty('--c3', c[2]);
+    };
+    const extractCoverPalette = (dataUrl) => new Promise((res) => {
+      if (!dataUrl || dataUrl.startsWith('data:image/svg')) return res(['#8c7ae6', '#f78fb3', '#3a3a40']);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas'); c.width = 24; c.height = 24;
+          const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, 24, 24);
+          const d = ctx.getImageData(0, 0, 24, 24).data;
+          const avg = (x0, y0, x1, y1) => {
+            let r = 0, g = 0, b = 0, n = 0;
+            for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * 24 + x) * 4; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+            return `rgb(${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)})`;
+          };
+          res([avg(0, 0, 14, 14), avg(10, 10, 24, 24), avg(4, 8, 20, 22)]);
+        } catch { res(['#8c7ae6', '#f78fb3', '#3a3a40']); }
+      };
+      img.onerror = () => res(['#8c7ae6', '#f78fb3', '#3a3a40']);
+      img.src = dataUrl;
+    });
+    const refreshColors = async () => {
+      if (!autoColor) return setPalette([manualColor, '#3a3a40', '#1f1f26']);
+      const t = tracks[currentIdx];
+      setPalette(await extractCoverPalette(t?.cover || ''));
+    };
+
+    async function buildEnergyEnvelope(blob) {
+      const token = ++envToken; currentEnvelope = null;
+      try {
+        if (!blob || blob.size > 12 * 1024 * 1024) return;
+        const arr = await blob.arrayBuffer(), Ctx = window.AudioContext || window.webkitAudioContext, tc = new Ctx();
+        const dec = await tc.decodeAudioData(arr), ch = dec.getChannelData(0);
+        const step = Math.max(1, Math.floor(dec.sampleRate / ENVELOPE_FPS)), len = Math.floor(ch.length / step), env = new Float32Array(len);
+        let mx = 0.001;
+        for (let i = 0; i < len; i++) { let s = 0; const st = i * step; for (let j = 0; j < step; j += 8) { const v = ch[st + j] || 0; s += v * v; } const rms = Math.sqrt(s / (step / 8)); env[i] = rms; if (rms > mx) mx = rms; }
+        for (let i = 0; i < len; i++) env[i] = Math.pow(env[i] / mx, 0.78);
+        tc.close().catch(() => {});
+        if (token === envToken) currentEnvelope = env;
+      } catch {}
+    }
+
+    let smoothEnergy = 0, lastPulseCommit = 0;
+    const animateBeat = (ts) => {
+      if (ts - lastPulseCommit > 75) {
+        lastPulseCommit = ts;
+        let target = 0;
+        const active = !document.hidden && isPlaying && (usingDemoSynth || !audioEl.paused);
+        const useEnv = currentEnvelope && !usingDemoSynth;
+        playerShell.classList.toggle('vp-beat-fallback', active && !useEnv);
+        if (active) target = useEnv ? (currentEnvelope[Math.floor(audioEl.currentTime * ENVELOPE_FPS)] || 0.35) : (0.45 + 0.35 * Math.sin(ts * 0.003));
+        smoothEnergy += (target - smoothEnergy) * 0.14;
+        document.documentElement.style.setProperty('--glow', (0.5 + smoothEnergy * 0.32).toFixed(3));
+      }
+      requestAnimationFrame(animateBeat);
+    };
+    requestAnimationFrame(animateBeat);
+
+    const EQ_FREQS = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+    const EQ_LABELS = ['32', '64', '125', '250', '500', '1K', '2K', '4K', '8K', '16K'];
+    const EQ_PRESETS = {
+      flat:[0,0,0,0,0,0,0,0,0,0], hall:[4.5,4,2.5,1,0,0,1.5,3,4,4.5], iphone15:[0.5,1.5,1,0,-0.8,5,5.5,6.5,7.5,9],
+      acoustic:[4.5,4,3,1,1.5,1.5,2.5,3.5,3,2], bassBooster:[7.5,6.5,4.5,2,0,0,0,0,0,0], bassReducer:[-7.5,-6.5,-4.5,-2,0,0,0,0,0,0],
+      classical:[4.5,3.5,2.5,1.5,-1,-1,0,2,3,3.5], dance:[5.5,6.5,4,0,1.5,3,4,3.5,3,0], deep:[6.5,5,2.5,1,2.5,1.5,0,-2.5,-4,-5],
+      electronic:[5.5,4.5,1.5,0,-2,2,1,2,4.5,5.5], hipHop:[6.5,5.5,2,3,-1,-1,1.5,-1,2.5,3.5], jazz:[4,3,1.5,2,-1.5,-1.5,0,1.5,3,3.5],
+      latin:[4.5,3,0,0,-1.5,-1.5,-1.5,0,3,4.5], loudness:[6.5,4.5,0,0,-2,0,-1,-4.5,5,1.5], lounge:[-3,-1.5,-0.5,1.5,4,2.5,0,-1.5,2,1],
+      piano:[3,2,0,2.5,3,1.5,3.5,4.5,3,3.5], pop:[-1.5,-1,0.5,2,4.5,4,2,-1,-1.5,-1.5], rnb:[3,7,5.5,1.5,-2.5,-1.5,2,2.5,3,3.5],
+      rock:[5,4,3,1,-0.5,-1,1,3,4,4.5], smallSpeakers:[7,6,4.5,3,1.5,0,-1.5,-3,-4.5,-5.5], spokenWord:[-4,-2.5,0,1.5,4,5,4.5,2,-1,-3],
+      trebleBooster:[0,0,0,0,0,1,2.5,4.5,6.5,7.5], trebleReducer:[0,0,0,0,0,-1,-2.5,-4.5,-6.5,-7.5], vocalBooster:[-2,-3,-2.5,1,4,5,4,2,0,-1.5]
+    };
+    const ROOM_CONFIG = { smallRoom:{dur:.45,dec:3.8}, mediumRoom:{dur:.75,dec:3.2}, mediumChamber:{dur:1.85,dec:2.2}, cathedral:{dur:4.2,dec:1.35} };
+    const loadGains = () => { try { const g = JSON.parse(localStorage.getItem('vp_eq_gains') || 'null'); if (Array.isArray(g) && g.length === 10) return g.map(Number); } catch {} return [...EQ_PRESETS.flat]; };
+    let eqOn = localStorage.getItem('vp_eq_on') === '1', eqGains = loadGains(), preampDb = Number(localStorage.getItem('vp_eq_preamp')) || 0;
+    let normOn = false, compOn = false, revOn = false, revRoom = 'mediumChamber', revMix = 50, cfOn = false, delOn = false, distOn = false;
+    let audioCtx = null, srcNode = null, preNode = null, eqFilters = [], compNode = null, normNode = null, distNode = null, revNode = null, revWet = null, revDry = null, delNode = null, delFb = null, delWet = null, masterOut = null, crackleNode = null, crackleGain = null;
+    let cfSplit = null, cfMerge = null, cfD = [], cfX = [];
+    let crackleLevel = Math.max(0, Math.min(100, Number(localStorage.getItem('vp_crackle_level')) || 35));
+
+    const ensureCtx = () => { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {}); };
+    const distCurve = (a = 36) => { const n = 2048, c = new Float32Array(n), k = 1 + a / 10, m = Math.tanh(k); for (let i = 0; i < n; i++) c[i] = Math.tanh((i * 2 / n - 1) * k) / m; return c; };
+    const distCurveOn = distCurve(45);
+    const makeIR = (key) => { const cfg = ROOM_CONFIG[key] || ROOM_CONFIG.mediumChamber, r = audioCtx.sampleRate, len = Math.floor(r * cfg.dur), b = audioCtx.createBuffer(2, len, r); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, cfg.dec); } return b; };
+    const initGraph = () => {
+      if (srcNode || !audioEl.src || audioEl.readyState < 1) return; ensureCtx();
+      try {
+        srcNode = audioCtx.createMediaElementSource(audioEl); preNode = audioCtx.createGain();
+        eqFilters = EQ_FREQS.map((f, i) => { const b = audioCtx.createBiquadFilter(); b.type = i === 0 ? 'lowshelf' : (i === 9 ? 'highshelf' : 'peaking'); b.frequency.value = f; b.Q.value = 1.2; return b; });
+        distNode = audioCtx.createWaveShaper(); distNode.curve = null; distNode.oversample = '4x';
+        compNode = audioCtx.createDynamicsCompressor(); normNode = audioCtx.createDynamicsCompressor();
+        cfSplit = audioCtx.createChannelSplitter(2); cfMerge = audioCtx.createChannelMerger(2);
+        cfD = [audioCtx.createGain(), audioCtx.createGain()]; cfX = [audioCtx.createGain(), audioCtx.createGain()];
+        const cfLp = [audioCtx.createBiquadFilter(), audioCtx.createBiquadFilter()];
+        cfLp.forEach((f) => { f.type = 'lowpass'; f.frequency.value = 700; });
+        for (let c = 0; c < 2; c++) { cfSplit.connect(cfD[c], c); cfD[c].connect(cfMerge, 0, c); cfSplit.connect(cfLp[c], c); cfLp[c].connect(cfX[c]); cfX[c].connect(cfMerge, 0, 1 - c); }
+        revNode = audioCtx.createConvolver(); revNode.buffer = makeIR(revRoom); revWet = audioCtx.createGain(); revDry = audioCtx.createGain();
+        delNode = audioCtx.createDelay(1); delFb = audioCtx.createGain(); delWet = audioCtx.createGain();
+        masterOut = audioCtx.createGain();
+        srcNode.connect(preNode); let p = preNode; eqFilters.forEach((f) => { p.connect(f); p = f; });
+        p.connect(distNode); distNode.connect(compNode); compNode.connect(normNode);
+        normNode.connect(cfSplit);
+        cfMerge.connect(revDry); revDry.connect(masterOut); cfMerge.connect(revNode); revNode.connect(revWet); revWet.connect(masterOut);
+        cfMerge.connect(delNode); delNode.connect(delFb); delFb.connect(delNode); delNode.connect(delWet); delWet.connect(masterOut);
+        masterOut.connect(audioCtx.destination);
+      } catch {}
+    };
+    const applyGraph = () => {
+      $('openEqTop').classList.toggle('eq-active', eqOn);
+      if (eqOn || normOn || compOn || revOn || cfOn || delOn || distOn) initGraph();
+      if (!srcNode) return;
+      preNode.gain.value = eqOn ? Math.pow(10, preampDb / 20) : 1;
+      eqFilters.forEach((f, i) => f.gain.value = eqOn ? (eqGains[i] || 0) : 0);
+      distNode.curve = distOn ? distCurveOn : null;
+      compNode.threshold.value = compOn ? -26 : 0; compNode.ratio.value = compOn ? 7 : 1;
+      normNode.threshold.value = normOn ? -16 : 0; normNode.ratio.value = normOn ? 10 : 1;
+      masterOut.gain.value = normOn ? 1.25 : 1;
+      cfD.forEach((g) => g.gain.value = cfOn ? 0.85 : 1);
+      cfX.forEach((g) => g.gain.value = cfOn ? 0.32 : 0);
+      const m = revMix / 100; revWet.gain.value = revOn ? m * 0.85 : 0; revDry.gain.value = revOn ? 1 - m * 0.25 : 1;
+      delNode.delayTime.value = 0.16; delFb.gain.value = 0.28; delWet.gain.value = delOn ? 0.3 : 0;
+    };
+
+    const applyCrackleGain = () => { if (crackleGain && audioCtx) crackleGain.gain.setTargetAtTime((crackleLevel / 100) * 0.9, audioCtx.currentTime, 0.02); };
+    const updateCrackle = () => {
+      const on = $('crackleToggle').checked;
+      $('crackleControls').classList.toggle('active', on);
+      $('crackleSlider').value = String(crackleLevel);
+      $('crackleVal').textContent = `${crackleLevel}%`;
+      if (on && isPlaying && !document.hidden) {
+        ensureCtx();
+        if (!crackleNode) {
+          const sr = audioCtx.sampleRate, buf = audioCtx.createBuffer(1, sr * 3, sr), d = buf.getChannelData(0);
+          let lp = 0;
+          for (let i = 0; i < d.length; i++) { const white = Math.random() * 2 - 1; lp = lp * 0.92 + white * 0.08; const pop = Math.random() > 0.9965 ? (Math.random() * 2 - 1) * 0.95 : 0; d[i] = lp * 0.08 + pop; }
+          crackleNode = audioCtx.createBufferSource(); crackleNode.buffer = buf; crackleNode.loop = true;
+          crackleGain = audioCtx.createGain(); crackleNode.connect(crackleGain); crackleGain.connect(audioCtx.destination); crackleNode.start();
+        }
+        applyCrackleGain();
+      } else if (crackleNode) { try { crackleNode.stop(); } catch {} crackleNode.disconnect(); crackleNode = null; crackleGain = null; }
+    };
+    $('crackleSlider').oninput = (e) => { crackleLevel = +e.target.value; localStorage.setItem('vp_crackle_level', String(crackleLevel)); applyCrackleGain(); $('crackleVal').textContent = `${crackleLevel}%`; };
+    $('crackleToggle').onchange = updateCrackle;
+    document.addEventListener('visibilitychange', () => {
+      updateCrackle();
+      if (!document.hidden && isPlaying && audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    });
+
+    const eqGrid = $('eqBandsGrid'), eqSel = $('eqPresetSelect'), eqSliders = [], eqLabels = [];
+    const fmtDb = (v) => (v > 0 ? '+' : '') + Number(v).toFixed(1);
+    EQ_LABELS.forEach((lbl, i) => {
+      const col = document.createElement('div'); col.className = 'eq-col';
+      col.innerHTML = `<span class="eq-db">${fmtDb(eqGains[i])}</span><div class="eq-slider-wrap"><input type="range" class="eq-vslider" min="-12" max="12" step="0.5" value="${eqGains[i]}"></div><span class="eq-freq">${lbl}</span>`;
+      const db = col.querySelector('.eq-db'), s = col.querySelector('.eq-vslider');
+      s.oninput = () => { eqGains[i] = +s.value; db.textContent = fmtDb(s.value); eqSel.value = 'custom'; localStorage.setItem('vp_eq_gains', JSON.stringify(eqGains)); applyGraph(); };
+      eqSliders.push(s); eqLabels.push(db); eqGrid.appendChild(col);
+    });
+    { const mk = Object.keys(EQ_PRESETS).find((k) => EQ_PRESETS[k].every((v, i) => v === eqGains[i])); eqSel.value = mk || 'custom'; }
+    $('eqToggle').checked = eqOn;
+    $('eqToggle').onchange = (e) => { eqOn = e.target.checked; localStorage.setItem('vp_eq_on', eqOn ? '1' : '0'); applyGraph(); };
+    eqSel.onchange = () => { const p = EQ_PRESETS[eqSel.value]; if (!p) return; eqGains = [...p]; eqSliders.forEach((s, i) => { s.value = p[i]; eqLabels[i].textContent = fmtDb(p[i]); }); eqOn = true; $('eqToggle').checked = true; localStorage.setItem('vp_eq_on', '1'); localStorage.setItem('vp_eq_gains', JSON.stringify(eqGains)); applyGraph(); };
+    const setPreamp = (v) => { preampDb = Math.max(-12, Math.min(12, Math.round(v * 2) / 2)); $('preampSlider').value = preampDb; $('preampVal').textContent = fmtDb(preampDb) + ' dB'; localStorage.setItem('vp_eq_preamp', String(preampDb)); applyGraph(); };
+    $('preampSlider').oninput = (e) => setPreamp(+e.target.value);
+    $('preampMinus').onclick = () => setPreamp(preampDb - 0.5);
+    $('preampPlus').onclick = () => setPreamp(preampDb + 0.5);
+    setPreamp(preampDb);
+
+    $('normToggle').onchange = (e) => { normOn = e.target.checked; applyGraph(); };
+    $('compToggle').onchange = (e) => { compOn = e.target.checked; applyGraph(); };
+    $('reverbToggle').onchange = (e) => { revOn = e.target.checked; $('reverbPanel').classList.toggle('open', revOn); applyGraph(); };
+    $('reverbMixSlider').oninput = (e) => { revMix = +e.target.value; applyGraph(); };
+    document.querySelectorAll('#roomPills .room-pill').forEach((b) => b.onclick = () => { revRoom = b.dataset.room; if (revNode && audioCtx) revNode.buffer = makeIR(revRoom); document.querySelectorAll('#roomPills .room-pill').forEach((x) => x.classList.toggle('active', x === b)); });
+    $('crossfeedToggle').onchange = (e) => { cfOn = e.target.checked; applyGraph(); };
+    $('delayToggle').onchange = (e) => { delOn = e.target.checked; applyGraph(); };
+    $('distortionToggle').onchange = (e) => { distOn = e.target.checked; applyGraph(); };
+
+    const startDemoSynth = () => {
+      stopDemoSynth(); ensureCtx(); usingDemoSynth = true;
+      const notes = [220, 261.63, 329.63, 392, 329.63, 261.63, 293.66, 349.23];
+      const playNote = () => {
+        if (!usingDemoSynth || !audioCtx) return;
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = 'triangle'; osc.frequency.value = notes[demoStep % notes.length]; demoStep++;
+        const now = audioCtx.currentTime;
+        gain.gain.setValueAtTime(0.001, now); gain.gain.exponentialRampToValueAtTime(0.045, now + 0.04); gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
+        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.44);
+      };
+      playNote(); demoTimer = setInterval(playNote, 480);
+    };
+    const stopDemoSynth = () => { usingDemoSynth = false; if (demoTimer) { clearInterval(demoTimer); demoTimer = null; } };
+
+    let dbRef = null;
+    const openDB = () => new Promise((res, rej) => {
+      if (dbRef) return res(dbRef);
+      const q = indexedDB.open(DB_NAME, 3);
+      q.onupgradeneeded = (e) => { const d = e.target.result; if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'id', autoIncrement: true }); if (!d.objectStoreNames.contains('blobs')) d.createObjectStore('blobs', { keyPath: 'id' }); };
+      q.onsuccess = () => { dbRef = q.result; res(dbRef); }; q.onerror = () => rej(q.error);
+    });
+    const loadAllTracks = async () => { try { const db = await openDB(); return new Promise((r) => { const q = db.transaction('meta', 'readonly').objectStore('meta').getAll(); q.onsuccess = () => { tracks = (q.result || []).reverse(); r(); }; q.onerror = () => r(); }); } catch {} };
+    const putMeta = async (m) => { const db = await openDB(); return new Promise((r) => { const tx = db.transaction('meta', 'readwrite'); tx.objectStore('meta').put(m); tx.oncomplete = r; tx.onerror = tx.onabort = r; }); };
+    const delIds = async (ids) => {
+      if (!ids.length) return;
+      const curId = tracks[currentIdx]?.id;
+      const db = await openDB(); const tx = db.transaction(['meta', 'blobs'], 'readwrite');
+      ids.forEach((id) => { tx.objectStore('meta').delete(id); tx.objectStore('blobs').delete(id); });
+      await new Promise((r) => { tx.oncomplete = r; tx.onerror = tx.onabort = r; });
+      tracks = tracks.filter((t) => !ids.includes(t.id));
+      if (ids.includes(curId)) {
+        audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load();
+        stopDemoSynth(); setPlayUI(false); currentIdx = -1; currentEnvelope = null;
+      } else currentIdx = tracks.findIndex((x) => x.id === curId);
+      selectedIds.clear(); selectMode = false; renderLibrary();
+    };
+
+    const syncMediaSession = () => {
+      if (!('mediaSession' in navigator)) return;
+      const t = tracks[currentIdx];
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: t?.title || 'Pink Ocean (Lo-Fi)',
+          artist: t?.artist || 'VinylPod Demo Synth',
+          album: t?.album || 'VinylPod',
+          artwork: t?.cover ? [{ src: t.cover, sizes: '240x240', type: 'image/jpeg' }] : []
+        });
+        navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+      } catch {}
+    };
+
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.setActionHandler('play', () => { if (!isPlaying) togglePlay(); });
+      navigator.mediaSession.setActionHandler('pause', () => { if (isPlaying) togglePlay(); });
+      navigator.mediaSession.setActionHandler('previoustrack', () => prevTrack());
+      navigator.mediaSession.setActionHandler('nexttrack', () => nextTrack('next'));
+      navigator.mediaSession.setActionHandler('seekbackward', () => { if (audioEl.duration) audioEl.currentTime = Math.max(0, audioEl.currentTime - 10); });
+      navigator.mediaSession.setActionHandler('seekforward', () => { if (audioEl.duration) audioEl.currentTime = Math.min(audioEl.duration, audioEl.currentTime + 10); });
+    }
+
+    const setPlayUI = (p) => {
+      isPlaying = p; playerShell.classList.toggle('is-playing', p); vinylDisc.classList.toggle('playing', p); cassetteDeck.classList.toggle('playing', p); tonearmArm.classList.toggle('active', p);
+      const svg = p ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+      $('playIcon').innerHTML = svg; $('deckPlayIcon').innerHTML = svg;
+      updateCrackle(); syncMediaSession();
+    };
+
+    const togglePlay = () => {
+      if (isPlaying) { audioEl.pause(); stopDemoSynth(); setPlayUI(false); return; }
+      if (tracks.length && audioEl.src) {
+        ensureCtx(); applyGraph();
+        audioEl.play().then(() => setPlayUI(true)).catch(() => { setPlayUI(false); showToast('Не удалось воспроизвести'); });
+      } else if (tracks.length) {
+        playTrackAt(currentIdx >= 0 ? currentIdx : 0, 'next');
+      } else {
+        startDemoSynth(); setPlayUI(true); showToast('Демо-синтезатор запущен');
+      }
+    };
+
+    const checkMarquee = (boxId, innerId) => {
+      const box = $(boxId), inner = $(innerId); if (!box || !inner) return;
+      inner.classList.remove('marquee-active');
+      const extra = Math.ceil(inner.scrollWidth - box.clientWidth);
+      if (extra > 4) { inner.style.setProperty('--marquee-shift', `${extra + 12}px`); inner.style.setProperty('--marquee-dur', `${Math.max(7, Math.min(18, (extra + 12) / 28 + 5)).toFixed(1)}s`); void inner.offsetWidth; inner.classList.add('marquee-active'); }
+    };
+    const refreshMarquees = () => requestAnimationFrame(() => { checkMarquee('trackTitle', 'vpMarquee_title'); checkMarquee('trackArtist', 'vpMarquee_artist'); });
+    const flipCassetteSide = () => { cassetteSide = cassetteSide === 'A' ? 'B' : 'A'; $('cassetteSideTag').textContent = `SIDE ${cassetteSide}`; };
+
+    const playTrackAt = async (idx, dir = 'next', resumeTime = 0, autoPlay = true) => {
+      if (!tracks.length) return;
+      stopDemoSynth();
+      currentIdx = (idx + tracks.length) % tracks.length; const t = tracks[currentIdx];
+      vinylDiscShell.classList.add(dir === 'prev' ? 'slide-prev' : 'slide-next');
+      setTimeout(() => vinylDiscShell.classList.remove('slide-next', 'slide-prev'), 380);
+      $('vpMarquee_title').textContent = t.title; $('vpMarquee_artist').textContent = t.artist;
+      cassFx(dir, () => { setCassetteLabel(t); flipCassetteSide(); });
+      $('vinylLabel').style.backgroundImage = t.cover ? `url("${t.cover}")` : '';
+      refreshColors(); refreshMarquees(); syncMediaSession();
+      const db = await openDB();
+      const q = db.transaction('blobs', 'readonly').objectStore('blobs').get(t.id);
+      q.onsuccess = () => {
+        const b = q.result?.blob; if (!b) return;
+        if (tracks[currentIdx]?.id !== t.id) return;
+        if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+        currentBlobUrl = URL.createObjectURL(b); audioEl.src = currentBlobUrl;
+        audioEl.addEventListener('loadedmetadata', () => {
+          if (resumeTime > 0) audioEl.currentTime = Math.min(resumeTime, audioEl.duration || resumeTime);
+          applyGraph();
+        }, { once: true });
+        if (autoPlay) {
+          ensureCtx();
+          audioEl.play().then(() => { applyGraph(); setPlayUI(true); }).catch(() => setPlayUI(false));
+        }
+        buildEnergyEnvelope(b);
+      };
+      renderLibrary();
+    };
+    const nextTrack = (dir = 'next') => { if (!tracks.length) { cassFx('next', flipCassetteSide); showToast('Следующий (демо)'); return; } if (shuffleOn && tracks.length > 1) { let r = currentIdx; while (r === currentIdx) r = Math.floor(Math.random() * tracks.length); playTrackAt(r, dir); } else playTrackAt(currentIdx + 1, dir); };
+    const prevTrack = () => { if (!tracks.length) { cassFx('prev', flipCassetteSide); showToast('Предыдущий (демо)'); return; } if (audioEl.currentTime > 3) { audioEl.currentTime = 0; return; } playTrackAt(currentIdx - 1, 'prev'); };
+
+    const syncRS = () => { ['repeatBtn', 'deckRepeatBtn'].forEach((id) => $(id).classList.toggle('active', repeatOne)); ['shuffleBtn', 'deckShuffleBtn'].forEach((id) => $(id).classList.toggle('active', shuffleOn)); audioEl.loop = repeatOne; };
+    ['repeatBtn', 'deckRepeatBtn'].forEach((id) => $(id).onclick = () => { repeatOne = !repeatOne; syncRS(); showToast(repeatOne ? 'Повтор включён' : 'Повтор выключен'); });
+    ['shuffleBtn', 'deckShuffleBtn'].forEach((id) => $(id).onclick = () => { shuffleOn = !shuffleOn; syncRS(); showToast(shuffleOn ? 'Перемешивание включено' : 'Перемешивание выключено'); });
+
+    const openEditModal = (t) => {
+      if (!t) return; editingTrackId = t.id; draftCoverData = t.cover || '';
+      $('editCoverPreview').src = draftCoverData || makeDefaultCover(t.title, t.artist);
+      $('editTitle').value = t.title || ''; $('editArtist').value = t.artist || '';
+      $('editAlbum').value = t.album || ''; $('editGenre').value = t.genre || '';
+      $('editYear').value = t.year || ''; $('editLyrics').value = t.lyrics || '';
+      $('editModalBackdrop').classList.add('open');
+    };
+    $('openTrackEditTop').onclick = () => { if (tracks[currentIdx]) openEditModal(tracks[currentIdx]); else showToast('Загрузите трек в Библиотеке'); };
+    $('pickCoverBtn').onclick = () => $('editCoverInput').click();
+    $('editCoverInput').onchange = async (e) => { const f = e.target.files?.[0]; if (!f) return; draftCoverData = await compressCover(f); $('editCoverPreview').src = draftCoverData; };
+    $('removeCoverBtn').onclick = () => { draftCoverData = ''; $('editCoverPreview').src = makeDefaultCover($('editTitle').value, $('editArtist').value); };
+    $('saveEditBtn').onclick = async () => {
+      const t = tracks.find((x) => x.id === editingTrackId); if (!t) return;
+      t.title = $('editTitle').value.trim() || t.title; t.artist = $('editArtist').value.trim() || 'Локальный трек';
+      t.album = $('editAlbum').value.trim(); t.genre = $('editGenre').value.trim(); t.year = $('editYear').value.trim();
+      t.lyrics = $('editLyrics').value; t.cover = draftCoverData || makeDefaultCover(t.title, t.artist); await putMeta(t);
+      if (tracks[currentIdx]?.id === t.id) {
+        $('vpMarquee_title').textContent = t.title; $('vpMarquee_artist').textContent = t.artist;
+        setCassetteLabel(t); $('vinylLabel').style.backgroundImage = `url("${t.cover}")`; refreshMarquees(); syncMediaSession();
+      }
+      $('editModalBackdrop').classList.remove('open'); renderLibrary(); refreshColors(); showToast('Сохранено');
+    };
+    ['closeEditModal', 'cancelEditBtn'].forEach((id) => $(id).onclick = () => $('editModalBackdrop').classList.remove('open'));
+
+    const groupKey = (t) => activeTab === 'artists' ? (t.artist || 'Неизвестный') : activeTab === 'albums' ? (t.album || 'Синглы') : (t.genre || 'Electronic');
+    const renderLibrary = () => {
+      const list = $('trackList'), q = ($('libSearchInput').value || '').trim().toLowerCase();
+      $('selectBar').classList.toggle('open', selectMode); $('selectCount').textContent = `Выбрано: ${selectedIds.size}`;
+      $('libraryTitle').textContent = tracks.length ? `Библиотека (${tracks.length})` : 'Библиотека'; list.innerHTML = '';
+      if (activeTab !== 'tracks' && activeTab !== 'favorites' && !activeFilter) {
+        const map = new Map(); tracks.forEach((t) => { const k = groupKey(t); map.set(k, (map.get(k) || 0) + 1); });
+        [...map.entries()].forEach(([n, c]) => { const r = document.createElement('div'); r.className = 'track-item'; r.innerHTML = `<div class="track-item-info"><div class="track-item-title">${esc(n)}</div><div class="track-item-artist">${c} треков</div></div>`; r.onclick = () => { activeFilter = n; renderLibrary(); }; list.appendChild(r); });
+        return;
+      }
+      const items = tracks.map((t, i) => ({ t, i })).filter(({ t }) => {
+        if (activeTab === 'favorites' && !t.liked) return false;
+        if (activeFilter && groupKey(t) !== activeFilter) return false;
+        if (q && !`${t.title} ${t.artist} ${t.album} ${t.genre}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (activeFilter) { const b = document.createElement('button'); b.type = 'button'; b.className = 'vp-chip-btn'; b.textContent = `← ${activeFilter}`; b.onclick = () => { activeFilter = ''; renderLibrary(); }; list.appendChild(b); }
+      items.forEach(({ t, i }) => {
+        const row = document.createElement('div'); row.className = 'track-item' + (selectedIds.has(t.id) ? ' selected' : '');
+        row.innerHTML = `${selectMode ? `<input type="checkbox" class="track-chk" ${selectedIds.has(t.id) ? 'checked' : ''}>` : ''}<img class="track-cover" src="${esc(t.cover || makeDefaultCover(t.title, t.artist))}" alt=""><div class="track-item-info"><div class="track-item-title">${esc(t.title)}</div><div class="track-item-artist">${esc(t.artist)} • ${esc(t.genre || 'Audio')}</div></div><button type="button" class="track-more-btn${t.liked ? ' liked' : ''}" data-like aria-label="Избранное">${t.liked ? '♥' : '♡'}</button><button type="button" class="track-more-btn" data-edit aria-label="Редактировать">•••</button>`;
+        let pt = null;
+        row.addEventListener('pointerdown', () => { pt = setTimeout(() => { noClickUntil = Date.now() + 600; selectMode = true; selectedIds.add(t.id); renderLibrary(); }, 480); });
+        row.addEventListener('pointerup', () => clearTimeout(pt)); row.addEventListener('pointercancel', () => clearTimeout(pt));
+        row.onclick = (e) => {
+          if (Date.now() < noClickUntil) return;
+          if (e.target.closest('[data-like]')) { t.liked = !t.liked; putMeta(t); renderLibrary(); return; }
+          if (e.target.closest('[data-edit]')) { openEditModal(t); return; }
+          if (selectMode) { selectedIds.has(t.id) ? selectedIds.delete(t.id) : selectedIds.add(t.id); renderLibrary(); return; }
+          playTrackAt(i, 'next'); closeDrawers();
+        };
+        list.appendChild(row);
+      });
+    };
+    document.querySelectorAll('#libTabs .vp-chip-btn').forEach((b) => b.onclick = () => { activeTab = b.dataset.tab; activeFilter = ''; document.querySelectorAll('#libTabs .vp-chip-btn').forEach((x) => x.classList.toggle('active', x === b)); renderLibrary(); });
+    $('selectAllBtn').onclick = () => { tracks.forEach((t) => selectedIds.add(t.id)); renderLibrary(); };
+    $('deleteSelectedBtn').onclick = () => delIds([...selectedIds]);
+    $('deleteAllBtn').onclick = () => { if (tracks.length && confirm('Удалить все треки?')) delIds(tracks.map((t) => t.id)); };
+    $('cancelSelectBtn').onclick = () => { selectMode = false; selectedIds.clear(); renderLibrary(); };
+    $('libSearchInput').oninput = renderLibrary;
+
+    const importAudio = async (files) => {
+      if (isImporting) return;
+      const list = Array.from(files || []).filter((f) => f.type.startsWith('audio/') || /\.(mp3|m4a|wav|aac|flac|ogg|opus)$/i.test(f.name));
+      if (!list.length) return;
+      isImporting = true; cancelImport = false; $('importBox').classList.add('active');
+      const db = await openDB();
+      for (let i = 0; i < list.length; i++) {
+        if (cancelImport) break;
+        $('importText').textContent = `Импорт: ${i + 1} / ${list.length}`; $('importFill').style.width = `${Math.round(((i + 1) / list.length) * 100)}%`;
+        const parsed = await parseID3Full(list[i]); const meta = { ...parsed, fileName: list[i].name, liked: false };
+        await new Promise((r) => {
+          const tx = db.transaction(['meta', 'blobs'], 'readwrite'); const q = tx.objectStore('meta').add(meta);
+          q.onsuccess = (e) => { meta.id = e.target.result; tx.objectStore('blobs').put({ id: meta.id, blob: list[i] }); };
+          tx.oncomplete = () => { tracks.unshift(meta); if (currentIdx >= 0) currentIdx++; r(); }; tx.onerror = tx.onabort = () => r();
+        });
+      }
+      isImporting = false; $('importBox').classList.remove('active'); renderLibrary(); showToast('Импорт завершён');
+    };
+    $('stopImportBtn').onclick = () => { cancelImport = true; };
+    $('uploadTrigger').onclick = () => { const i = $('fileInput'); i.value = ''; i.click(); };
+    $('folderTrigger').onclick = () => { const i = $('folderInput'); i.value = ''; i.click(); };
+    $('fileInput').onchange = (e) => importAudio(e.target.files); $('folderInput').onchange = (e) => importAudio(e.target.files);
+
+    let edgeX = 0, edgeSide = '';
+    document.addEventListener('touchstart', (e) => { const x = e.touches[0].clientX, w = window.innerWidth; if (x <= 28) { edgeX = x; edgeSide = 'left'; $('swipeHintLeft').classList.add('show'); } else if (x >= w - 28) { edgeX = x; edgeSide = 'right'; $('swipeHintRight').classList.add('show'); } else edgeSide = ''; }, { passive: true });
+    document.addEventListener('touchend', (e) => { $('swipeHintLeft').classList.remove('show'); $('swipeHintRight').classList.remove('show'); if (!edgeSide) return; const dx = e.changedTouches[0].clientX - edgeX; if (edgeSide === 'left' && dx > 52) prevTrack(); if (edgeSide === 'right' && dx < -52) nextTrack('next'); edgeSide = ''; });
+
+    const RAINBOW = ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#32ade6', '#007aff', '#af52de', '#8c7ae6'];
+    const dotsEl = $('colorDots'), pickerEl = $('colorPicker');
+    RAINBOW.forEach((hex) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dot'; b.style.background = hex; b.onclick = () => { manualColor = hex; autoColor = false; $('autoColorToggle').checked = false; localStorage.setItem('vp_autocolor', '0'); localStorage.setItem('vp_color', hex); refreshColors(); }; dotsEl.insertBefore(b, pickerEl); });
+    pickerEl.oninput = (e) => { manualColor = e.target.value; autoColor = false; $('autoColorToggle').checked = false; localStorage.setItem('vp_autocolor', '0'); localStorage.setItem('vp_color', manualColor); refreshColors(); };
+    $('autoColorToggle').checked = autoColor;
+    $('autoColorToggle').onchange = (e) => { autoColor = e.target.checked; localStorage.setItem('vp_autocolor', autoColor ? '1' : '0'); refreshColors(); };
+    $('glassToggle').checked = glassEnabled; playerShell.classList.toggle('glass-ui', glassEnabled);
+    $('glassToggle').onchange = (e) => { glassEnabled = e.target.checked; localStorage.setItem('vp_glass', glassEnabled ? '1' : '0'); playerShell.classList.toggle('glass-ui', glassEnabled); };
+    $('blurToggle').onchange = (e) => playerShell.classList.toggle('no-blur', !e.target.checked);
+    $('armToggle').onchange = (e) => $('tonearmWrap').classList.toggle('hidden', !e.target.checked);
+
+    const syncScales = () => {
+      const v = +$('vinylScaleSlider').value, c = +$('cassetteScaleSlider').value, i = +$('iconScaleSlider').value;
+      const s = document.documentElement.style;
+      s.setProperty('--vinyl-scale', (v / 100).toFixed(3));
+      s.setProperty('--cassette-scale', (c / 100).toFixed(3));
+      s.setProperty('--icon-scale', (i / 100).toFixed(2));
+      $('scaleSummary').textContent = `${v}% / ${c}% / ${i}%`;
+    };
+    ['vinylScaleSlider', 'cassetteScaleSlider', 'iconScaleSlider'].forEach((id) => $(id).oninput = syncScales);
+    syncScales();
+
+    const syncPositions = () => {
+      const vx = +$('vinylXSlider').value;
+      const vy = +$('vinylYSlider').value;
+      const cx = +$('cassXSlider').value;
+      const cy = +$('cassYSlider').value;
+      const s = document.documentElement.style;
+      s.setProperty('--vinyl-x', `${vx}px`);
+      s.setProperty('--vinyl-y', `${vy}px`);
+      s.setProperty('--cassette-x', `${cx}px`);
+      s.setProperty('--cassette-y', `${cy}px`);
+      $('vinylPosVal').textContent = `${vx}px / ${vy}px`;
+      $('cassPosVal').textContent = `${cx}px / ${cy}px`;
+      localStorage.setItem('vp_vinyl_x', String(vx));
+      localStorage.setItem('vp_vinyl_y', String(vy));
+      localStorage.setItem('vp_cass_x', String(cx));
+      localStorage.setItem('vp_cass_y', String(cy));
+    };
+    $('vinylXSlider').value = localStorage.getItem('vp_vinyl_x') || '0';
+    $('vinylYSlider').value = localStorage.getItem('vp_vinyl_y') || '0';
+    $('cassXSlider').value = localStorage.getItem('vp_cass_x') || '0';
+    $('cassYSlider').value = localStorage.getItem('vp_cass_y') || '0';
+    ['vinylXSlider', 'vinylYSlider', 'cassXSlider', 'cassYSlider'].forEach((id) => { $(id).oninput = syncPositions; });
+    $('resetPosBtn').onclick = () => {
+      $('vinylXSlider').value = '0';
+      $('vinylYSlider').value = '0';
+      $('cassXSlider').value = '0';
+      $('cassYSlider').value = '0';
+      syncPositions();
+      showToast('Позиция сброшена');
+    };
+    syncPositions();
+
+    const backdrop = $('drawerBackdrop'), drawers = ['eqDrawer', 'libraryDrawer', 'settingsDrawer'].map((id) => $(id));
+    const closeDrawers = () => { drawers.forEach((d) => d.classList.remove('open')); backdrop.classList.remove('open'); };
+    $('openEqTop').onclick = () => { closeDrawers(); drawers[0].classList.add('open'); backdrop.classList.add('open'); };
+    $('openLibraryTop').onclick = () => { closeDrawers(); drawers[1].classList.add('open'); backdrop.classList.add('open'); renderLibrary(); };
+    $('openSettingsTop').onclick = () => { closeDrawers(); drawers[2].classList.add('open'); backdrop.classList.add('open'); };
+    ['closeEqBtn', 'closeLibraryBtn', 'closeSettingsBtn'].forEach((id) => $(id).onclick = closeDrawers); backdrop.onclick = closeDrawers;
+    $('openOfflineInfoBtn').onclick = () => $('offlineInfoModal').classList.add('open'); $('closeOfflineInfoBtn').onclick = () => $('offlineInfoModal').classList.remove('open');
+
+    const paintMode = () => { playerShell.classList.toggle('mode-cassette', playerMode === 'cassette'); setTimeout(() => refitCassette(), 0); document.querySelectorAll('.mode-opt[data-mode]').forEach((x) => x.classList.toggle('active', x.dataset.mode === playerMode)); };
+    document.querySelectorAll('.mode-opt[data-mode]').forEach((b) => b.onclick = () => { playerMode = b.dataset.mode; localStorage.setItem('vp_mode', playerMode); paintMode(); refreshMarquees(); });
+    $('playBtn').onclick = $('deckPlayBtn').onclick = vinylDisc.onclick = cassetteDeck.onclick = togglePlay;
+    $('nextBtn').onclick = $('deckNextBtn').onclick = () => nextTrack('next'); $('prevBtn').onclick = $('deckPrevBtn').onclick = prevTrack;
+    audioEl.onended = () => { if (!repeatOne) nextTrack('next'); };
+    audioEl.onpause = () => { if (!usingDemoSynth && !audioEl.ended) setPlayUI(false); };
+    audioEl.onplay = () => { if (!usingDemoSynth) setPlayUI(true); };
+    const fmtT = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    audioEl.ontimeupdate = () => { if (!audioEl.duration) return; setSpool(audioEl.currentTime / audioEl.duration); $('progressBar').value = (audioEl.currentTime / audioEl.duration) * 100; $('currentTime').textContent = fmtT(audioEl.currentTime); $('durationTime').textContent = `-${fmtT(audioEl.duration - audioEl.currentTime)}`; };
+    audioEl.onloadedmetadata = () => { $('progressBar').value = 0; $('currentTime').textContent = '0:00'; $('durationTime').textContent = `-${fmtT(audioEl.duration || 0)}`; };
+    $('progressBar').oninput = (e) => { if (audioEl.duration) audioEl.currentTime = (+e.target.value / 100) * audioEl.duration; };
+
+    $('vpTgBtn').onclick = () => window.open('https://t.me/egor23u', '_blank', 'noopener,noreferrer');
+    $('vpThBtn').onclick = () => window.open('https://www.threads.net/@egor1999u', '_blank', 'noopener,noreferrer');
+
+    const offBtn = $('offlineModeBtn'); let strictOff = localStorage.getItem('vp_strict_offline') === '1';
+    const paintOff = () => { offBtn.classList.toggle('strict-on', strictOff); $('offlineBtnText').textContent = strictOff ? 'Офлайн: кэш' : 'Офлайн'; };
+    const sendStrict = () => { if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then((r) => (navigator.serviceWorker.controller || r.active)?.postMessage({ type: 'SET_STRICT_OFFLINE', enabled: strictOff })).catch(() => {}); };
+    offBtn.onclick = () => { strictOff = !strictOff; localStorage.setItem('vp_strict_offline', strictOff ? '1' : '0'); sendStrict(); paintOff(); };
+    paintOff();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js?v=1.3.2').then(() => sendStrict()).catch(() => {});
+      });
+    }
+
+    let cassAnim = localStorage.getItem('vp_cass_anim') !== '0', cassFlipSide = localStorage.getItem('vp_cass_flip_side') !== '0', cassStyle = localStorage.getItem('vp_cass_style') || 'rewind';
+    const CASS_STYLES = { rewind: 'Перемотка', flip: 'Переворот', eject: 'Вставка', slide: 'Сдвиг', fade: 'Растворение' };
+    if (!CASS_STYLES[cassStyle]) cassStyle = 'rewind';
+    let spoolLock = false, spoolP = 0, fxBusy = false, cassLabel = { title: '', artist: '' };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const drawSpool = (p) => { $('spoolL').setAttribute('r', (125 - 58 * p).toFixed(1)); $('spoolR').setAttribute('r', (66 + 58 * p).toFixed(1)); };
+    const setSpool = (p) => { if (spoolLock) return; spoolP = Math.max(0, Math.min(1, p)); drawSpool(spoolP); };
+    const tweenSpool = (from, to, ms) => new Promise((res) => { const t0 = performance.now(); const step = (now) => { const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; drawSpool(from + (to - from) * e); k < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
+    const drawInk = () => ['inkRect', 'inkRect2'].forEach((id) => { const r = $(id); r.classList.remove('drawing'); void r.getBoundingClientRect(); if (cassAnim) r.classList.add('drawing'); });
+    const fitSvgText = (el, full, max, base, min, baseY, xPos) => {
+      const text = String(full || '').trim(); el.innerHTML = ''; el.setAttribute('y', baseY); el.textContent = text;
+      let sz = base; el.setAttribute('font-size', sz);
+      while (el.getComputedTextLength() > max && sz > min) { sz -= 2; el.setAttribute('font-size', sz); }
+    };
+    const refitCassette = () => { if (!$('cassetteStage').offsetParent) return; fitSvgText($('cassTitle'), cassLabel.title, 440, 36, 20, 102, 128); fitSvgText($('cassArtist'), cassLabel.artist, 516, 28, 16, 277, 66); };
+    const setCassetteLabel = (t) => { cassLabel = { title: t.title || '', artist: t.artist || '' }; $('cassTitle').style.opacity = ''; $('cassArtist').style.opacity = ''; refitCassette(); drawInk(); spoolP = 0; if (!spoolLock) drawSpool(0); };
+    const cassFx = async (dir, swap) => {
+      const d = cassetteDeck; if (!cassAnim || playerMode !== 'cassette' || fxBusy) { swap(); return; } fxBusy = true;
+      try {
+        if (cassFlipSide) {
+          d.classList.remove('fx-side-flip'); void d.offsetWidth; d.classList.add('fx-side-flip');
+          await wait(340); swap(); await wait(380); d.classList.remove('fx-side-flip');
+        } else {
+          d.dataset.fx = cassStyle; d.dataset.dir = dir;
+          if (cassStyle === 'rewind') {
+            d.classList.add('fx-wind'); $('windTag').textContent = dir === 'prev' ? '◀◀' : '▶▶';
+            $('cassTitle').style.opacity = 0; $('cassArtist').style.opacity = 0; spoolLock = true;
+            await tweenSpool(spoolP, dir === 'prev' ? 0 : 1, 900); swap(); drawSpool(0); await wait(250);
+            spoolLock = false; d.classList.remove('fx-wind');
+          } else {
+            d.classList.add('fx-out'); await wait(460); swap(); d.style.transition = 'none';
+            d.classList.remove('fx-out'); d.classList.add('fx-in'); void d.offsetWidth; d.style.transition = '';
+            d.classList.remove('fx-in'); await wait(480);
+          }
+        }
+      } finally { spoolLock = false; fxBusy = false; d.classList.remove('fx-wind', 'fx-out', 'fx-in', 'fx-side-flip'); }
+    };
+    $('cassAnimToggle').checked = cassAnim; $('cassFlipSideToggle').checked = cassFlipSide;
+    const paintCassStyleUI = () => { $('cassStyleRow').style.opacity = cassAnim ? 1 : .45; $('cassStyleVal').textContent = CASS_STYLES[cassStyle]; document.querySelectorAll('#cassStylePills .room-pill').forEach((b) => b.classList.toggle('active', b.dataset.fx === cassStyle)); };
+    $('cassAnimToggle').onchange = (e) => { cassAnim = e.target.checked; localStorage.setItem('vp_cass_anim', cassAnim ? '1' : '0'); paintCassStyleUI(); drawInk(); };
+    $('cassFlipSideToggle').onchange = (e) => { cassFlipSide = e.target.checked; localStorage.setItem('vp_cass_flip_side', cassFlipSide ? '1' : '0'); showToast(cassFlipSide ? 'Переворот стороны включён' : 'Переворот стороны выключен'); };
+    document.querySelectorAll('#cassStylePills .room-pill').forEach((b) => b.onclick = () => { cassStyle = b.dataset.fx; localStorage.setItem('vp_cass_style', cassStyle); paintCassStyleUI(); showToast('Смена трека: ' + CASS_STYLES[cassStyle]); });
+    paintCassStyleUI();
+
+    (async () => {
+      await loadAllTracks(); renderLibrary(); paintMode();
+      setCassetteLabel({ title: 'Pink Ocean (Lo-Fi)', artist: 'VinylPod Demo Synth' });
+      updateCrackle(); applyGraph(); refreshMarquees(); syncMediaSession();
+    })();
+  </script>
+</body>
+</html>
