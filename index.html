@@ -25,7 +25,15 @@
     html, body, .player-shell {
       margin: 0; height: 100%; min-height: 100dvh; max-height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
-      background: #16161a; color: var(--text-main); overflow: hidden;
+      background: var(--c3); color: var(--text-main); overflow: hidden;
+    }
+    .bottom-bar-fill {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: calc(var(--safe-bottom) + 8px);
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.12), var(--c3));
+      z-index: 20;
+      pointer-events: none;
     }
     .player-shell { position: relative; width: 100%; display: flex; justify-content: center; isolation: isolate; }
     .live-bg { position: absolute; inset: -26%; z-index: 0; pointer-events: none; filter: saturate(1.5) contrast(1.08); transition: opacity 0.35s ease; }
@@ -358,6 +366,7 @@
   </style>
 </head>
 <body>
+  <div class="bottom-bar-fill" aria-hidden="true"></div>
   <div class="player-shell glass-ui" id="playerShell">
     <div class="live-bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
     <div class="live-pulse-layer"></div>
@@ -633,39 +642,31 @@
           </div>
           <button type="button" class="vp-chip-btn" id="vpCheckUpdateBtn">Проверить</button>
         </div>
-
         <div class="setting-row" style="margin:0;padding:8px 10px;">
           <span>Автообновление</span>
           <label class="switch"><input type="checkbox" id="vpAutoUpdateToggle" checked /><span class="slider green"></span></label>
         </div>
-
         <div class="setting-row" style="margin:0;padding:8px 10px;">
           <span>Бета-обновления</span>
           <label class="switch"><input type="checkbox" id="vpBetaUpdateToggle" checked /><span class="slider"></span></label>
         </div>
-
         <div class="vp-changelog-box">
           <div style="font-size:12px;font-weight:700;opacity:.85;">Что нового</div>
           <ul id="vpChangelogList"></ul>
         </div>
-
         <button type="button" class="vp-history-btn" id="vpOpenHistoryBtn">
           <span>Прошлые версии</span>
           <span aria-hidden="true">›</span>
         </button>
-
         <button type="button" class="vp-confirm-btn" id="vpConfirmInstallBtn" style="display:none;" disabled>
           Подтвердить обновление ПО
         </button>
-
         <div class="vp-install-box" id="vpInstallBox" aria-live="polite">
           <div class="vp-install-top">
             <span id="vpInstallStage">Подготовка пакета...</span>
             <span id="vpInstallPct">0%</span>
           </div>
-          <div class="vp-install-bar">
-            <div class="vp-install-fill" id="vpInstallFill"></div>
-          </div>
+          <div class="vp-install-bar"><div class="vp-install-fill" id="vpInstallFill"></div></div>
           <div class="vp-installed-pill" id="vpInstalledPill">
             <span class="vp-check-circle" aria-hidden="true">
               <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
@@ -681,10 +682,7 @@
       <div class="vp-faq-section">
         <details><summary>Как выделить несколько треков?</summary><p>Удерживайте любой трек в Библиотеке — откроется панель выбора, «Выделить все», «Удалить» и «Удалить все».</p></details>
         <details><summary>Работает ли предпросмотр без MP3?</summary><p>Да, встроенный демо-синтезатор запускается автоматически при нажатии Play.</p></details>
-        <details><summary>Сохранится ли музыка при обновлении?</summary><p>Да, треки и обложки лежат в локальной базе IndexedDB браузера и не удаляются при обновлении кэша приложения (главное — не очищать «Данные сайта»).</p></details>
-        <details><summary>Почему не слышен треск винила?</summary><p>Проверьте, что включён тумблер «Треск винила», ползунок не на 0%, а сам трек играет (на iOS при паузе или в тихом режиме звук может глушиться).</p></details>
-        <details><summary>Зачем нужна кнопка «Офлайн: кэш»?</summary><p>Она переводит приложение в строгий офлайн-режим: оболочка и ресурсы отдаются только из локального кэша. Перед установкой обновления её лучше временно выключить.</p></details>
-        <details><summary>Как включить переворот кассеты (SIDE A/B)?</summary><p>Переключите интерфейс на «Кассета» и включите тумблер «Переворот кассеты (SIDE A/B)» в настройках. При смене стороны кассета плавно перевернётся в 3D.</p></details>
+        <details><summary>Сохранится ли музыка при обновлении?</summary><p>Да, треки и обложки лежат в локальной базе IndexedDB браузера и не удаляются при обновлении кэша приложения.</p></details>
         <div class="vp-social-grid">
           <button type="button" class="vp-social-btn" id="vpTgBtn">Telegram @egor23u</button>
           <button type="button" class="vp-social-btn" id="vpThBtn">Threads @egor1999u</button>
@@ -793,12 +791,7 @@
     const ENVELOPE_FPS = 20;
 
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-    const showToast = (msg) => {
-      const t = $('vpToast');
-      t.textContent = msg; t.classList.add('on');
-      clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2200);
-    };
+    const showToast = (msg) => { const t = $('vpToast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2200); };
 
     const makeDefaultCover = (title, artist) => {
       const txt = encodeURIComponent(`${artist || 'VP'} • ${title || 'Track'}`.slice(0, 24));
@@ -896,8 +889,7 @@
     };
 
     async function buildEnergyEnvelope(blob) {
-      const token = ++envToken;
-      currentEnvelope = null;
+      const token = ++envToken; currentEnvelope = null;
       try {
         if (!blob || blob.size > 12 * 1024 * 1024) return;
         const arr = await blob.arrayBuffer(), Ctx = window.AudioContext || window.webkitAudioContext, tc = new Ctx();
@@ -961,10 +953,7 @@
         cfD = [audioCtx.createGain(), audioCtx.createGain()]; cfX = [audioCtx.createGain(), audioCtx.createGain()];
         const cfLp = [audioCtx.createBiquadFilter(), audioCtx.createBiquadFilter()];
         cfLp.forEach((f) => { f.type = 'lowpass'; f.frequency.value = 700; });
-        for (let c = 0; c < 2; c++) {
-          cfSplit.connect(cfD[c], c); cfD[c].connect(cfMerge, 0, c);
-          cfSplit.connect(cfLp[c], c); cfLp[c].connect(cfX[c]); cfX[c].connect(cfMerge, 0, 1 - c);
-        }
+        for (let c = 0; c < 2; c++) { cfSplit.connect(cfD[c], c); cfD[c].connect(cfMerge, 0, c); cfSplit.connect(cfLp[c], c); cfLp[c].connect(cfX[c]); cfX[c].connect(cfMerge, 0, 1 - c); }
         revNode = audioCtx.createConvolver(); revNode.buffer = makeIR(revRoom); revWet = audioCtx.createGain(); revDry = audioCtx.createGain();
         delNode = audioCtx.createDelay(1); delFb = audioCtx.createGain(); delWet = audioCtx.createGain();
         masterOut = audioCtx.createGain();
@@ -1001,16 +990,9 @@
       if (on && isPlaying && !document.hidden) {
         ensureCtx();
         if (!crackleNode) {
-          const sr = audioCtx.sampleRate;
-          const buf = audioCtx.createBuffer(1, sr * 3, sr);
-          const d = buf.getChannelData(0);
+          const sr = audioCtx.sampleRate, buf = audioCtx.createBuffer(1, sr * 3, sr), d = buf.getChannelData(0);
           let lp = 0;
-          for (let i = 0; i < d.length; i++) {
-            const white = Math.random() * 2 - 1;
-            lp = lp * 0.92 + white * 0.08;
-            const pop = Math.random() > 0.9965 ? (Math.random() * 2 - 1) * 0.95 : 0;
-            d[i] = lp * 0.08 + pop;
-          }
+          for (let i = 0; i < d.length; i++) { const white = Math.random() * 2 - 1; lp = lp * 0.92 + white * 0.08; const pop = Math.random() > 0.9965 ? (Math.random() * 2 - 1) * 0.95 : 0; d[i] = lp * 0.08 + pop; }
           crackleNode = audioCtx.createBufferSource(); crackleNode.buffer = buf; crackleNode.loop = true;
           crackleGain = audioCtx.createGain(); crackleNode.connect(crackleGain); crackleGain.connect(audioCtx.destination); crackleNode.start();
         }
@@ -1019,7 +1001,10 @@
     };
     $('crackleSlider').oninput = (e) => { crackleLevel = +e.target.value; localStorage.setItem('vp_crackle_level', String(crackleLevel)); applyCrackleGain(); $('crackleVal').textContent = `${crackleLevel}%`; };
     $('crackleToggle').onchange = updateCrackle;
-    document.addEventListener('visibilitychange', updateCrackle);
+    document.addEventListener('visibilitychange', () => {
+      updateCrackle();
+      if (!document.hidden && isPlaying && audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    });
 
     const eqGrid = $('eqBandsGrid'), eqSel = $('eqPresetSelect'), eqSliders = [], eqLabels = [];
     const fmtDb = (v) => (v > 0 ? '+' : '') + Number(v).toFixed(1);
@@ -1106,14 +1091,15 @@
       navigator.mediaSession.setActionHandler('pause', () => { if (isPlaying) togglePlay(); });
       navigator.mediaSession.setActionHandler('previoustrack', () => prevTrack());
       navigator.mediaSession.setActionHandler('nexttrack', () => nextTrack('next'));
+      navigator.mediaSession.setActionHandler('seekbackward', () => { if (audioEl.duration) audioEl.currentTime = Math.max(0, audioEl.currentTime - 10); });
+      navigator.mediaSession.setActionHandler('seekforward', () => { if (audioEl.duration) audioEl.currentTime = Math.min(audioEl.duration, audioEl.currentTime + 10); });
     }
 
     const setPlayUI = (p) => {
       isPlaying = p; playerShell.classList.toggle('is-playing', p); vinylDisc.classList.toggle('playing', p); cassetteDeck.classList.toggle('playing', p); tonearmArm.classList.toggle('active', p);
       const svg = p ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
       $('playIcon').innerHTML = svg; $('deckPlayIcon').innerHTML = svg;
-      updateCrackle();
-      syncMediaSession();
+      updateCrackle(); syncMediaSession();
     };
 
     const togglePlay = () => {
@@ -1135,10 +1121,9 @@
       if (extra > 4) { inner.style.setProperty('--marquee-shift', `${extra + 12}px`); inner.style.setProperty('--marquee-dur', `${Math.max(7, Math.min(18, (extra + 12) / 28 + 5)).toFixed(1)}s`); void inner.offsetWidth; inner.classList.add('marquee-active'); }
     };
     const refreshMarquees = () => requestAnimationFrame(() => { checkMarquee('trackTitle', 'vpMarquee_title'); checkMarquee('trackArtist', 'vpMarquee_artist'); });
-
     const flipCassetteSide = () => { cassetteSide = cassetteSide === 'A' ? 'B' : 'A'; $('cassetteSideTag').textContent = `SIDE ${cassetteSide}`; };
 
-    const playTrackAt = async (idx, dir = 'next') => {
+    const playTrackAt = async (idx, dir = 'next', resumeTime = 0, autoPlay = true) => {
       if (!tracks.length) return;
       stopDemoSynth();
       currentIdx = (idx + tracks.length) % tracks.length; const t = tracks[currentIdx];
@@ -1156,8 +1141,11 @@
         if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
         currentBlobUrl = URL.createObjectURL(b); audioEl.src = currentBlobUrl;
         applyGraph();
-        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-        audioEl.play().then(() => setPlayUI(true)).catch(() => setPlayUI(false));
+        if (resumeTime > 0) audioEl.addEventListener('loadedmetadata', () => { audioEl.currentTime = Math.min(resumeTime, audioEl.duration || resumeTime); }, { once: true });
+        if (autoPlay) {
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          audioEl.play().then(() => setPlayUI(true)).catch(() => setPlayUI(false));
+        }
         buildEnergyEnvelope(b);
       };
       renderLibrary();
@@ -1165,11 +1153,7 @@
     const nextTrack = (dir = 'next') => { if (!tracks.length) { cassFx('next', flipCassetteSide); showToast('Следующий (демо)'); return; } if (shuffleOn && tracks.length > 1) { let r = currentIdx; while (r === currentIdx) r = Math.floor(Math.random() * tracks.length); playTrackAt(r, dir); } else playTrackAt(currentIdx + 1, dir); };
     const prevTrack = () => { if (!tracks.length) { cassFx('prev', flipCassetteSide); showToast('Предыдущий (демо)'); return; } if (audioEl.currentTime > 3) { audioEl.currentTime = 0; return; } playTrackAt(currentIdx - 1, 'prev'); };
 
-    const syncRS = () => {
-      ['repeatBtn', 'deckRepeatBtn'].forEach((id) => $(id).classList.toggle('active', repeatOne));
-      ['shuffleBtn', 'deckShuffleBtn'].forEach((id) => $(id).classList.toggle('active', shuffleOn));
-      audioEl.loop = repeatOne;
-    };
+    const syncRS = () => { ['repeatBtn', 'deckRepeatBtn'].forEach((id) => $(id).classList.toggle('active', repeatOne)); ['shuffleBtn', 'deckShuffleBtn'].forEach((id) => $(id).classList.toggle('active', shuffleOn)); audioEl.loop = repeatOne; };
     ['repeatBtn', 'deckRepeatBtn'].forEach((id) => $(id).onclick = () => { repeatOne = !repeatOne; syncRS(); showToast(repeatOne ? 'Повтор включён' : 'Повтор выключен'); });
     ['shuffleBtn', 'deckShuffleBtn'].forEach((id) => $(id).onclick = () => { shuffleOn = !shuffleOn; syncRS(); showToast(shuffleOn ? 'Перемешивание включено' : 'Перемешивание выключено'); });
 
@@ -1201,13 +1185,10 @@
     const groupKey = (t) => activeTab === 'artists' ? (t.artist || 'Неизвестный') : activeTab === 'albums' ? (t.album || 'Синглы') : (t.genre || 'Electronic');
     const renderLibrary = () => {
       const list = $('trackList'), q = ($('libSearchInput').value || '').trim().toLowerCase();
-      $('selectBar').classList.toggle('open', selectMode);
-      $('selectCount').textContent = `Выбрано: ${selectedIds.size}`;
-      $('libraryTitle').textContent = tracks.length ? `Библиотека (${tracks.length})` : 'Библиотека';
-      list.innerHTML = '';
+      $('selectBar').classList.toggle('open', selectMode); $('selectCount').textContent = `Выбрано: ${selectedIds.size}`;
+      $('libraryTitle').textContent = tracks.length ? `Библиотека (${tracks.length})` : 'Библиотека'; list.innerHTML = '';
       if (activeTab !== 'tracks' && activeTab !== 'favorites' && !activeFilter) {
-        const map = new Map();
-        tracks.forEach((t) => { const k = groupKey(t); map.set(k, (map.get(k) || 0) + 1); });
+        const map = new Map(); tracks.forEach((t) => { const k = groupKey(t); map.set(k, (map.get(k) || 0) + 1); });
         [...map.entries()].forEach(([n, c]) => { const r = document.createElement('div'); r.className = 'track-item'; r.innerHTML = `<div class="track-item-info"><div class="track-item-title">${esc(n)}</div><div class="track-item-artist">${c} треков</div></div>`; r.onclick = () => { activeFilter = n; renderLibrary(); }; list.appendChild(r); });
         return;
       }
@@ -1249,16 +1230,12 @@
       const db = await openDB();
       for (let i = 0; i < list.length; i++) {
         if (cancelImport) break;
-        $('importText').textContent = `Импорт: ${i + 1} / ${list.length}`;
-        $('importFill').style.width = `${Math.round(((i + 1) / list.length) * 100)}%`;
-        const parsed = await parseID3Full(list[i]);
-        const meta = { ...parsed, fileName: list[i].name, liked: false };
+        $('importText').textContent = `Импорт: ${i + 1} / ${list.length}`; $('importFill').style.width = `${Math.round(((i + 1) / list.length) * 100)}%`;
+        const parsed = await parseID3Full(list[i]); const meta = { ...parsed, fileName: list[i].name, liked: false };
         await new Promise((r) => {
-          const tx = db.transaction(['meta', 'blobs'], 'readwrite');
-          const q = tx.objectStore('meta').add(meta);
+          const tx = db.transaction(['meta', 'blobs'], 'readwrite'); const q = tx.objectStore('meta').add(meta);
           q.onsuccess = (e) => { meta.id = e.target.result; tx.objectStore('blobs').put({ id: meta.id, blob: list[i] }); };
-          tx.oncomplete = () => { tracks.unshift(meta); if (currentIdx >= 0) currentIdx++; r(); };
-          tx.onerror = tx.onabort = () => { showToast('Ошибка записи: ' + list[i].name); r(); };
+          tx.oncomplete = () => { tracks.unshift(meta); if (currentIdx >= 0) currentIdx++; r(); }; tx.onerror = tx.onabort = () => r();
         });
       }
       isImporting = false; $('importBox').classList.remove('active'); renderLibrary(); showToast('Импорт завершён');
@@ -1266,8 +1243,7 @@
     $('stopImportBtn').onclick = () => { cancelImport = true; };
     $('uploadTrigger').onclick = () => { const i = $('fileInput'); i.value = ''; i.click(); };
     $('folderTrigger').onclick = () => { const i = $('folderInput'); i.value = ''; i.click(); };
-    $('fileInput').onchange = (e) => importAudio(e.target.files);
-    $('folderInput').onchange = (e) => importAudio(e.target.files);
+    $('fileInput').onchange = (e) => importAudio(e.target.files); $('folderInput').onchange = (e) => importAudio(e.target.files);
 
     let edgeX = 0, edgeSide = '';
     document.addEventListener('touchstart', (e) => { const x = e.touches[0].clientX, w = window.innerWidth; if (x <= 28) { edgeX = x; edgeSide = 'left'; $('swipeHintLeft').classList.add('show'); } else if (x >= w - 28) { edgeX = x; edgeSide = 'right'; $('swipeHintRight').classList.add('show'); } else edgeSide = ''; }, { passive: true });
@@ -1279,8 +1255,7 @@
     pickerEl.oninput = (e) => { manualColor = e.target.value; autoColor = false; $('autoColorToggle').checked = false; localStorage.setItem('vp_autocolor', '0'); localStorage.setItem('vp_color', manualColor); refreshColors(); };
     $('autoColorToggle').checked = autoColor;
     $('autoColorToggle').onchange = (e) => { autoColor = e.target.checked; localStorage.setItem('vp_autocolor', autoColor ? '1' : '0'); refreshColors(); };
-    $('glassToggle').checked = glassEnabled;
-    playerShell.classList.toggle('glass-ui', glassEnabled);
+    $('glassToggle').checked = glassEnabled; playerShell.classList.toggle('glass-ui', glassEnabled);
     $('glassToggle').onchange = (e) => { glassEnabled = e.target.checked; localStorage.setItem('vp_glass', glassEnabled ? '1' : '0'); playerShell.classList.toggle('glass-ui', glassEnabled); };
     $('blurToggle').onchange = (e) => playerShell.classList.toggle('no-blur', !e.target.checked);
     $('armToggle').onchange = (e) => $('tonearmWrap').classList.toggle('hidden', !e.target.checked);
@@ -1294,23 +1269,16 @@
     $('openLibraryTop').onclick = () => { closeDrawers(); drawers[1].classList.add('open'); backdrop.classList.add('open'); renderLibrary(); };
     $('openSettingsTop').onclick = () => { closeDrawers(); drawers[2].classList.add('open'); backdrop.classList.add('open'); };
     ['closeEqBtn', 'closeLibraryBtn', 'closeSettingsBtn'].forEach((id) => $(id).onclick = closeDrawers); backdrop.onclick = closeDrawers;
-    $('openOfflineInfoBtn').onclick = () => $('offlineInfoModal').classList.add('open');
-    $('closeOfflineInfoBtn').onclick = () => $('offlineInfoModal').classList.remove('open');
+    $('openOfflineInfoBtn').onclick = () => $('offlineInfoModal').classList.add('open'); $('closeOfflineInfoBtn').onclick = () => $('offlineInfoModal').classList.remove('open');
 
     const wnModal = $('vpWhatsNewModal');
     const closeWn = () => { localStorage.setItem(SEEN_KEY, '1.2.6'); wnModal.classList.remove('open'); };
-    $('vpWnCloseBtn').onclick = $('vpWnCloseX').onclick = closeWn;
-    $('vpWnReopenBtn').onclick = () => wnModal.classList.add('open');
+    $('vpWnCloseBtn').onclick = $('vpWnCloseX').onclick = closeWn; $('vpWnReopenBtn').onclick = () => wnModal.classList.add('open');
 
-    const paintMode = () => {
-      setTimeout(() => refitCassette(), 0);
-      playerShell.classList.toggle('mode-cassette', playerMode === 'cassette');
-      document.querySelectorAll('.mode-opt[data-mode]').forEach((x) => x.classList.toggle('active', x.dataset.mode === playerMode));
-    };
+    const paintMode = () => { setTimeout(() => refitCassette(), 0); playerShell.classList.toggle('mode-cassette', playerMode === 'cassette'); document.querySelectorAll('.mode-opt[data-mode]').forEach((x) => x.classList.toggle('active', x.dataset.mode === playerMode)); };
     document.querySelectorAll('.mode-opt[data-mode]').forEach((b) => b.onclick = () => { playerMode = b.dataset.mode; localStorage.setItem('vp_mode', playerMode); paintMode(); refreshMarquees(); });
     $('playBtn').onclick = $('deckPlayBtn').onclick = vinylDisc.onclick = cassetteDeck.onclick = togglePlay;
-    $('nextBtn').onclick = $('deckNextBtn').onclick = () => nextTrack('next');
-    $('prevBtn').onclick = $('deckPrevBtn').onclick = prevTrack;
+    $('nextBtn').onclick = $('deckNextBtn').onclick = () => nextTrack('next'); $('prevBtn').onclick = $('deckPrevBtn').onclick = prevTrack;
     audioEl.onended = () => { if (!repeatOne) nextTrack('next'); };
     audioEl.onpause = () => { if (!usingDemoSynth && !audioEl.ended) setPlayUI(false); };
     audioEl.onplay = () => { if (!usingDemoSynth) setPlayUI(true); };
@@ -1322,297 +1290,144 @@
     $('vpTgBtn').onclick = () => window.open('https://t.me/egor23u', '_blank', 'noopener,noreferrer');
     $('vpThBtn').onclick = () => window.open('https://www.threads.net/@egor1999u', '_blank', 'noopener,noreferrer');
 
-    const offBtn = $('offlineModeBtn');
-    let strictOff = localStorage.getItem('vp_strict_offline') === '1';
+    const offBtn = $('offlineModeBtn'); let strictOff = localStorage.getItem('vp_strict_offline') === '1';
     const paintOff = () => { offBtn.classList.toggle('strict-on', strictOff); $('offlineBtnText').textContent = strictOff ? 'Офлайн: кэш' : 'Офлайн'; };
-    const sendStrict = () => {
-      if (!('serviceWorker' in navigator)) return;
-      navigator.serviceWorker.ready.then((r) => (navigator.serviceWorker.controller || r.active)?.postMessage({ type: 'SET_STRICT_OFFLINE', enabled: strictOff })).catch(() => {});
-    };
+    const sendStrict = () => { if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then((r) => (navigator.serviceWorker.controller || r.active)?.postMessage({ type: 'SET_STRICT_OFFLINE', enabled: strictOff })).catch(() => {}); };
     offBtn.onclick = () => { strictOff = !strictOff; localStorage.setItem('vp_strict_offline', strictOff ? '1' : '0'); sendStrict(); paintOff(); };
     paintOff();
 
     let vpManifest = null, vpPendingVersion = '', vpWaitingWorker = null, vpInstalling = false;
     const isAutoUpdateEnabled = () => localStorage.getItem(AUTO_KEY) !== '0';
-    const parseSemver = (v = '') => {
-      const clean = String(v).trim().replace(/^v/i, '');
-      const [core, pre = ''] = clean.split('-');
-      const p = core.split('.').map((n) => parseInt(n, 10) || 0);
-      return { major: p[0] || 0, minor: p[1] || 0, patch: p[2] || 0, isPre: Boolean(pre), pre };
-    };
-    const isNewerVersion = (remote, local) => {
-      const a = parseSemver(remote), b = parseSemver(local);
-      if (a.major !== b.major) return a.major > b.major;
-      if (a.minor !== b.minor) return a.minor > b.minor;
-      if (a.patch !== b.patch) return a.patch > b.patch;
-      if (!a.isPre && b.isPre) return true;
-      if (a.isPre && !b.isPre) return false;
-      return a.pre.localeCompare(b.pre) > 0;
-    };
-    const fmtDate = (raw) => {
-      if (!raw) return '—';
-      const d = new Date(String(raw).replace(' ', 'T'));
-      return Number.isNaN(d.getTime()) ? raw : d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    };
-    const setSettingsBadge = (count) => {
-      const btn = $('openSettingsTop'); if (!btn) return;
-      let badge = btn.querySelector('.vp-badge');
-      if (count > 0) {
-        if (!badge) { badge = document.createElement('span'); badge.className = 'vp-badge'; btn.appendChild(badge); }
-        badge.textContent = String(count);
-      } else if (badge) badge.remove();
-    };
-    const openCheckModal = (title, text, canInstall) => {
-      $('vpCheckModalTitle').textContent = title;
-      $('vpCheckModalText').textContent = text;
-      $('vpCheckInstallBtn').style.display = canInstall ? '' : 'none';
-      $('vpCheckModal').classList.add('open');
-    };
+    const parseSemver = (v = '') => { const clean = String(v).trim().replace(/^v/i, ''); const [core, pre = ''] = clean.split('-'); const p = core.split('.').map((n) => parseInt(n, 10) || 0); return { major: p[0] || 0, minor: p[1] || 0, patch: p[2] || 0, isPre: Boolean(pre), pre }; };
+    const isNewerVersion = (remote, local) => { const a = parseSemver(remote), b = parseSemver(local); if (a.major !== b.major) return a.major > b.major; if (a.minor !== b.minor) return a.minor > b.minor; if (a.patch !== b.patch) return a.patch > b.patch; if (!a.isPre && b.isPre) return true; if (a.isPre && !b.isPre) return false; return a.pre.localeCompare(b.pre) > 0; };
+    const fmtDate = (raw) => { if (!raw) return '—'; const d = new Date(String(raw).replace(' ', 'T')); return Number.isNaN(d.getTime()) ? raw : d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+    const setSettingsBadge = (count) => { const btn = $('openSettingsTop'); if (!btn) return; let badge = btn.querySelector('.vp-badge'); if (count > 0) { if (!badge) { badge = document.createElement('span'); badge.className = 'vp-badge'; btn.appendChild(badge); } badge.textContent = String(count); } else if (badge) badge.remove(); };
+    const openCheckModal = (title, text, canInstall) => { $('vpCheckModalTitle').textContent = title; $('vpCheckModalText').textContent = text; $('vpCheckInstallBtn').style.display = canInstall ? '' : 'none'; $('vpCheckModal').classList.add('open'); };
     const renderUpdateSection = (showModal = false) => {
-      const isBeta = Boolean($('vpBetaUpdateToggle')?.checked);
-      const ch = vpManifest?.[isBeta ? 'beta' : 'stable'] || vpManifest?.stable;
-      const ver = ch?.version || VP_VER;
-      $('vpUpdateMeta').textContent = `Версия ${ver} • Обновлено: ${fmtDate(ch?.updatedAt)}`;
+      const isBeta = Boolean($('vpBetaUpdateToggle')?.checked), ch = vpManifest?.[isBeta ? 'beta' : 'stable'] || vpManifest?.stable;
+      const ver = ch?.version || VP_VER; $('vpUpdateMeta').textContent = `Версия ${ver} • Обновлено: ${fmtDate(ch?.updatedAt)}`;
       const items = Array.isArray(ch?.changelog) ? ch.changelog : [];
       $('vpChangelogList').innerHTML = items.length ? items.map((x) => `<li>${esc(x)}</li>`).join('') : '<li>Список изменений не указан.</li>';
-
-      const newer = ch?.version ? isNewerVersion(ch.version, VP_VER) : false;
-      vpPendingVersion = newer ? ch.version : '';
+      const newer = ch?.version ? isNewerVersion(ch.version, VP_VER) : false; vpPendingVersion = newer ? ch.version : '';
       const canInstall = Boolean(vpWaitingWorker || newer);
-
-      let statusText = 'У вас новейшее ПО';
-      if (vpWaitingWorker) statusText = 'Готово к установке (ожидает перезапуск)';
-      else if (newer) statusText = `Доступно обновление ${isBeta ? 'Beta ' : ''}v${ch.version}`;
-
-      $('vpUpdateStatus').textContent = statusText;
-      const confirmBtn = $('vpConfirmInstallBtn');
-      confirmBtn.style.display = canInstall ? '' : 'none';
-      confirmBtn.disabled = !canInstall;
+      $('vpUpdateStatus').textContent = vpWaitingWorker ? 'Готово к установке (ожидает перезапуск)' : (newer ? `Доступно обновление ${isBeta ? 'Beta ' : ''}v${ch.version}` : 'У вас новейшее ПО');
+      const confirmBtn = $('vpConfirmInstallBtn'); confirmBtn.style.display = canInstall ? '' : 'none'; confirmBtn.disabled = !canInstall;
       setSettingsBadge((newer ? 1 : 0) + (vpWaitingWorker ? 1 : 0));
-
-      if (showModal) {
-        openCheckModal(
-          canInstall ? 'Найдено обновление' : 'Проверка обновлений',
-          canInstall ? `${statusText} (${fmtDate(ch?.updatedAt)}).` : 'У вас новейшее ПО.',
-          canInstall
-        );
-      }
+      if (showModal) openCheckModal(canInstall ? 'Найдено обновление' : 'Проверка обновлений', canInstall ? `${$('vpUpdateStatus').textContent} (${fmtDate(ch?.updatedAt)}).` : 'У вас новейшее ПО.', canInstall);
     };
     const checkSoftwareUpdate = async (showModal = false) => {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 5000);
-      try {
-        const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal });
-        if (!res.ok) { if (showModal) openCheckModal('Проверка обновлений', 'Не удалось загрузить version.json.', false); return; }
-        vpManifest = await res.json();
-        renderUpdateSection(showModal);
-      } catch {
-        if (showModal) openCheckModal('Проверка обновлений', 'Нет сети — показано текущее состояние.', false);
-      } finally { clearTimeout(timer); }
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 5000);
+      try { const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal }); if (!res.ok) { if (showModal) openCheckModal('Проверка обновлений', 'Не удалось загрузить version.json.', false); return; } vpManifest = await res.json(); renderUpdateSection(showModal); }
+      catch { if (showModal) openCheckModal('Проверка обновлений', 'Нет сети — показано текущее состояние.', false); } finally { clearTimeout(timer); }
     };
-    const setInstallProgress = (pct, stage) => {
-      const c = Math.max(0, Math.min(100, Math.round(pct)));
-      $('vpInstallFill').style.width = `${c}%`;
-      $('vpInstallPct').textContent = `${c}%`;
-      if (stage) $('vpInstallStage').textContent = stage;
-    };
+    const setInstallProgress = (pct, stage) => { const c = Math.max(0, Math.min(100, Math.round(pct))); $('vpInstallFill').style.width = `${c}%`; $('vpInstallPct').textContent = `${c}%`; if (stage) $('vpInstallStage').textContent = stage; };
     const confirmSoftwareUpdate = async () => {
-      if (vpInstalling) return;
-      $('vpCheckModal').classList.remove('open');
-      vpInstalling = true;
-      const isBeta = Boolean($('vpBetaUpdateToggle')?.checked);
-      const channel = isBeta ? 'beta' : 'stable';
+      if (vpInstalling) return; $('vpCheckModal').classList.remove('open'); vpInstalling = true;
+      const isBeta = Boolean($('vpBetaUpdateToggle')?.checked), channel = isBeta ? 'beta' : 'stable';
       const btn = $('vpConfirmInstallBtn'), box = $('vpInstallBox'), pill = $('vpInstalledPill');
       btn.disabled = true; pill.classList.remove('show'); box.classList.add('open');
-      try {
-        sessionStorage.setItem('vp_resume_state', JSON.stringify({
-          trackId: tracks[currentIdx]?.id ?? null,
-          time: audioEl.currentTime || 0,
-          wasPlaying: isPlaying && !usingDemoSynth,
-          channel, at: Date.now()
-        }));
-      } catch {}
-      const steps = [
-        [18, 'Проверка манифеста...'],
-        [46, channel === 'beta' ? 'Загрузка бета-сборки...' : 'Загрузка пакета обновления...'],
-        [78, 'Обновление кэша оболочки...'],
-        [96, 'Финализация установки...']
-      ];
-      for (const [pct, label] of steps) { setInstallProgress(pct, label); await new Promise((r) => setTimeout(r, 240)); }
+      try { sessionStorage.setItem('vp_resume_state', JSON.stringify({ trackId: tracks[currentIdx]?.id ?? null, time: audioEl.currentTime || 0, wasPlaying: isPlaying && !usingDemoSynth, channel, at: Date.now() })); } catch {}
+      for (const [pct, label] of [[18, 'Проверка манифеста...'], [46, channel === 'beta' ? 'Загрузка бета-сборки...' : 'Загрузка пакета обновления...'], [78, 'Обновление кэша оболочки...'], [96, 'Финализация установки...']]) { setInstallProgress(pct, label); await new Promise((r) => setTimeout(r, 240)); }
       let controllerChanged = false;
       if ('serviceWorker' in navigator) {
-        const reg = await navigator.serviceWorker.getRegistration().catch(() => null);
-        const worker = vpWaitingWorker || reg?.waiting;
+        const reg = await navigator.serviceWorker.getRegistration().catch(() => null), worker = vpWaitingWorker || reg?.waiting;
         if (worker) {
           controllerChanged = await new Promise((resolve) => {
             const t = setTimeout(() => resolve(false), 1800);
-            navigator.serviceWorker.addEventListener('controllerchange', () => {
-              clearTimeout(t);
-              sessionStorage.setItem(RELOAD_GUARD_KEY, worker.scriptURL || '');
-              resolve(true);
-            }, { once: true });
+            navigator.serviceWorker.addEventListener('controllerchange', () => { clearTimeout(t); sessionStorage.setItem(RELOAD_GUARD_KEY, worker.scriptURL || ''); resolve(true); }, { once: true });
             worker.postMessage({ type: 'SKIP_WAITING' });
           });
-          vpWaitingWorker = null;
-          reg?.update?.().catch(() => {});
+          vpWaitingWorker = null; reg?.update?.().catch(() => {});
         }
       }
-      setInstallProgress(100, 'Готово');
-      $('vpInstalledText').textContent = vpPendingVersion ? `Успешно установлено (${channel === 'beta' ? 'Beta ' : ''}v${vpPendingVersion})` : 'Успешно установлено';
-      requestAnimationFrame(() => pill.classList.add('show'));
-      await new Promise((r) => setTimeout(r, 950));
-      if (controllerChanged) window.location.reload();
-      else { vpInstalling = false; renderUpdateSection(false); }
+      setInstallProgress(100, 'Готово'); $('vpInstalledText').textContent = vpPendingVersion ? `Успешно установлено (${channel === 'beta' ? 'Beta ' : ''}v${vpPendingVersion})` : 'Успешно установлено';
+      requestAnimationFrame(() => pill.classList.add('show')); await new Promise((r) => setTimeout(r, 950));
+      if (controllerChanged) window.location.reload(); else { vpInstalling = false; renderUpdateSection(false); }
     };
 
     const betaToggle = $('vpBetaUpdateToggle'), autoToggle = $('vpAutoUpdateToggle');
-    const savedBeta = localStorage.getItem('vp_beta_updates_enabled');
-    if (savedBeta !== null) betaToggle.checked = savedBeta === '1';
-    autoToggle.checked = isAutoUpdateEnabled();
+    const savedBeta = localStorage.getItem('vp_beta_updates_enabled'); if (savedBeta !== null) betaToggle.checked = savedBeta === '1'; autoToggle.checked = isAutoUpdateEnabled();
     betaToggle.onchange = () => { localStorage.setItem('vp_beta_updates_enabled', betaToggle.checked ? '1' : '0'); renderUpdateSection(false); };
     autoToggle.onchange = () => { localStorage.setItem(AUTO_KEY, autoToggle.checked ? '1' : '0'); };
-    $('vpCheckUpdateBtn').onclick = () => checkSoftwareUpdate(true);
-    $('vpCloseCheckBtn').onclick = $('vpCheckOkBtn').onclick = () => $('vpCheckModal').classList.remove('open');
-    $('vpCheckInstallBtn').onclick = confirmSoftwareUpdate;
-    $('vpConfirmInstallBtn').onclick = confirmSoftwareUpdate;
-    $('vpOpenHistoryBtn').onclick = () => {
-      const list = $('vpHistoryList'), hist = Array.isArray(vpManifest?.history) ? vpManifest.history : [];
-      list.innerHTML = hist.length
-        ? hist.map((r) => `<div class="vp-history-card"><div class="vp-history-top"><strong>v${esc(r.version)}${r.channel ? ` · ${esc(r.channel)}` : ''}</strong><span>${esc(fmtDate(r.updatedAt))}</span></div><ul>${(r.changelog || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')
-        : '<div class="vp-update-sub">История прошлых версий пока пуста.</div>';
-      $('vpHistoryModal').classList.add('open');
-    };
+    $('vpCheckUpdateBtn').onclick = () => checkSoftwareUpdate(true); $('vpCloseCheckBtn').onclick = $('vpCheckOkBtn').onclick = () => $('vpCheckModal').classList.remove('open');
+    $('vpCheckInstallBtn').onclick = $('vpConfirmInstallBtn').onclick = confirmSoftwareUpdate;
+    $('vpOpenHistoryBtn').onclick = () => { const list = $('vpHistoryList'), hist = Array.isArray(vpManifest?.history) ? vpManifest.history : []; list.innerHTML = hist.length ? hist.map((r) => `<div class="vp-history-card"><div class="vp-history-top"><strong>v${esc(r.version)}${r.channel ? ` · ${esc(r.channel)}` : ''}</strong><span>${esc(fmtDate(r.updatedAt))}</span></div><ul>${(r.changelog || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('') : '<div class="vp-update-sub">История прошлых версий пока пуста.</div>'; $('vpHistoryModal').classList.add('open'); };
     $('vpCloseHistoryBtn').onclick = () => $('vpHistoryModal').classList.remove('open');
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        sendStrict();
-        const ctrlUrl = navigator.serviceWorker.controller?.scriptURL || '';
+        sendStrict(); const ctrlUrl = navigator.serviceWorker.controller?.scriptURL || '';
         if (ctrlUrl && sessionStorage.getItem(RELOAD_GUARD_KEY) === ctrlUrl) return;
         if (ctrlUrl) sessionStorage.setItem(RELOAD_GUARD_KEY, ctrlUrl);
-        vpWaitingWorker = null;
-        renderUpdateSection(false);
+        vpWaitingWorker = null; renderUpdateSection(false);
         if (localStorage.getItem(SEEN_KEY) !== '1.2.6') wnModal.classList.add('open');
       });
       window.addEventListener('load', () => {
         navigator.serviceWorker.register(`./sw.js?v=${VP_VER}`).then((reg) => {
-          sendStrict();
-          if (reg.waiting) { vpWaitingWorker = reg.waiting; renderUpdateSection(false); }
-          reg.addEventListener('updatefound', () => {
-            const nw = reg.installing;
-            if (!nw) return;
-            nw.addEventListener('statechange', () => {
-              if (nw.state === 'installed' && navigator.serviceWorker.controller) { vpWaitingWorker = nw; renderUpdateSection(false); }
-            });
-          });
+          sendStrict(); if (reg.waiting) { vpWaitingWorker = reg.waiting; renderUpdateSection(false); }
+          reg.addEventListener('updatefound', () => { const nw = reg.installing; if (!nw) return; nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) { vpWaitingWorker = nw; renderUpdateSection(false); } }); });
           if (isAutoUpdateEnabled()) reg.update().catch(() => {});
         }).catch(() => {});
       });
     }
 
-    let cassAnim = localStorage.getItem('vp_cass_anim') !== '0';
-    let cassFlipSide = localStorage.getItem('vp_cass_flip_side') !== '0';
-    let cassStyle = localStorage.getItem('vp_cass_style') || 'rewind';
+    let cassAnim = localStorage.getItem('vp_cass_anim') !== '0', cassFlipSide = localStorage.getItem('vp_cass_flip_side') !== '0', cassStyle = localStorage.getItem('vp_cass_style') || 'rewind';
     const CASS_STYLES = { rewind: 'Перемотка', flip: 'Переворот', eject: 'Вставка', slide: 'Сдвиг', fade: 'Растворение' };
     if (!CASS_STYLES[cassStyle]) cassStyle = 'rewind';
     let spoolLock = false, spoolP = 0, fxBusy = false, cassLabel = { title: '', artist: '' };
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const drawSpool = (p) => { $('spoolL').setAttribute('r', (125 - 58 * p).toFixed(1)); $('spoolR').setAttribute('r', (66 + 58 * p).toFixed(1)); };
     const setSpool = (p) => { if (spoolLock) return; spoolP = Math.max(0, Math.min(1, p)); drawSpool(spoolP); };
-    const tweenSpool = (from, to, ms) => new Promise((res) => {
-      const t0 = performance.now();
-      const step = (now) => { const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; drawSpool(from + (to - from) * e); k < 1 ? requestAnimationFrame(step) : res(); };
-      requestAnimationFrame(step);
-    });
+    const tweenSpool = (from, to, ms) => new Promise((res) => { const t0 = performance.now(); const step = (now) => { const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; drawSpool(from + (to - from) * e); k < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
     const drawInk = () => ['inkRect', 'inkRect2'].forEach((id) => { const r = $(id); r.classList.remove('drawing'); void r.getBoundingClientRect(); if (cassAnim) r.classList.add('drawing'); });
-
     const fitSvgText = (el, full, max, base, min, baseY, xPos) => {
-      const text = String(full || '').trim();
-      el.innerHTML = '';
-      el.setAttribute('y', baseY);
-      el.textContent = text;
-      let sz = base;
-      el.setAttribute('font-size', sz);
+      const text = String(full || '').trim(); el.innerHTML = ''; el.setAttribute('y', baseY); el.textContent = text;
+      let sz = base; el.setAttribute('font-size', sz);
       while (el.getComputedTextLength() > max && sz > min) { sz -= 2; el.setAttribute('font-size', sz); }
       if (el.getComputedTextLength() <= max) return;
-
-      const words = text.split(/\s+/);
-      let line1 = '', line2 = '';
-      if (words.length > 1) {
-        for (const w of words) {
-          const test = line1 ? `${line1} ${w}` : w;
-          el.textContent = test;
-          if (!line1 || el.getComputedTextLength() <= max) line1 = test;
-          else line2 = line2 ? `${line2} ${w}` : w;
-        }
-      } else {
-        const mid = Math.ceil(text.length / 2);
-        line1 = text.slice(0, mid); line2 = text.slice(mid);
-      }
-      const ns = 'http://www.w3.org/2000/svg';
-      const twoSize = Math.max(min - 2, Math.round(base * 0.62));
-      const lineGap = Math.round(twoSize * 1.15);
-      el.textContent = '';
-      el.setAttribute('font-size', twoSize);
+      const words = text.split(/\s+/); let line1 = '', line2 = '';
+      if (words.length > 1) { for (const w of words) { const test = line1 ? `${line1} ${w}` : w; el.textContent = test; if (!line1 || el.getComputedTextLength() <= max) line1 = test; else line2 = line2 ? `${line2} ${w}` : w; } }
+      else { const mid = Math.ceil(text.length / 2); line1 = text.slice(0, mid); line2 = text.slice(mid); }
+      const ns = 'http://www.w3.org/2000/svg', twoSize = Math.max(min - 2, Math.round(base * 0.62)), lineGap = Math.round(twoSize * 1.15);
+      el.textContent = ''; el.setAttribute('font-size', twoSize);
       const t1 = document.createElementNS(ns, 'tspan'); t1.setAttribute('x', xPos); t1.setAttribute('y', baseY - Math.round(lineGap * 0.45)); t1.textContent = line1;
       const t2 = document.createElementNS(ns, 'tspan'); t2.setAttribute('x', xPos); t2.setAttribute('dy', lineGap); t2.textContent = line2;
       el.appendChild(t1); el.appendChild(t2);
       while (t2.textContent.length > 3 && t2.getComputedTextLength() > max) t2.textContent = t2.textContent.slice(0, -2).trimEnd() + '…';
     };
-
-    const refitCassette = () => {
-      if (!$('cassetteStage').offsetParent) return;
-      fitSvgText($('cassTitle'), cassLabel.title, 440, 36, 20, 102, 128);
-      fitSvgText($('cassArtist'), cassLabel.artist, 516, 28, 16, 277, 66);
-    };
-    const setCassetteLabel = (t) => {
-      cassLabel = { title: t.title || '', artist: t.artist || '' };
-      $('cassTitle').style.opacity = ''; $('cassArtist').style.opacity = '';
-      refitCassette(); drawInk(); spoolP = 0; if (!spoolLock) drawSpool(0);
-    };
+    const refitCassette = () => { if (!$('cassetteStage').offsetParent) return; fitSvgText($('cassTitle'), cassLabel.title, 440, 36, 20, 102, 128); fitSvgText($('cassArtist'), cassLabel.artist, 516, 28, 16, 277, 66); };
+    const setCassetteLabel = (t) => { cassLabel = { title: t.title || '', artist: t.artist || '' }; $('cassTitle').style.opacity = ''; $('cassArtist').style.opacity = ''; refitCassette(); drawInk(); spoolP = 0; if (!spoolLock) drawSpool(0); };
     const cassFx = async (dir, swap) => {
-      const d = cassetteDeck;
-      if (!cassAnim || playerMode !== 'cassette' || fxBusy) { swap(); return; }
-      fxBusy = true;
+      const d = cassetteDeck; if (!cassAnim || playerMode !== 'cassette' || fxBusy) { swap(); return; } fxBusy = true;
       try {
-        if (cassFlipSide) {
-          d.classList.remove('fx-side-flip'); void d.offsetWidth; d.classList.add('fx-side-flip');
-          await wait(340); swap(); await wait(380); d.classList.remove('fx-side-flip'); return;
-        }
+        if (cassFlipSide) { d.classList.remove('fx-side-flip'); void d.offsetWidth; d.classList.add('fx-side-flip'); await wait(340); swap(); await wait(380); d.classList.remove('fx-side-flip'); return; }
         d.dataset.fx = cassStyle; d.dataset.dir = dir;
-        if (cassStyle === 'rewind') {
-          d.classList.add('fx-wind'); $('windTag').textContent = dir === 'prev' ? '◀◀' : '▶▶';
-          $('cassTitle').style.opacity = 0; $('cassArtist').style.opacity = 0; spoolLock = true;
-          await tweenSpool(spoolP, dir === 'prev' ? 0 : 1, 900); swap(); drawSpool(0); await wait(250);
-          spoolLock = false; d.classList.remove('fx-wind');
-        } else {
-          d.classList.add('fx-out'); await wait(460); swap();
-          d.style.transition = 'none'; d.classList.remove('fx-out'); d.classList.add('fx-in');
-          void d.offsetWidth; d.style.transition = ''; d.classList.remove('fx-in'); await wait(480);
-        }
+        if (cassStyle === 'rewind') { d.classList.add('fx-wind'); $('windTag').textContent = dir === 'prev' ? '◀◀' : '▶▶'; $('cassTitle').style.opacity = 0; $('cassArtist').style.opacity = 0; spoolLock = true; await tweenSpool(spoolP, dir === 'prev' ? 0 : 1, 900); swap(); drawSpool(0); await wait(250); spoolLock = false; d.classList.remove('fx-wind'); }
+        else { d.classList.add('fx-out'); await wait(460); swap(); d.style.transition = 'none'; d.classList.remove('fx-out'); d.classList.add('fx-in'); void d.offsetWidth; d.style.transition = ''; d.classList.remove('fx-in'); await wait(480); }
       } finally { spoolLock = false; fxBusy = false; d.classList.remove('fx-wind', 'fx-out', 'fx-in', 'fx-side-flip'); }
     };
-    $('cassAnimToggle').checked = cassAnim;
-    $('cassFlipSideToggle').checked = cassFlipSide;
-    const paintCassStyleUI = () => {
-      $('cassStyleRow').style.opacity = cassAnim ? 1 : .45;
-      $('cassStyleVal').textContent = CASS_STYLES[cassStyle];
-      document.querySelectorAll('#cassStylePills .room-pill').forEach((b) => b.classList.toggle('active', b.dataset.fx === cassStyle));
-    };
+    $('cassAnimToggle').checked = cassAnim; $('cassFlipSideToggle').checked = cassFlipSide;
+    const paintCassStyleUI = () => { $('cassStyleRow').style.opacity = cassAnim ? 1 : .45; $('cassStyleVal').textContent = CASS_STYLES[cassStyle]; document.querySelectorAll('#cassStylePills .room-pill').forEach((b) => b.classList.toggle('active', b.dataset.fx === cassStyle)); };
     $('cassAnimToggle').onchange = (e) => { cassAnim = e.target.checked; localStorage.setItem('vp_cass_anim', cassAnim ? '1' : '0'); paintCassStyleUI(); drawInk(); };
     $('cassFlipSideToggle').onchange = (e) => { cassFlipSide = e.target.checked; localStorage.setItem('vp_cass_flip_side', cassFlipSide ? '1' : '0'); showToast(cassFlipSide ? 'Переворот стороны включён' : 'Переворот стороны выключен'); };
     document.querySelectorAll('#cassStylePills .room-pill').forEach((b) => b.onclick = () => { cassStyle = b.dataset.fx; localStorage.setItem('vp_cass_style', cassStyle); paintCassStyleUI(); showToast('Смена трека: ' + CASS_STYLES[cassStyle]); });
     paintCassStyleUI();
 
     (async () => {
-      await loadAllTracks();
-      renderLibrary();
-      paintMode();
+      await loadAllTracks(); renderLibrary(); paintMode();
       setCassetteLabel({ title: 'Pink Ocean (Lo-Fi)', artist: 'VinylPod Demo Synth' });
-      updateCrackle();
-      applyGraph();
-      refreshMarquees();
-      syncMediaSession();
+      updateCrackle(); applyGraph(); refreshMarquees(); syncMediaSession();
+      try {
+        const raw = sessionStorage.getItem('vp_resume_state');
+        if (raw) {
+          sessionStorage.removeItem('vp_resume_state');
+          const st = JSON.parse(raw);
+          if (st?.trackId && Date.now() - st.at < 30000) {
+            const idx = tracks.findIndex((t) => t.id === st.trackId);
+            if (idx >= 0) playTrackAt(idx, 'next', st.time || 0, Boolean(st.wasPlaying));
+          }
+        }
+      } catch {}
       renderUpdateSection(false);
       if (isAutoUpdateEnabled()) checkSoftwareUpdate(false);
       if (localStorage.getItem(SEEN_KEY) !== '1.2.6') setTimeout(() => wnModal.classList.add('open'), 350);
