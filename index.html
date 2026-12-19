@@ -30,7 +30,7 @@
     }
     .bottom-bar-fill { display: none; }
     .player-shell {
-      position: fixed; inset: 0; width: 100%; height: auto; min-height: 0; max-height: none;
+      position: fixed; top: 0; left: 0; right: 0; bottom: -240px; width: 100%; height: auto; min-height: 0; max-height: none;
       display: flex; justify-content: center; isolation: isolate; overflow: hidden;
       background: var(--c3); color: var(--text-main);
     }
@@ -51,7 +51,7 @@
     @keyframes drift2 { 0% { transform: translate(0,0) scale(1.04); } 100% { transform: translate(-16%,-11%) scale(1.14); } }
     @keyframes drift3 { 0% { transform: translate(-8%,6%) scale(.96); } 100% { transform: translate(12%,-10%) scale(1.12); } }
 
-    .app { position: relative; z-index: 2; width: 100%; max-width: 440px; height: 100%; padding: calc(var(--safe-top) + 10px) 18px calc(var(--safe-bottom) + 18px); display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+    .app { position: relative; z-index: 2; width: 100%; max-width: 440px; height: calc(100% - 240px); padding: calc(var(--safe-top) + 10px) 18px calc(var(--safe-bottom) + 18px); display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
     .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; min-width: 0; }
     .top-bar h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; flex-shrink: 0; }
     .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; min-width: 0; }
