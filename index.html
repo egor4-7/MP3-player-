@@ -24,13 +24,13 @@
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; height: 100%;
+      margin: 0; height: var(--app-h, 100%);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
       background: var(--c3); color: var(--text-main); overflow: hidden;
     }
     .bottom-bar-fill { display: none; }
     .player-shell {
-      position: fixed; top: 0; left: 0; right: 0; bottom: -240px; width: 100%; height: auto; min-height: 0; max-height: none;
+      position: fixed; top: 0; left: 0; right: 0; width: 100%; height: var(--app-h, 100%); min-height: 0; max-height: none;
       display: flex; justify-content: center; isolation: isolate; overflow: hidden;
       background: var(--c3); color: var(--text-main);
     }
@@ -51,7 +51,7 @@
     @keyframes drift2 { 0% { transform: translate(0,0) scale(1.04); } 100% { transform: translate(-16%,-11%) scale(1.14); } }
     @keyframes drift3 { 0% { transform: translate(-8%,6%) scale(.96); } 100% { transform: translate(12%,-10%) scale(1.12); } }
 
-    .app { position: relative; z-index: 2; width: 100%; max-width: 440px; height: calc(100% - 240px); padding: calc(var(--safe-top) + 10px) 18px calc(var(--safe-bottom) + 18px); display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+    .app { position: relative; z-index: 2; width: 100%; max-width: 440px; height: 100%; padding: calc(var(--safe-top) + 10px) 18px calc(var(--safe-bottom) + 18px); display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
     .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; min-width: 0; }
     .top-bar h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; flex-shrink: 0; }
     .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; min-width: 0; }
@@ -534,6 +534,13 @@
         <div class="mode-segment">
           <button type="button" class="mode-opt active" data-mode="vinyl">Винил</button>
           <button type="button" class="mode-opt" data-mode="cassette">Кассета</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span>Размеры для</span>
+        <div class="mode-segment">
+          <button type="button" class="mode-opt active" data-orient="port">Портрет</button>
+          <button type="button" class="mode-opt" data-orient="land">Альбом</button>
         </div>
       </div>
       <div class="setting-row col">
@@ -1136,48 +1143,60 @@
     $('blurToggle').onchange = (e) => playerShell.classList.toggle('no-blur', !e.target.checked);
     $('armToggle').onchange = (e) => $('tonearmWrap').classList.toggle('hidden', !e.target.checked);
 
-    const syncScales = () => {
-      const v = +$('vinylScaleSlider').value, c = +$('cassetteScaleSlider').value, i = +$('iconScaleSlider').value;
-      const s = document.documentElement.style;
-      s.setProperty('--vinyl-scale', (v / 100).toFixed(3));
-      s.setProperty('--cassette-scale', (c / 100).toFixed(3));
-      s.setProperty('--icon-scale', (i / 100).toFixed(2));
-      $('scaleSummary').textContent = `${v}% / ${c}% / ${i}%`;
+    const ORI_DEF = { vinylScale: 50, cassScale: 50, iconScale: 100, vinylX: 0, vinylY: 0, cassX: 0, cassY: 0 };
+    const SL = { vinylScale: 'vinylScaleSlider', cassScale: 'cassetteScaleSlider', iconScale: 'iconScaleSlider', vinylX: 'vinylXSlider', vinylY: 'vinylYSlider', cassX: 'cassXSlider', cassY: 'cassYSlider' };
+    const LEGACY = { vinylX: 'vp_vinyl_x', vinylY: 'vp_vinyl_y', cassX: 'vp_cass_x', cassY: 'vp_cass_y' };
+    const curO = () => (window.innerWidth > window.innerHeight ? 'land' : 'port');
+    let editO = curO(), lastO = curO();
+    const readV = (o, k) => {
+      let v = localStorage.getItem(`vp_${o}_${k}`);
+      if (v === null && o === 'port' && LEGACY[k]) v = localStorage.getItem(LEGACY[k]);
+      const n = Number(v);
+      return v === null || isNaN(n) ? ORI_DEF[k] : n;
     };
-    ['vinylScaleSlider', 'cassetteScaleSlider', 'iconScaleSlider'].forEach((id) => $(id).oninput = syncScales);
-    syncScales();
-
-    const syncPositions = () => {
-      const vx = +$('vinylXSlider').value;
-      const vy = +$('vinylYSlider').value;
-      const cx = +$('cassXSlider').value;
-      const cy = +$('cassYSlider').value;
-      const s = document.documentElement.style;
-      s.setProperty('--vinyl-x', `${vx}px`);
-      s.setProperty('--vinyl-y', `${vy}px`);
-      s.setProperty('--cassette-x', `${cx}px`);
-      s.setProperty('--cassette-y', `${cy}px`);
-      $('vinylPosVal').textContent = `${vx}px / ${vy}px`;
-      $('cassPosVal').textContent = `${cx}px / ${cy}px`;
-      localStorage.setItem('vp_vinyl_x', String(vx));
-      localStorage.setItem('vp_vinyl_y', String(vy));
-      localStorage.setItem('vp_cass_x', String(cx));
-      localStorage.setItem('vp_cass_y', String(cy));
+    const writeV = (o, k, v) => localStorage.setItem(`vp_${o}_${k}`, String(v));
+    const applyVars = () => {
+      const o = curO(), g = (k) => readV(o, k), st = document.documentElement.style;
+      st.setProperty('--vinyl-scale', (g('vinylScale') / 100).toFixed(3));
+      st.setProperty('--cassette-scale', (g('cassScale') / 100).toFixed(3));
+      st.setProperty('--icon-scale', (g('iconScale') / 100).toFixed(2));
+      st.setProperty('--vinyl-x', `${g('vinylX')}px`); st.setProperty('--vinyl-y', `${g('vinylY')}px`);
+      st.setProperty('--cassette-x', `${g('cassX')}px`); st.setProperty('--cassette-y', `${g('cassY')}px`);
     };
-    $('vinylXSlider').value = localStorage.getItem('vp_vinyl_x') || '0';
-    $('vinylYSlider').value = localStorage.getItem('vp_vinyl_y') || '0';
-    $('cassXSlider').value = localStorage.getItem('vp_cass_x') || '0';
-    $('cassYSlider').value = localStorage.getItem('vp_cass_y') || '0';
-    ['vinylXSlider', 'vinylYSlider', 'cassXSlider', 'cassYSlider'].forEach((id) => { $(id).oninput = syncPositions; });
+    const paintLabels = () => {
+      const v = (k) => +$(SL[k]).value;
+      $('scaleSummary').textContent = `${v('vinylScale')}% / ${v('cassScale')}% / ${v('iconScale')}%`;
+      $('vinylPosVal').textContent = `${v('vinylX')}px / ${v('vinylY')}px`;
+      $('cassPosVal').textContent = `${v('cassX')}px / ${v('cassY')}px`;
+      document.querySelectorAll('.mode-opt[data-orient]').forEach((x) => x.classList.toggle('active', x.dataset.orient === editO));
+    };
+    const loadSliders = () => { Object.keys(SL).forEach((k) => { $(SL[k]).value = String(readV(editO, k)); }); paintLabels(); };
+    Object.keys(SL).forEach((k) => { $(SL[k]).oninput = () => { writeV(editO, k, $(SL[k]).value); paintLabels(); applyVars(); }; });
+    document.querySelectorAll('.mode-opt[data-orient]').forEach((b) => b.onclick = () => { editO = b.dataset.orient; loadSliders(); showToast(editO === 'land' ? 'Настройки для альбомной ориентации' : 'Настройки для портретной ориентации'); });
     $('resetPosBtn').onclick = () => {
-      $('vinylXSlider').value = '0';
-      $('vinylYSlider').value = '0';
-      $('cassXSlider').value = '0';
-      $('cassYSlider').value = '0';
-      syncPositions();
-      showToast('Позиция сброшена');
+      ['vinylX', 'vinylY', 'cassX', 'cassY'].forEach((k) => writeV(editO, k, ORI_DEF[k]));
+      loadSliders(); applyVars(); showToast('Позиция сброшена');
     };
-    syncPositions();
+    loadSliders(); applyVars();
+
+    const fitViewport = () => {
+      const root = document.documentElement.style;
+      const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+      const land = window.innerWidth > window.innerHeight;
+      const full = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+      const diff = full - window.innerHeight;
+      if (standalone && diff > 0 && diff <= 140) root.setProperty('--app-h', `${full}px`);
+      else root.setProperty('--app-h', '100%');
+    };
+    const onViewportChange = () => {
+      fitViewport();
+      const o = curO();
+      if (o !== lastO) { lastO = o; editO = o; loadSliders(); }
+      applyVars(); refreshMarquees();
+    };
+    ['resize', 'orientationchange', 'pageshow'].forEach((ev) => window.addEventListener(ev, () => { onViewportChange(); setTimeout(onViewportChange, 300); setTimeout(onViewportChange, 900); }));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) onViewportChange(); });
+    fitViewport();
 
     const backdrop = $('drawerBackdrop'), drawers = ['eqDrawer', 'libraryDrawer', 'settingsDrawer'].map((id) => $(id));
     const closeDrawers = () => { drawers.forEach((d) => d.classList.remove('open')); backdrop.classList.remove('open'); };
