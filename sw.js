@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vinylpod-shell-v1.3.0-beta.2';
+const CACHE_NAME = 'vinylpod-shell-v1.4.0';
 const CORE_ASSETS = [
   './',
   './index.html',
