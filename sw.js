@@ -1,27 +1,19 @@
-const CACHE_PREFIX = 'vinylpod-beta';
-const CACHE_VERSION = '1.3.0-beta.2';
-const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
-
+const CACHE_NAME = 'vinylpod-shell-v1.3.0-beta.2';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './version.json'
+  './version.json',
+  './apple-touch-icon.png',
+  './imresizer-resize-E11DC95C-D7A5-4A54-A9D0-C602B4D30D1F.jpg'
 ];
 
 let strictOffline = false;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(
-        CORE_ASSETS.map((asset) =>
-          cache.add(new Request(asset, { cache: 'reload' })).catch(() => null)
-        )
-      )
-    )
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS).catch(() => {}))
   );
-  // Активация только по SKIP_WAITING после сохранения vp_resume_state в UI
 });
 
 self.addEventListener('activate', (event) => {
@@ -29,7 +21,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key.startsWith(`${CACHE_PREFIX}-`) && key !== CACHE_NAME)
+          .filter((key) => key.startsWith('vinylpod-shell-') && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
     ).then(() => self.clients.claim())
@@ -37,77 +29,60 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('message', (event) => {
-  const data = event.data;
-  if (!data) return;
-
-  if (data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  } else if (data.type === 'SET_STRICT_OFFLINE') {
+  const data = event.data || {};
+  if (data.type === 'SET_STRICT_OFFLINE') {
     strictOffline = Boolean(data.enabled);
+  } else if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
   }
 });
 
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
+  const { request } = event;
+  if (request.method !== 'GET') return;
 
-  const url = new URL(req.url);
+  const url = new URL(request.url);
+  const isSameOrigin = url.origin === self.location.origin;
 
-  // version.json всегда идёт в сеть без кэша (фолбэк в кэш только при офлайне)
-  if (url.pathname.endsWith('/version.json') || url.pathname === 'version.json') {
+  // Манифест версий всегда пробуем брать свежим, с fallback в кэш
+  if (isSameOrigin && url.pathname.endsWith('/version.json')) {
     event.respondWith(
-      fetch(new Request(req, { cache: 'no-store' }))
+      fetch(request, { cache: 'no-store' })
         .then((res) => {
-          if (res.ok) {
+          if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./version.json', copy)).catch(() => {});
+            caches.open(CACHE_NAME).then((c) => c.put(request, copy)).catch(() => {});
           }
           return res;
         })
-        .catch(() => caches.match('./version.json'))
+        .catch(() => caches.match(request))
     );
     return;
   }
 
   // Строгий офлайн-режим: отдаём только из кэша
-  if (strictOffline) {
+  if (strictOffline && isSameOrigin) {
     event.respondWith(
-      caches.match(req).then((cached) => {
-        if (cached) return cached;
-        if (req.mode === 'navigate') return caches.match('./index.html');
-        return new Response('Offline cache miss', { status: 503, statusText: 'Service Unavailable' });
+      caches.match(request).then((cached) => cached || new Response('Offline cache miss', { status: 503 }))
+    );
+    return;
+  }
+
+  // Стандартный режим: cache-first для оболочки с фоновым обновлением
+  if (isSameOrigin) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        const networkFetch = fetch(request)
+          .then((res) => {
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((c) => c.put(request, copy)).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => cached);
+        return cached || networkFetch;
       })
     );
-    return;
   }
-
-  // Навигация: network-first с обновлением кэша оболочки и офлайн-фолбэком
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => caches.match('./index.html'))
-    );
-    return;
-  }
-
-  // Статика того же origin: cache-first + докэширование
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (res.ok && url.origin === self.location.origin) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-        }
-        return res;
-      });
-    })
-  );
 });
