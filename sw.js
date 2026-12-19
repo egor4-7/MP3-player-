@@ -1,4 +1,4 @@
-const VERSION = '1.3.4';
+const VERSION = '1.3.6';
 const CACHE = `vinylpod-${VERSION}`;
 const SETTINGS_CACHE = 'vinylpod-settings';
 const STRICT_KEY = new URL('./__strict_offline', self.registration.scope).href;
