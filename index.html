@@ -30,8 +30,8 @@
     }
     .bottom-bar-fill {
       position: fixed; left: 0; right: 0; bottom: 0;
-      height: calc(var(--safe-bottom) + 34px);
-      background: linear-gradient(180deg, rgba(22, 22, 26, 0.15), var(--c3) 72%);
+      height: calc(var(--safe-bottom) + 46px);
+      background: linear-gradient(180deg, rgba(22, 22, 26, 0.25), rgba(22, 22, 26, 0.88) 55%, var(--c3));
       z-index: 20; pointer-events: none;
     }
     .player-shell { position: relative; width: 100%; display: flex; justify-content: center; isolation: isolate; }
@@ -336,7 +336,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
           </button>
           <button type="button" class="icon-btn" id="openSettingsTop" aria-label="Настройки">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
           </button>
         </div>
       </header>
@@ -540,6 +540,17 @@
         <input type="range" class="size-slider" id="vinylScaleSlider" min="1" max="100" value="50" />
         <input type="range" class="size-slider" id="cassetteScaleSlider" min="1" max="100" value="50" />
         <input type="range" class="size-slider" id="iconScaleSlider" min="80" max="135" value="100" />
+      </div>
+      <div class="setting-row col">
+        <div class="setting-row-head"><span>Позиция винила (X / Y)</span><span class="setting-val" id="vinylPosVal">0px / 0px</span></div>
+        <input type="range" class="size-slider" id="vinylXSlider" min="-140" max="140" step="2" value="0" />
+        <input type="range" class="size-slider" id="vinylYSlider" min="-140" max="140" step="2" value="0" />
+        <div class="setting-row-head"><span>Позиция кассеты (X / Y)</span><span class="setting-val" id="cassPosVal">0px / 0px</span></div>
+        <input type="range" class="size-slider" id="cassXSlider" min="-140" max="140" step="2" value="0" />
+        <input type="range" class="size-slider" id="cassYSlider" min="-140" max="140" step="2" value="0" />
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" class="vp-chip-btn" id="resetPosBtn">Сбросить позицию</button>
+        </div>
       </div>
       <div class="setting-row"><span>Автоцвет по обложке</span><label class="switch"><input type="checkbox" id="autoColorToggle" checked /><span class="slider"></span></label></div>
       <div class="setting-row"><span>Свой цвет фона</span><div class="color-dots" id="colorDots"><input type="color" id="colorPicker" value="#8c7ae6" /></div></div>
@@ -1134,6 +1145,38 @@
     };
     ['vinylScaleSlider', 'cassetteScaleSlider', 'iconScaleSlider'].forEach((id) => $(id).oninput = syncScales);
     syncScales();
+
+    const syncPositions = () => {
+      const vx = +$('vinylXSlider').value;
+      const vy = +$('vinylYSlider').value;
+      const cx = +$('cassXSlider').value;
+      const cy = +$('cassYSlider').value;
+      const s = document.documentElement.style;
+      s.setProperty('--vinyl-x', `${vx}px`);
+      s.setProperty('--vinyl-y', `${vy}px`);
+      s.setProperty('--cassette-x', `${cx}px`);
+      s.setProperty('--cassette-y', `${cy}px`);
+      $('vinylPosVal').textContent = `${vx}px / ${vy}px`;
+      $('cassPosVal').textContent = `${cx}px / ${cy}px`;
+      localStorage.setItem('vp_vinyl_x', String(vx));
+      localStorage.setItem('vp_vinyl_y', String(vy));
+      localStorage.setItem('vp_cass_x', String(cx));
+      localStorage.setItem('vp_cass_y', String(cy));
+    };
+    $('vinylXSlider').value = localStorage.getItem('vp_vinyl_x') || '0';
+    $('vinylYSlider').value = localStorage.getItem('vp_vinyl_y') || '0';
+    $('cassXSlider').value = localStorage.getItem('vp_cass_x') || '0';
+    $('cassYSlider').value = localStorage.getItem('vp_cass_y') || '0';
+    ['vinylXSlider', 'vinylYSlider', 'cassXSlider', 'cassYSlider'].forEach((id) => { $(id).oninput = syncPositions; });
+    $('resetPosBtn').onclick = () => {
+      $('vinylXSlider').value = '0';
+      $('vinylYSlider').value = '0';
+      $('cassXSlider').value = '0';
+      $('cassYSlider').value = '0';
+      syncPositions();
+      showToast('Позиция сброшена');
+    };
+    syncPositions();
 
     const backdrop = $('drawerBackdrop'), drawers = ['eqDrawer', 'libraryDrawer', 'settingsDrawer'].map((id) => $(id));
     const closeDrawers = () => { drawers.forEach((d) => d.classList.remove('open')); backdrop.classList.remove('open'); };
