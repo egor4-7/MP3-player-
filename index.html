@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="VinylPod" />
   <meta name="theme-color" content="#16161a" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-<link rel="icon" type="image/jpeg" href="./imresizer-resize-E11DC95C-D7A5-4A54-A9D0-C602B4D30D1F.jpg" />
+  <link rel="icon" type="image/jpeg" href="./imresizer-resize-E11DC95C-D7A5-4A54-A9D0-C602B4D30D1F.jpg" />
   <title>VinylPod v1.3.0-beta.2 — Офлайн Плеер</title>
   <style>
     :root {
@@ -221,15 +221,8 @@
     .mode-opt.active { background: #ff2d55; color: #fff; }
     .del-btn { border: 0; background: none; color: #6e6e73; font-size: 18px; cursor: pointer; }
 
-    /* ===== Раздел «Обновление ПО» ===== */
-    .vp-update-card {
-      margin-top: 10px; padding: 14px; border-radius: 18px;
-      background: rgba(0,0,0,.04); border: 1px solid rgba(0,0,0,.08);
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .player-shell.glass-ui ~ .drawer .vp-update-card {
-      background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2);
-    }
+    .vp-update-card { margin-top: 10px; padding: 14px; border-radius: 18px; background: rgba(0,0,0,.04); border: 1px solid rgba(0,0,0,.08); display: flex; flex-direction: column; gap: 10px; }
+    .player-shell.glass-ui ~ .drawer .vp-update-card { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2); }
     .vp-update-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .vp-update-title { font-size: 15px; font-weight: 700; }
     .vp-update-sub { font-size: 12px; opacity: .78; margin-top: 2px; }
@@ -238,52 +231,20 @@
     .vp-changelog-box { padding: 10px 12px; border-radius: 14px; background: rgba(0,0,0,.08); }
     .player-shell.glass-ui ~ .drawer .vp-changelog-box { background: rgba(0,0,0,.24); }
     .vp-changelog-box ul { margin: 4px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
-    .vp-history-btn {
-      width: 100%; display: flex; justify-content: space-between; align-items: center;
-      padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(0,0,0,.1);
-      background: rgba(255,255,255,.8); color: #1c1c1e; font-size: 13.5px; font-weight: 700; cursor: pointer;
-    }
-    .player-shell.glass-ui ~ .drawer .vp-history-btn {
-      border-color: rgba(255,255,255,.18); background: rgba(255,255,255,.09); color: #fff;
-    }
-    .vp-confirm-btn {
-      width: 100%; padding: 12px 14px; border-radius: 14px; border: 0;
-      background: #0a84ff; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
-    }
+    .vp-history-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(0,0,0,.1); background: rgba(255,255,255,.8); color: #1c1c1e; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+    .player-shell.glass-ui ~ .drawer .vp-history-btn { border-color: rgba(255,255,255,.18); background: rgba(255,255,255,.09); color: #fff; }
+    .vp-confirm-btn { width: 100%; padding: 12px 14px; border-radius: 14px; border: 0; background: #0a84ff; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
     .vp-confirm-btn:disabled { opacity: .48; cursor: default; }
-    .vp-install-box {
-      padding: 12px 14px; border-radius: 16px;
-      background: rgba(0,0,0,.05); border: 1px solid rgba(0,0,0,.12);
-      display: none; flex-direction: column; gap: 8px;
-    }
-    .player-shell.glass-ui ~ .drawer .vp-install-box {
-      background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.24);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    }
+    .vp-install-box { padding: 12px 14px; border-radius: 16px; background: rgba(0,0,0,.05); border: 1px solid rgba(0,0,0,.12); display: none; flex-direction: column; gap: 8px; }
+    .player-shell.glass-ui ~ .drawer .vp-install-box { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.24); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
     .vp-install-box.open { display: flex; }
     .vp-install-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
     .vp-install-bar { width: 100%; height: 7px; border-radius: 99px; background: rgba(120,120,128,.22); overflow: hidden; }
-    .vp-install-fill {
-      width: 0%; height: 100%; border-radius: 99px;
-      background: linear-gradient(90deg, #0a84ff, #30d158);
-      transition: width .22s cubic-bezier(.22,1,.36,1);
-    }
-    .vp-installed-pill {
-      display: none; align-items: center; gap: 8px;
-      padding: 8px 12px; border-radius: 99px;
-      background: rgba(22,163,74,.16); border: 1px solid rgba(22,163,74,.55);
-      color: #14532d; font-size: 12.5px; font-weight: 700;
-      transform: scale(.92); opacity: 0;
-      transition: transform .28s cubic-bezier(.34,1.56,.64,1), opacity .22s ease;
-    }
-    .player-shell.glass-ui ~ .drawer .vp-installed-pill {
-      background: rgba(48,209,88,.22); border-color: rgba(48,209,88,.65); color: #e8fff0;
-    }
+    .vp-install-fill { width: 0%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #0a84ff, #30d158); transition: width .22s cubic-bezier(.22,1,.36,1); }
+    .vp-installed-pill { display: none; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 99px; background: rgba(22,163,74,.16); border: 1px solid rgba(22,163,74,.55); color: #14532d; font-size: 12.5px; font-weight: 700; transform: scale(.92); opacity: 0; transition: transform .28s cubic-bezier(.34,1.56,.64,1), opacity .22s ease; }
+    .player-shell.glass-ui ~ .drawer .vp-installed-pill { background: rgba(48,209,88,.22); border-color: rgba(48,209,88,.65); color: #e8fff0; }
     .vp-installed-pill.show { display: inline-flex; transform: scale(1); opacity: 1; }
-    .vp-check-circle {
-      width: 20px; height: 20px; border-radius: 50%; background: #30d158; color: #0b1f12;
-      display: grid; place-items: center; flex-shrink: 0;
-    }
+    .vp-check-circle { width: 20px; height: 20px; border-radius: 50%; background: #30d158; color: #0b1f12; display: grid; place-items: center; flex-shrink: 0; }
     .vp-check-path { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .35s ease .08s; }
     .vp-installed-pill.show .vp-check-path { stroke-dashoffset: 0; }
     .vp-history-list { display: flex; flex-direction: column; gap: 10px; }
@@ -316,7 +277,6 @@
       .cassette-deck, .cassette-keys { width: min(36vw,42vh,360px); }
     }
 
-    /* ===== v1.3: frosted glass, cassette, fixes ===== */
     :root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E")}
     .drawer > * { flex-shrink: 0; }
     .drawer { bottom: -80px; max-height: calc(86dvh + 80px); padding-bottom: calc(var(--safe-bottom) + 104px); }
@@ -374,9 +334,7 @@
     .cassette-deck.fx-out[data-fx="eject"] { transform: translate3d(var(--cassette-x),calc(var(--cassette-y) - 45% * var(--fx-sign)),0) scale(calc(var(--cassette-scale)*.9)); opacity: 0; }
     .cassette-deck.fx-in[data-fx="eject"]  { transform: translate3d(var(--cassette-x),calc(var(--cassette-y) + 45% * var(--fx-sign)),0) scale(calc(var(--cassette-scale)*.9)); opacity: 0; }
     .cassette-deck.fx-out[data-fx="fade"], .cassette-deck.fx-in[data-fx="fade"] { opacity: 0; filter: blur(10px); transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale)*.96)); }
-    .cassette-deck.fx-side-flip {
-      animation: vpSideFlip 0.72s cubic-bezier(.34,1.2,.64,1);
-    }
+    .cassette-deck.fx-side-flip { animation: vpSideFlip 0.72s cubic-bezier(.34,1.2,.64,1); }
     @keyframes vpSideFlip {
       0% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(var(--cassette-scale)) perspective(1000px) rotateY(0deg); }
       48% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale)*.93)) perspective(1000px) rotateY(90deg); opacity: .75; }
@@ -389,46 +347,14 @@
       .cassette-stage { gap: 10px; }
     }
 
-    /* Убираем лишние полосы и чёрную галку */
-    .drawer-header,
-    .player-shell.glass-ui ~ .drawer .drawer-header {
-      border-bottom-color: transparent !important;
-      box-shadow: none !important;
-    }
-    .vp-check-circle {
-      background: transparent !important;
-      color: #30d158 !important;
-    }
-    .crackle-controls {
-      opacity: 0.78;
-    }
-    .crackle-controls.active {
-      opacity: 1;
-    }
-
-    /* Базовый цвет цифр — чёрный/тёмный (для белой шторки без стекла) */
-    .crackle-val,
-    .setting-val {
-      color: #1c1c1e !important;
-      font-weight: 700;
-      text-shadow: none !important;
-    }
-
-    /* При включённом «Жидком стекле» — светлые цифры с лёгкой тенью */
-    .player-shell.glass-ui ~ .drawer .crackle-val,
-    .player-shell.glass-ui ~ .drawer .setting-val {
-      color: rgba(255, 255, 255, 0.96) !important;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) !important;
-    }
-
-    /* Активная точка цвета: тёмная обводка на белом, белая на стекле */
-    .dot.active {
-      outline: 2px solid #1c1c1e !important;
-      outline-offset: 2px;
-    }
-    .player-shell.glass-ui ~ .drawer .dot.active {
-      outline-color: rgba(255, 255, 255, 0.92) !important;
-    }
+    .drawer-header, .player-shell.glass-ui ~ .drawer .drawer-header { border-bottom-color: transparent !important; box-shadow: none !important; }
+    .vp-check-circle { background: transparent !important; color: #30d158 !important; }
+    .crackle-controls { opacity: 0.78; }
+    .crackle-controls.active { opacity: 1; }
+    .crackle-val, .setting-val { color: #1c1c1e !important; font-weight: 700; text-shadow: none !important; }
+    .player-shell.glass-ui ~ .drawer .crackle-val, .player-shell.glass-ui ~ .drawer .setting-val { color: rgba(255, 255, 255, 0.96) !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) !important; }
+    .dot.active { outline: 2px solid #1c1c1e !important; outline-offset: 2px; }
+    .player-shell.glass-ui ~ .drawer .dot.active { outline-color: rgba(255, 255, 255, 0.92) !important; }
   </style>
 </head>
 <body>
@@ -1161,10 +1087,33 @@
       selectedIds.clear(); selectMode = false; renderLibrary();
     };
 
+    const syncMediaSession = () => {
+      if (!('mediaSession' in navigator)) return;
+      const t = tracks[currentIdx];
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: t?.title || 'Pink Ocean (Lo-Fi)',
+          artist: t?.artist || 'VinylPod Demo Synth',
+          album: t?.album || 'VinylPod',
+          artwork: t?.cover ? [{ src: t.cover, sizes: '240x240', type: 'image/jpeg' }] : []
+        });
+        navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+      } catch {}
+    };
+
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.setActionHandler('play', () => { if (!isPlaying) togglePlay(); });
+      navigator.mediaSession.setActionHandler('pause', () => { if (isPlaying) togglePlay(); });
+      navigator.mediaSession.setActionHandler('previoustrack', () => prevTrack());
+      navigator.mediaSession.setActionHandler('nexttrack', () => nextTrack('next'));
+    }
+
     const setPlayUI = (p) => {
       isPlaying = p; playerShell.classList.toggle('is-playing', p); vinylDisc.classList.toggle('playing', p); cassetteDeck.classList.toggle('playing', p); tonearmArm.classList.toggle('active', p);
       const svg = p ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
-      $('playIcon').innerHTML = svg; $('deckPlayIcon').innerHTML = svg; updateCrackle();
+      $('playIcon').innerHTML = svg; $('deckPlayIcon').innerHTML = svg;
+      updateCrackle();
+      syncMediaSession();
     };
 
     const togglePlay = () => {
@@ -1198,7 +1147,7 @@
       $('vpMarquee_title').textContent = t.title; $('vpMarquee_artist').textContent = t.artist;
       cassFx(dir, () => { setCassetteLabel(t); flipCassetteSide(); });
       $('vinylLabel').style.backgroundImage = t.cover ? `url("${t.cover}")` : '';
-      refreshColors(); refreshMarquees();
+      refreshColors(); refreshMarquees(); syncMediaSession();
       const db = await openDB();
       const q = db.transaction('blobs', 'readonly').objectStore('blobs').get(t.id);
       q.onsuccess = () => {
@@ -1243,7 +1192,7 @@
       t.lyrics = $('editLyrics').value; t.cover = draftCoverData || makeDefaultCover(t.title, t.artist); await putMeta(t);
       if (tracks[currentIdx]?.id === t.id) {
         $('vpMarquee_title').textContent = t.title; $('vpMarquee_artist').textContent = t.artist;
-        setCassetteLabel(t); $('vinylLabel').style.backgroundImage = `url("${t.cover}")`; refreshMarquees();
+        setCassetteLabel(t); $('vinylLabel').style.backgroundImage = `url("${t.cover}")`; refreshMarquees(); syncMediaSession();
       }
       $('editModalBackdrop').classList.remove('open'); renderLibrary(); refreshColors(); showToast('Сохранено');
     };
@@ -1363,8 +1312,8 @@
     $('nextBtn').onclick = $('deckNextBtn').onclick = () => nextTrack('next');
     $('prevBtn').onclick = $('deckPrevBtn').onclick = prevTrack;
     audioEl.onended = () => { if (!repeatOne) nextTrack('next'); };
-    audioEl.onpause = () => { if (!usingDemoSynth && !audioEl.ended && isPlaying) setPlayUI(false); };
-    audioEl.onplay = () => { if (!usingDemoSynth && !isPlaying) setPlayUI(true); };
+    audioEl.onpause = () => { if (!usingDemoSynth && !audioEl.ended) setPlayUI(false); };
+    audioEl.onplay = () => { if (!usingDemoSynth) setPlayUI(true); };
     const fmtT = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
     audioEl.ontimeupdate = () => { if (!audioEl.duration) return; setSpool(audioEl.currentTime / audioEl.duration); $('progressBar').value = (audioEl.currentTime / audioEl.duration) * 100; $('currentTime').textContent = fmtT(audioEl.currentTime); $('durationTime').textContent = `-${fmtT(audioEl.duration - audioEl.currentTime)}`; };
     audioEl.onloadedmetadata = () => { $('progressBar').value = 0; $('currentTime').textContent = '0:00'; $('durationTime').textContent = `-${fmtT(audioEl.duration || 0)}`; };
@@ -1383,7 +1332,6 @@
     offBtn.onclick = () => { strictOff = !strictOff; localStorage.setItem('vp_strict_offline', strictOff ? '1' : '0'); sendStrict(); paintOff(); };
     paintOff();
 
-    // ===== Контракт обновлений ПО (без авто-активации на холодном старте) =====
     let vpManifest = null, vpPendingVersion = '', vpWaitingWorker = null, vpInstalling = false;
     const isAutoUpdateEnabled = () => localStorage.getItem(AUTO_KEY) !== '0';
     const parseSemver = (v = '') => {
@@ -1562,7 +1510,6 @@
       });
     }
 
-    // ===== Кассета: катушки, авто-подбор / 2 строки, доп. переворот SIDE A/B =====
     let cassAnim = localStorage.getItem('vp_cass_anim') !== '0';
     let cassFlipSide = localStorage.getItem('vp_cass_flip_side') !== '0';
     let cassStyle = localStorage.getItem('vp_cass_style') || 'rewind';
@@ -1586,10 +1533,7 @@
       el.textContent = text;
       let sz = base;
       el.setAttribute('font-size', sz);
-      while (el.getComputedTextLength() > max && sz > min) {
-        sz -= 2;
-        el.setAttribute('font-size', sz);
-      }
+      while (el.getComputedTextLength() > max && sz > min) { sz -= 2; el.setAttribute('font-size', sz); }
       if (el.getComputedTextLength() <= max) return;
 
       const words = text.split(/\s+/);
@@ -1603,27 +1547,17 @@
         }
       } else {
         const mid = Math.ceil(text.length / 2);
-        line1 = text.slice(0, mid);
-        line2 = text.slice(mid);
+        line1 = text.slice(0, mid); line2 = text.slice(mid);
       }
       const ns = 'http://www.w3.org/2000/svg';
       const twoSize = Math.max(min - 2, Math.round(base * 0.62));
       const lineGap = Math.round(twoSize * 1.15);
       el.textContent = '';
       el.setAttribute('font-size', twoSize);
-      const t1 = document.createElementNS(ns, 'tspan');
-      t1.setAttribute('x', xPos);
-      t1.setAttribute('y', baseY - Math.round(lineGap * 0.45));
-      t1.textContent = line1;
-      const t2 = document.createElementNS(ns, 'tspan');
-      t2.setAttribute('x', xPos);
-      t2.setAttribute('dy', lineGap);
-      t2.textContent = line2;
-      el.appendChild(t1);
-      el.appendChild(t2);
-      while (t2.textContent.length > 3 && t2.getComputedTextLength() > max) {
-        t2.textContent = t2.textContent.slice(0, -2).trimEnd() + '…';
-      }
+      const t1 = document.createElementNS(ns, 'tspan'); t1.setAttribute('x', xPos); t1.setAttribute('y', baseY - Math.round(lineGap * 0.45)); t1.textContent = line1;
+      const t2 = document.createElementNS(ns, 'tspan'); t2.setAttribute('x', xPos); t2.setAttribute('dy', lineGap); t2.textContent = line2;
+      el.appendChild(t1); el.appendChild(t2);
+      while (t2.textContent.length > 3 && t2.getComputedTextLength() > max) t2.textContent = t2.textContent.slice(0, -2).trimEnd() + '…';
     };
 
     const refitCassette = () => {
@@ -1642,30 +1576,19 @@
       fxBusy = true;
       try {
         if (cassFlipSide) {
-          d.classList.remove('fx-side-flip');
-          void d.offsetWidth;
-          d.classList.add('fx-side-flip');
-          await wait(340);
-          swap();
-          await wait(380);
-          d.classList.remove('fx-side-flip');
-          return;
+          d.classList.remove('fx-side-flip'); void d.offsetWidth; d.classList.add('fx-side-flip');
+          await wait(340); swap(); await wait(380); d.classList.remove('fx-side-flip'); return;
         }
         d.dataset.fx = cassStyle; d.dataset.dir = dir;
         if (cassStyle === 'rewind') {
           d.classList.add('fx-wind'); $('windTag').textContent = dir === 'prev' ? '◀◀' : '▶▶';
-          $('cassTitle').style.opacity = 0; $('cassArtist').style.opacity = 0;
-          spoolLock = true;
-          await tweenSpool(spoolP, dir === 'prev' ? 0 : 1, 900);
-          swap(); drawSpool(0);
-          await wait(250);
+          $('cassTitle').style.opacity = 0; $('cassArtist').style.opacity = 0; spoolLock = true;
+          await tweenSpool(spoolP, dir === 'prev' ? 0 : 1, 900); swap(); drawSpool(0); await wait(250);
           spoolLock = false; d.classList.remove('fx-wind');
         } else {
-          d.classList.add('fx-out'); await wait(460);
-          swap();
+          d.classList.add('fx-out'); await wait(460); swap();
           d.style.transition = 'none'; d.classList.remove('fx-out'); d.classList.add('fx-in');
-          void d.offsetWidth; d.style.transition = ''; d.classList.remove('fx-in');
-          await wait(480);
+          void d.offsetWidth; d.style.transition = ''; d.classList.remove('fx-in'); await wait(480);
         }
       } finally { spoolLock = false; fxBusy = false; d.classList.remove('fx-wind', 'fx-out', 'fx-in', 'fx-side-flip'); }
     };
@@ -1689,6 +1612,7 @@
       updateCrackle();
       applyGraph();
       refreshMarquees();
+      syncMediaSession();
       renderUpdateSection(false);
       if (isAutoUpdateEnabled()) checkSoftwareUpdate(false);
       if (localStorage.getItem(SEEN_KEY) !== '1.2.6') setTimeout(() => wnModal.classList.add('open'), 350);
