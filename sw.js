@@ -4,8 +4,9 @@ const SHELL_CACHE = `vinylpod-shell-${CACHE_VERSION}`;
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './apple-touch-icon.png?v=1.3.0',
-  './imresizer-resize-E11DC95C-D7A5-4A54-A9D0-C602B4D30D1F.jpg?v=1.3.0'
+  './manifest.json?v=1.3.2',
+  './apple-touch-icon.png?v=1.3.2',
+  './imresizer-resize-E11DC95C-D7A5-4A54-A9D0-C602B4D30D1F.jpg?v=1.3.2'
 ];
 
 let strictOffline = false;
