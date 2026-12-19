@@ -7,15 +7,16 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="VinylPod" />
   <meta name="theme-color" content="#16161a" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.3.0" />
-  <link rel="icon" type="image/jpeg" href="./imresizer-resize-E11DC95C-D7A5-4A54-A9D0-C602B4D30D1F.jpg?v=1.3.0" />
+  <link rel="manifest" href="./manifest.json?v=1.3.2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.3.2" />
+  <link rel="icon" type="image/jpeg" href="./imresizer-resize-E11DC95C-D7A5-4A54-A9D0-C602B4D30D1F.jpg?v=1.3.2" />
   <title>VinylPod — Офлайн Плеер</title>
   <style>
     :root {
       --c1: #8c7ae6; --c2: #f78fb3; --c3: #3a3a40;
       --pulse: 1; --glow: 0.58;
-      --vinyl-scale: 1; --vinyl-x: 0px; --vinyl-y: 0px;
-      --cassette-scale: 1; --cassette-x: 0px; --cassette-y: 0px;
+      --vinyl-scale: 0.5; --vinyl-x: 0px; --vinyl-y: 0px;
+      --cassette-scale: 0.5; --cassette-x: 0px; --cassette-y: 0px;
       --icon-scale: 1;
       --text-main: #ffffff; --text-muted: rgba(255, 255, 255, 0.72);
       --safe-top: env(safe-area-inset-top, 14px);
@@ -29,8 +30,8 @@
     }
     .bottom-bar-fill {
       position: fixed; left: 0; right: 0; bottom: 0;
-      height: calc(var(--safe-bottom) + 8px);
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.12), var(--c3));
+      height: calc(var(--safe-bottom) + 34px);
+      background: linear-gradient(180deg, rgba(22, 22, 26, 0.15), var(--c3) 72%);
       z-index: 20; pointer-events: none;
     }
     .player-shell { position: relative; width: 100%; display: flex; justify-content: center; isolation: isolate; }
@@ -79,9 +80,9 @@
     .main-layout { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; }
     .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 14px 12px; overflow: visible; }
     .turntable {
-      position: relative; width: min(74vw, 296px); height: min(74vw, 296px);
+      position: relative; width: min(92vw, 390px); height: min(92vw, 390px);
       display: grid; place-items: center; transform-origin: center center;
-      transform: translate3d(var(--vinyl-x), var(--vinyl-y), 0) scale(var(--vinyl-scale));
+      transform: translate3d(var(--vinyl-x), var(--vinyl-y), 0) scale(calc(var(--vinyl-scale) * 2));
     }
     .vinyl-glow { position: absolute; inset: 6px; border-radius: 50%; background: var(--c1); filter: blur(38px) saturate(1.45); opacity: calc(var(--glow) * .85); pointer-events: none; }
     .vinyl-disc-shell { position: relative; width: 95%; height: 95%; border-radius: 50%; display: grid; place-items: center; transition: transform .55s cubic-bezier(.22,1,.36,1), opacity .4s ease; }
@@ -105,16 +106,16 @@
     .player-shell.mode-cassette .cassette-stage { display: flex; }
     .player-shell.mode-cassette .player-bottom .controls-row { display: none; }
     .cassette-deck {
-      position: relative; width: min(84vw, 336px); aspect-ratio: 640 / 410;
+      position: relative; width: min(94vw, 410px); aspect-ratio: 640 / 410;
       display: block; cursor: pointer; overflow: visible; transform-origin: center center;
       transform-style: preserve-3d;
-      transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(var(--cassette-scale));
+      transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale) * 2));
       transition: opacity .46s ease, filter .46s ease;
     }
     .cassette-keys {
-      width: min(84vw, 336px); display: flex; align-items: center; justify-content: space-between;
+      width: min(94vw, 410px); display: flex; align-items: center; justify-content: space-between;
       transform-origin: center center;
-      transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(var(--cassette-scale));
+      transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale) * 2));
     }
     .deck-key, .ctrl-btn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.11); color: #fff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; aspect-ratio: 1 / 1; }
     .deck-key.play-key, .ctrl-btn#playBtn { width: 60px; height: 60px; }
@@ -179,6 +180,11 @@
     .player-shell.glass-ui ~ .drawer .room-pill.active { background: #0a84ff; border-color: #0a84ff; }
     .player-shell.glass-ui ~ .drawer .vp-chip-btn { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.2); }
     .player-shell.glass-ui ~ .drawer .vp-chip-btn.active { background: #ff2d55; color: #fff; border-color: #ff2d55; }
+    .player-shell.glass-ui ~ .drawer .upload-btn.secondary {
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      color: #ffffff;
+    }
     .player-shell.glass-ui ~ .drawer .setting-val, .player-shell.glass-ui ~ .drawer .crackle-val { color: rgba(255,255,255,.96); }
     .player-shell.glass-ui ~ .drawer .effect-sub { color: rgba(255,255,255,.74); }
     .player-shell.glass-ui ~ .drawer .vp-faq-section details { background: rgba(28, 31, 44, 0.88); border: 1px solid rgba(255,255,255,.14); }
@@ -292,10 +298,10 @@
     .cassette-deck[data-dir="prev"] { --fx-sign: -1; }
     .cassette-deck.fx-side-flip { animation: vpSideFlip 0.72s cubic-bezier(.34,1.2,.64,1); }
     @keyframes vpSideFlip {
-      0% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(var(--cassette-scale)) perspective(1000px) rotateY(0deg); }
-      48% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale)*.93)) perspective(1000px) rotateY(90deg); opacity: .75; }
-      52% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale)*.93)) perspective(1000px) rotateY(-90deg); opacity: .75; }
-      100% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(var(--cassette-scale)) perspective(1000px) rotateY(0deg); opacity: 1; }
+      0% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale) * 2)) perspective(1000px) rotateY(0deg); }
+      48% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale) * 1.86)) perspective(1000px) rotateY(90deg); opacity: .75; }
+      52% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale) * 1.86)) perspective(1000px) rotateY(-90deg); opacity: .75; }
+      100% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale) * 2)) perspective(1000px) rotateY(0deg); opacity: 1; }
     }
 
     @media (orientation: landscape) {
@@ -304,8 +310,8 @@
       .offline-pill-btn { max-width: 132px; overflow: hidden; text-overflow: ellipsis; }
       .main-layout { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr); align-items: center; gap: 32px; }
       .stage { max-height: none; overflow: visible; padding: 14px 18px; }
-      .turntable { width: min(30vw, 42vh, 290px); height: min(30vw, 42vh, 290px); }
-      .cassette-deck, .cassette-keys { width: min(clamp(260px, 34vw, 330px), calc((100dvh - 230px) * 1.56)); }
+      .turntable { width: min(36vw, 48vh, 340px); height: min(36vw, 48vh, 340px); }
+      .cassette-deck, .cassette-keys { width: min(clamp(280px, 38vw, 370px), calc((100dvh - 210px) * 1.56)); }
       .cassette-stage { gap: 12px; }
     }
   </style>
@@ -330,7 +336,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
           </button>
           <button type="button" class="icon-btn" id="openSettingsTop" aria-label="Настройки">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
           </button>
         </div>
       </header>
@@ -530,9 +536,9 @@
         </div>
       </div>
       <div class="setting-row col">
-        <div class="setting-row-head"><span>Винил / Кассета / Иконки</span><span class="setting-val" id="scaleSummary">100% / 100% / 100%</span></div>
-        <input type="range" class="size-slider" id="vinylScaleSlider" min="75" max="125" value="100" />
-        <input type="range" class="size-slider" id="cassetteScaleSlider" min="75" max="120" value="100" />
+        <div class="setting-row-head"><span>Винил / Кассета / Иконки</span><span class="setting-val" id="scaleSummary">50% / 50% / 100%</span></div>
+        <input type="range" class="size-slider" id="vinylScaleSlider" min="1" max="100" value="50" />
+        <input type="range" class="size-slider" id="cassetteScaleSlider" min="1" max="100" value="50" />
         <input type="range" class="size-slider" id="iconScaleSlider" min="80" max="135" value="100" />
       </div>
       <div class="setting-row"><span>Автоцвет по обложке</span><label class="switch"><input type="checkbox" id="autoColorToggle" checked /><span class="slider"></span></label></div>
@@ -1118,8 +1124,16 @@
     $('blurToggle').onchange = (e) => playerShell.classList.toggle('no-blur', !e.target.checked);
     $('armToggle').onchange = (e) => $('tonearmWrap').classList.toggle('hidden', !e.target.checked);
 
-    const syncScales = () => { const v = +$('vinylScaleSlider').value, c = +$('cassetteScaleSlider').value, i = +$('iconScaleSlider').value; const s = document.documentElement.style; s.setProperty('--vinyl-scale', (v / 100).toFixed(2)); s.setProperty('--cassette-scale', (c / 100).toFixed(2)); s.setProperty('--icon-scale', (i / 100).toFixed(2)); $('scaleSummary').textContent = `${v}% / ${c}% / ${i}%`; };
+    const syncScales = () => {
+      const v = +$('vinylScaleSlider').value, c = +$('cassetteScaleSlider').value, i = +$('iconScaleSlider').value;
+      const s = document.documentElement.style;
+      s.setProperty('--vinyl-scale', (v / 100).toFixed(3));
+      s.setProperty('--cassette-scale', (c / 100).toFixed(3));
+      s.setProperty('--icon-scale', (i / 100).toFixed(2));
+      $('scaleSummary').textContent = `${v}% / ${c}% / ${i}%`;
+    };
     ['vinylScaleSlider', 'cassetteScaleSlider', 'iconScaleSlider'].forEach((id) => $(id).oninput = syncScales);
+    syncScales();
 
     const backdrop = $('drawerBackdrop'), drawers = ['eqDrawer', 'libraryDrawer', 'settingsDrawer'].map((id) => $(id));
     const closeDrawers = () => { drawers.forEach((d) => d.classList.remove('open')); backdrop.classList.remove('open'); };
@@ -1152,7 +1166,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=1.3.0').then(() => sendStrict()).catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=1.3.2').then(() => sendStrict()).catch(() => {});
       });
     }
 
