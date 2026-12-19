@@ -1,6 +1,6 @@
 {
   "stable": {
-    "version": "1.2.6",
+    "version": "1.4.0",
     "updatedAt": "2026-12-19 14:20",
     "changelog": [
       "10-полосный EQ с 24 пресетами, предусилитель и аудиоэффекты",
@@ -10,7 +10,7 @@
     ]
   },
   "beta": {
-    "version": "1.3.0-beta.2",
+    "version": "1.4.0-beta.2",
     "updatedAt": "2026-12-19 14:23",
     "changelog": [
       "Заливка нижней полосы под safe-area с привязкой к палитре плеера",
@@ -20,7 +20,7 @@
   },
   "history": [
     {
-      "version": "1.3.0-beta.1",
+      "version": "1.4.0-beta.1",
       "channel": "beta",
       "updatedAt": "2026-12-19 13:10",
       "changelog": [
@@ -28,7 +28,7 @@
       ]
     },
     {
-      "version": "1.2.6",
+      "version": "1.4.0",
       "channel": "stable",
       "updatedAt": "2026-12-19 12:00",
       "changelog": [
