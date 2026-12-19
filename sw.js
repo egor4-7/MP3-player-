@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v1.3.2';
+const CACHE_VERSION = 'v1.3.3';
 const SHELL_CACHE = `vinylpod-shell-${CACHE_VERSION}`;
 
 const SHELL_ASSETS = [
