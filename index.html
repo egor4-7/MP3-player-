@@ -28,12 +28,10 @@
       background: var(--c3); color: var(--text-main); overflow: hidden;
     }
     .bottom-bar-fill {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
+      position: fixed; left: 0; right: 0; bottom: 0;
       height: calc(var(--safe-bottom) + 8px);
       background: linear-gradient(180deg, rgba(0, 0, 0, 0.12), var(--c3));
-      z-index: 20;
-      pointer-events: none;
+      z-index: 20; pointer-events: none;
     }
     .player-shell { position: relative; width: 100%; display: flex; justify-content: center; isolation: isolate; }
     .live-bg { position: absolute; inset: -26%; z-index: 0; pointer-events: none; filter: saturate(1.5) contrast(1.08); transition: opacity 0.35s ease; }
@@ -65,10 +63,8 @@
     .icon-btn { position: relative; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.12); display: grid; place-items: center; cursor: pointer; color: #fff; font-size: 13px; font-weight: 700; flex-shrink: 0; }
     .icon-btn.eq-active::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: #30d158; box-shadow: 0 0 6px #30d158; }
     .vp-badge {
-      position: absolute; top: -5px; right: -5px;
-      min-width: 17px; height: 17px; padding: 0 4px;
-      border-radius: 999px; background: #ff453a; color: #fff;
-      font-size: 10.5px; font-weight: 800; line-height: 17px; text-align: center;
+      position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px;
+      border-radius: 999px; background: #ff453a; color: #fff; font-size: 10.5px; font-weight: 800; line-height: 17px; text-align: center;
       box-shadow: 0 2px 8px rgba(255,69,58,.55); pointer-events: none;
     }
     .offline-pill-btn { height: 36px; padding: 0 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.12); color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; flex-shrink: 0; }
@@ -84,12 +80,17 @@
     .top-actions .icon-btn svg, .controls-row .ctrl-btn svg, .cassette-keys .deck-key svg, .more-btn svg { transform: scale(var(--icon-scale)); }
 
     .main-layout { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; }
-    .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 6px 0; }
-    .turntable { position: relative; width: min(80vw, 316px); height: min(80vw, 316px); display: grid; place-items: center; transform: translate3d(var(--vinyl-x), var(--vinyl-y), 0) scale(var(--vinyl-scale)); transition: transform .15s ease-out; }
-    .vinyl-glow { position: absolute; inset: 6px; border-radius: 50%; background: var(--c1); filter: blur(38px) saturate(1.55); opacity: calc(var(--glow) * .95); transform: scale(calc(var(--pulse) * 1.04)); }
-    .vinyl-disc-shell { position: relative; width: 95%; height: 95%; border-radius: 50%; display: grid; place-items: center; transition: transform .34s cubic-bezier(.22,1,.36,1), opacity .24s ease; }
-    .vinyl-disc-shell.slide-next { transform: translateX(-44px) rotate(-14deg) scale(.94); opacity: .2; }
-    .vinyl-disc-shell.slide-prev { transform: translateX(44px) rotate(14deg) scale(.94); opacity: .2; }
+    .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 14px 12px; overflow: visible; }
+    .turntable {
+      position: relative; width: min(74vw, 296px); height: min(74vw, 296px);
+      display: grid; place-items: center; transform-origin: center center;
+      transform: translate3d(var(--vinyl-x), var(--vinyl-y), 0) scale(var(--vinyl-scale));
+      will-change: transform;
+    }
+    .vinyl-glow { position: absolute; inset: 6px; border-radius: 50%; background: var(--c1); filter: blur(38px) saturate(1.55); opacity: calc(var(--glow) * .95); transform: scale(calc(var(--pulse) * 1.03)); }
+    .vinyl-disc-shell { position: relative; width: 95%; height: 95%; border-radius: 50%; display: grid; place-items: center; transition: transform .55s cubic-bezier(.22,1,.36,1), opacity .4s ease; }
+    .vinyl-disc-shell.slide-next { transform: translateX(-36px) rotate(-12deg) scale(.95); opacity: .25; }
+    .vinyl-disc-shell.slide-prev { transform: translateX(36px) rotate(12deg) scale(.95); opacity: .25; }
     .vinyl-disc { position: relative; width: 100%; height: 100%; border-radius: 50%; background: repeating-radial-gradient(circle at center,#101013 0 2px,#222229 3px,#101013 4.5px); box-shadow: 0 26px 58px rgba(0,0,0,.65); display: grid; place-items: center; cursor: pointer; animation: spin 7s linear infinite; animation-play-state: paused; }
     .vinyl-disc.playing { animation-play-state: running; }
     .vinyl-label { position: relative; width: 47%; height: 47%; border-radius: 50%; background: linear-gradient(135deg,#636366,#3a3a3c); background-size: cover; background-position: center; display: grid; place-items: center; border: 2px solid rgba(255,255,255,.16); }
@@ -103,13 +104,24 @@
     .tonearm-arm.active { transform: rotate(20deg); }
     .tonearm-headshell { position: absolute; bottom: -8px; left: -6px; width: 18px; height: 28px; border-radius: 5px; background: #1c1c20; border: 1px solid rgba(255,255,255,.25); transform: rotate(24deg); }
 
-    .cassette-stage { display: none; width: 100%; flex-direction: column; align-items: center; gap: 16px; }
+    .cassette-stage { display: none; width: 100%; flex-direction: column; align-items: center; gap: 14px; overflow: visible; }
     .player-shell.mode-cassette .turntable { display: none; }
     .player-shell.mode-cassette .cassette-stage { display: flex; }
     .player-shell.mode-cassette .player-bottom .controls-row { display: none; }
-    .cassette-deck { position: relative; width: min(92vw,372px); aspect-ratio: 1.58/1; border-radius: 16px; background: linear-gradient(145deg,#272221,#1d1918 55%,#161312); padding: 15px 22px 0; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; overflow: hidden; transform-style: preserve-3d; transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(var(--cassette-scale)); transition: transform .34s cubic-bezier(.22,1,.36,1), opacity .24s ease; box-shadow: 0 24px 50px rgba(0,0,0,.6); }
-    .cassette-keys { width: min(92vw,372px); display: flex; align-items: center; justify-content: space-between; transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(var(--cassette-scale)); }
-    .deck-key, .ctrl-btn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.11); color: #fff; display: grid; place-items: center; cursor: pointer; }
+    .cassette-deck {
+      position: relative; width: min(84vw, 336px); aspect-ratio: 640 / 410;
+      display: block; cursor: pointer; overflow: visible; transform-origin: center center;
+      transform-style: preserve-3d;
+      transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(var(--cassette-scale));
+      transition: opacity .46s ease, filter .46s ease;
+      will-change: transform;
+    }
+    .cassette-keys {
+      width: min(84vw, 336px); display: flex; align-items: center; justify-content: space-between;
+      transform-origin: center center;
+      transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(var(--cassette-scale));
+    }
+    .deck-key, .ctrl-btn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.11); color: #fff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; aspect-ratio: 1 / 1; }
     .deck-key.play-key, .ctrl-btn#playBtn { width: 60px; height: 60px; }
     .deck-key.subtle, .ctrl-btn.subtle { color: rgba(255,255,255,.62); }
     .deck-key.subtle.active, .ctrl-btn.subtle.active { color: #fff; border-color: #ff2d55; background: rgba(255,45,85,.28); }
@@ -133,25 +145,50 @@
     .edge-swipe-hint.left { left: 6px; } .edge-swipe-hint.right { right: 6px; }
     .edge-swipe-hint.show { opacity: 1; }
 
-    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.42); opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 30; }
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.28); opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 30; }
     .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
-    .drawer { position: fixed; left: 50%; bottom: 0; transform: translate(-50%,105%); width: 100%; max-width: 440px; max-height: 86dvh; background: #fff; color: #1c1c1e; border-radius: 28px 28px 0 0; padding: 18px 20px calc(var(--safe-bottom) + 24px); display: flex; flex-direction: column; gap: 10px; transition: transform .3s cubic-bezier(.22,1,.36,1), background .25s ease, color .25s ease; z-index: 31; overflow-y: auto; scroll-padding-top: 64px; }
+    .drawer { position: fixed; left: 50%; bottom: -80px; transform: translate(-50%,105%); width: 100%; max-width: 440px; max-height: calc(86dvh + 80px); background: #fff; color: #1c1c1e; border-radius: 28px 28px 0 0; padding: 18px 20px calc(var(--safe-bottom) + 104px); display: flex; flex-direction: column; gap: 10px; transition: transform .3s cubic-bezier(.22,1,.36,1), background .25s ease, color .25s ease; z-index: 31; overflow-y: auto; scroll-padding-top: 64px; }
+    .drawer > * { flex-shrink: 0; }
     .drawer.open { transform: translate(-50%,0); }
     .drawer.eq-drawer { background: #242426; color: #fff; }
     .drawer-header {
       display: flex; align-items: center; justify-content: space-between;
       position: sticky; top: -18px; background: #ffffff; color: #1c1c1e; z-index: 12;
       margin: -18px -20px 4px; padding: 18px 20px 12px; border-radius: 28px 28px 0 0;
-      border-bottom: 1px solid rgba(0,0,0,.1); backdrop-filter: none; -webkit-backdrop-filter: none;
+      border-bottom-color: transparent !important; box-shadow: none !important;
     }
-    .drawer.eq-drawer .drawer-header { background: #242426; color: #fff; border-bottom-color: rgba(255,255,255,.08); }
+    .drawer.eq-drawer .drawer-header { background: #242426; color: #fff; }
     .drawer-header h2 { margin: 0; font-size: 20px; }
 
-    .player-shell.glass-ui ~ .drawer { background: rgba(24,26,34,.72); color: #f5f6fa; backdrop-filter: blur(30px) saturate(1.8); -webkit-backdrop-filter: blur(30px) saturate(1.8); border: 1px solid rgba(255,255,255,.24); }
-    .player-shell.glass-ui ~ .drawer .drawer-header { background: rgba(20,22,32,.96); color: #f5f6fa; border-bottom-color: rgba(255,255,255,.14); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
-    .player-shell.glass-ui ~ .drawer .track-item, .player-shell.glass-ui ~ .drawer .setting-row, .player-shell.glass-ui ~ .drawer details, .player-shell.glass-ui ~ .drawer .fx-panel, .player-shell.glass-ui ~ .drawer .lib-search-box { background: rgba(255,255,255,.1); color: #f5f6fa; }
-    .player-shell.glass-ui ~ .drawer .track-item-title, .player-shell.glass-ui ~ .drawer summary, .player-shell.glass-ui ~ .drawer .lib-search-input { color: #f5f6fa; }
-    .player-shell.glass-ui ~ .drawer .track-item-artist, .player-shell.glass-ui ~ .drawer .setting-val, .player-shell.glass-ui ~ .drawer details p, .player-shell.glass-ui ~ .drawer .effect-sub, .player-shell.glass-ui ~ .drawer .track-more-btn { color: rgba(255,255,255,.72); }
+    :root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E")}
+    .player-shell.glass-ui .icon-btn, .player-shell.glass-ui .offline-pill-btn, .player-shell.glass-ui .ctrl-btn, .player-shell.glass-ui .deck-key, .player-shell.glass-ui .more-btn {
+      background: var(--grain), linear-gradient(145deg, rgba(255,255,255,.26), rgba(255,255,255,.08));
+      border: 1px solid rgba(255,255,255,.42);
+      backdrop-filter: blur(28px) saturate(1.9) brightness(1.08); -webkit-backdrop-filter: blur(28px) saturate(1.9) brightness(1.08);
+      box-shadow: 0 8px 24px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.1);
+    }
+    .player-shell.glass-ui ~ .drawer {
+      color: #fff;
+      background: var(--grain), linear-gradient(155deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.07) 45%, rgba(255,255,255,.15) 100%), linear-gradient(rgba(18,20,32,.34), rgba(18,20,32,.34));
+      backdrop-filter: blur(44px) saturate(1.8) brightness(1.08); -webkit-backdrop-filter: blur(44px) saturate(1.8) brightness(1.08);
+      border: 1px solid rgba(255,255,255,.4);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 50px rgba(255,255,255,.06), 0 -20px 60px rgba(0,0,0,.35);
+    }
+    .player-shell.glass-ui ~ .drawer .drawer-header { background: rgba(20,22,32,.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: #fff; }
+    .player-shell.glass-ui ~ .drawer .setting-row { background: rgba(255,255,255,.09); border-radius: 14px; border-bottom: 0; margin-bottom: 6px; }
+    .player-shell.glass-ui ~ .drawer .settings-section-title { color: rgba(255,255,255,.62); }
+    .player-shell.glass-ui ~ .drawer .track-item, .player-shell.glass-ui ~ .drawer .fx-panel, .player-shell.glass-ui ~ .drawer .lib-search-box { background: rgba(255,255,255,.1); color: #f5f6fa; }
+    .player-shell.glass-ui ~ .drawer .mode-segment { background: rgba(255,255,255,.14); }
+    .player-shell.glass-ui ~ .drawer .mode-opt { color: #fff; }
+    .player-shell.glass-ui ~ .drawer .mode-opt.active { background: #ff2d55; }
+    .player-shell.glass-ui ~ .drawer .room-pill { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.24); }
+    .player-shell.glass-ui ~ .drawer .room-pill.active { background: #0a84ff; border-color: #0a84ff; }
+    .player-shell.glass-ui ~ .drawer .lib-search-input { color: #f5f6fa; }
+    .player-shell.glass-ui ~ .drawer .lib-search-input::placeholder { color: rgba(255,255,255,.55); }
+    .player-shell.glass-ui ~ .drawer .del-btn, .player-shell.glass-ui ~ .drawer .track-more-btn { color: rgba(255,255,255,.75); }
+    .player-shell.glass-ui ~ .drawer .track-item-title, .player-shell.glass-ui ~ .drawer summary { color: #f5f6fa; }
+    .player-shell.glass-ui ~ .drawer .track-item-artist, .player-shell.glass-ui ~ .drawer details p, .player-shell.glass-ui ~ .drawer .effect-sub { color: rgba(255,255,255,.72); }
+    .vp-modal { background: var(--grain), linear-gradient(155deg, rgba(255,255,255,.22), rgba(255,255,255,.06)), rgba(22,24,36,.5); backdrop-filter: blur(40px) saturate(1.8); -webkit-backdrop-filter: blur(40px) saturate(1.8); border: 1px solid rgba(255,255,255,.34); box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
 
     .eq-preset-select-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #18181a; padding: 8px 12px; border-radius: 14px; }
     .eq-select { flex: 1; max-width: 220px; background: #2c2c2e; color: #fff; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 7px 10px; font-size: 14px; font-weight: 600; outline: none; }
@@ -195,10 +232,11 @@
     .track-more-btn { width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: #6e6e73; font-size: 18px; cursor: pointer; flex-shrink: 0; }
     .track-more-btn.liked { color: #ff2d55; }
 
-    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,.06); font-size: 15px; font-weight: 500; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid rgba(0,0,0,.06); font-size: 15px; font-weight: 500; }
     .setting-row.col { flex-direction: column; align-items: stretch; gap: 8px; }
     .setting-row-head { display: flex; align-items: center; justify-content: space-between; }
-    .setting-val { font-size: 13px; color: #6e6e73; font-variant-numeric: tabular-nums; }
+    .setting-val { font-size: 13px; color: #1c1c1e !important; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .player-shell.glass-ui ~ .drawer .setting-val { color: rgba(255, 255, 255, 0.96) !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) !important; }
     .effect-sub { font-size: 12px; color: #6e6e73; margin: 0; }
     .settings-section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #8e8e93; margin: 12px 0 4px; }
     .fx-panel { display: none; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; background: #f5f5f7; }
@@ -217,12 +255,15 @@
     .switch input:checked + .slider::before { transform: translateX(20px); }
     .color-dots { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 216px; justify-content: flex-end; }
     .dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
-    .dot.active { outline: 2px solid #1c1c1e; }
-    .crackle-controls { display: inline-flex; align-items: center; gap: 8px; }
+    .dot.active { outline: 2px solid #1c1c1e !important; outline-offset: 2px; }
+    .player-shell.glass-ui ~ .drawer .dot.active { outline-color: rgba(255, 255, 255, 0.92) !important; }
+    .crackle-controls { display: inline-flex; align-items: center; gap: 8px; opacity: 0.78; }
+    .crackle-controls.active { opacity: 1; }
     .crackle-slider { width: 76px; height: 4px; -webkit-appearance: none; appearance: none; background: rgba(120,120,128,.32); border-radius: 99px; opacity: .45; pointer-events: none; }
     .crackle-controls.active .crackle-slider { opacity: 1; pointer-events: auto; }
     .crackle-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%; background: #ff2d55; }
-    .crackle-val { min-width: 34px; text-align: right; font-size: 12px; color: #6e6e73; }
+    .crackle-val { min-width: 34px; text-align: right; font-size: 12px; color: #1c1c1e !important; font-weight: 700; }
+    .player-shell.glass-ui ~ .drawer .crackle-val { color: rgba(255, 255, 255, 0.96) !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) !important; }
     .save-pos-btn { border: 0; border-radius: 10px; background: #ff2d55; color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; cursor: pointer; text-decoration: none; }
     .mode-segment { display: grid; grid-template-columns: 1fr 1fr; background: #f2f2f7; padding: 3px; border-radius: 12px; gap: 4px; }
     .mode-opt { border: 0; background: transparent; color: #3a3a3c; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 9px; cursor: pointer; }
@@ -252,7 +293,7 @@
     .vp-installed-pill { display: none; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 99px; background: rgba(22,163,74,.16); border: 1px solid rgba(22,163,74,.55); color: #14532d; font-size: 12.5px; font-weight: 700; transform: scale(.92); opacity: 0; transition: transform .28s cubic-bezier(.34,1.56,.64,1), opacity .22s ease; }
     .player-shell.glass-ui ~ .drawer .vp-installed-pill { background: rgba(48,209,88,.22); border-color: rgba(48,209,88,.65); color: #e8fff0; }
     .vp-installed-pill.show { display: inline-flex; transform: scale(1); opacity: 1; }
-    .vp-check-circle { width: 20px; height: 20px; border-radius: 50%; background: #30d158; color: #0b1f12; display: grid; place-items: center; flex-shrink: 0; }
+    .vp-check-circle { width: 20px; height: 20px; border-radius: 50%; background: transparent !important; color: #30d158 !important; display: grid; place-items: center; flex-shrink: 0; }
     .vp-check-path { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .35s ease .08s; }
     .vp-installed-pill.show .vp-check-path { stroke-dashoffset: 0; }
     .vp-history-list { display: flex; flex-direction: column; gap: 10px; }
@@ -261,7 +302,7 @@
 
     .vp-modal-backdrop { position: fixed; inset: 0; z-index: 65; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(0,0,0,.62); backdrop-filter: blur(10px); }
     .vp-modal-backdrop.open { display: flex; }
-    .vp-modal { width: 100%; max-width: 410px; max-height: 88dvh; overflow-y: auto; border-radius: 22px; padding: 18px; background: #22252d; color: #fff; border: 1px solid rgba(255,255,255,.16); display: flex; flex-direction: column; gap: 10px; }
+    .vp-modal { width: 100%; max-width: 410px; max-height: 88dvh; overflow-y: auto; border-radius: 22px; padding: 18px; color: #fff; display: flex; flex-direction: column; gap: 10px; }
     .vp-input, .vp-textarea { width: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,.16); background: rgba(0,0,0,.28); color: #fff; padding: 9px 12px; font-size: 13.5px; outline: none; }
     .vp-cover-box { display: flex; align-items: center; gap: 12px; }
     .vp-cover-prev { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #141519; }
@@ -275,52 +316,6 @@
     .vp-toast { position: fixed; left: 50%; bottom: calc(var(--safe-bottom) + 22px); transform: translateX(-50%) translateY(16px); background: #1c1c1e; color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 13px; opacity: 0; pointer-events: none; transition: .2s; z-index: 95; }
     .vp-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    @media (orientation: landscape) {
-      .app { max-width: min(1020px,94vw); padding: calc(var(--safe-top) + 10px) 28px calc(var(--safe-bottom) + 18px); }
-      .top-bar { flex-wrap: nowrap; }
-      .offline-pill-btn { max-width: 132px; overflow: hidden; text-overflow: ellipsis; }
-      .main-layout { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr); align-items: center; gap: 32px; }
-      .stage { max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 76px); overflow: hidden; }
-      .turntable { width: min(36vw,50vh,340px); height: min(36vw,50vh,340px); }
-      .cassette-deck, .cassette-keys { width: min(36vw,42vh,360px); }
-    }
-
-    :root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E")}
-    .drawer > * { flex-shrink: 0; }
-    .drawer { bottom: -80px; max-height: calc(86dvh + 80px); padding-bottom: calc(var(--safe-bottom) + 104px); }
-    .drawer-backdrop { background: rgba(0,0,0,.28); }
-    .setting-row { padding: 10px 14px; }
-    .player-shell.glass-ui .icon-btn, .player-shell.glass-ui .offline-pill-btn, .player-shell.glass-ui .ctrl-btn, .player-shell.glass-ui .deck-key, .player-shell.glass-ui .more-btn {
-      background: var(--grain), linear-gradient(145deg, rgba(255,255,255,.26), rgba(255,255,255,.08));
-      border: 1px solid rgba(255,255,255,.42);
-      backdrop-filter: blur(28px) saturate(1.9) brightness(1.08); -webkit-backdrop-filter: blur(28px) saturate(1.9) brightness(1.08);
-      box-shadow: 0 8px 24px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.1);
-    }
-    .player-shell.glass-ui ~ .drawer {
-      color: #fff;
-      background: var(--grain), linear-gradient(155deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.07) 45%, rgba(255,255,255,.15) 100%), linear-gradient(rgba(18,20,32,.34), rgba(18,20,32,.34));
-      backdrop-filter: blur(44px) saturate(1.8) brightness(1.08); -webkit-backdrop-filter: blur(44px) saturate(1.8) brightness(1.08);
-      border: 1px solid rgba(255,255,255,.4);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 50px rgba(255,255,255,.06), 0 -20px 60px rgba(0,0,0,.35);
-    }
-    .player-shell.glass-ui ~ .drawer .drawer-header { background: rgba(20,22,32,.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: #fff; border-bottom-color: rgba(255,255,255,.2); }
-    .player-shell.glass-ui ~ .drawer .setting-row { background: rgba(255,255,255,.09); border-radius: 14px; border-bottom: 0; margin-bottom: 6px; }
-    .player-shell.glass-ui ~ .drawer .settings-section-title { color: rgba(255,255,255,.62); }
-    .player-shell.glass-ui ~ .drawer .track-item { background: rgba(255,255,255,.1); }
-    .player-shell.glass-ui ~ .drawer .mode-segment { background: rgba(255,255,255,.14); }
-    .player-shell.glass-ui ~ .drawer .mode-opt { color: #fff; }
-    .player-shell.glass-ui ~ .drawer .mode-opt.active { background: #ff2d55; }
-    .player-shell.glass-ui ~ .drawer .room-pill { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.24); }
-    .player-shell.glass-ui ~ .drawer .room-pill.active { background: #0a84ff; border-color: #0a84ff; }
-    .player-shell.glass-ui ~ .drawer .lib-search-input::placeholder { color: rgba(255,255,255,.55); }
-    .player-shell.glass-ui ~ .drawer .del-btn { color: rgba(255,255,255,.75); }
-    .vp-modal { background: var(--grain), linear-gradient(155deg, rgba(255,255,255,.22), rgba(255,255,255,.06)), rgba(22,24,36,.5); backdrop-filter: blur(40px) saturate(1.8); -webkit-backdrop-filter: blur(40px) saturate(1.8); border: 1px solid rgba(255,255,255,.34); box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
-
-    .vinyl-disc-shell { transition: transform .65s cubic-bezier(.22,1,.36,1), opacity .45s ease; }
-
-    .deck-key, .ctrl-btn { flex-shrink: 0; aspect-ratio: 1 / 1; }
-    .cassette-deck { aspect-ratio: 640 / 410; background: none; padding: 0; display: block; overflow: visible; box-shadow: none; border-radius: 0; will-change: transform;
-      transition: transform .46s cubic-bezier(.4,0,.2,1), opacity .46s ease, filter .46s ease; }
     .cassette-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 22px 26px rgba(0,0,0,.45)); }
     .cassette-svg .hand { font-family: "Bradley Hand", "Segoe Print", "Marker Felt", "Noteworthy", "Comic Sans MS", cursive; font-weight: 700; letter-spacing: .6px; transition: opacity .35s ease; }
     .hub-rot { transform-box: fill-box; transform-origin: center; animation: spin 2.8s linear infinite; animation-play-state: paused; }
@@ -349,20 +344,18 @@
       52% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(calc(var(--cassette-scale)*.93)) perspective(1000px) rotateY(-90deg); opacity: .75; }
       100% { transform: translate3d(var(--cassette-x),var(--cassette-y),0) scale(var(--cassette-scale)) perspective(1000px) rotateY(0deg); opacity: 1; }
     }
-    @media (orientation: landscape) {
-      .cassette-deck { width: min(clamp(290px, 40vw, 380px), calc((100dvh - 200px) * 1.56)); }
-      .cassette-keys { width: clamp(290px, 40vw, 380px); }
-      .cassette-stage { gap: 10px; }
-    }
 
-    .drawer-header, .player-shell.glass-ui ~ .drawer .drawer-header { border-bottom-color: transparent !important; box-shadow: none !important; }
-    .vp-check-circle { background: transparent !important; color: #30d158 !important; }
-    .crackle-controls { opacity: 0.78; }
-    .crackle-controls.active { opacity: 1; }
-    .crackle-val, .setting-val { color: #1c1c1e !important; font-weight: 700; text-shadow: none !important; }
-    .player-shell.glass-ui ~ .drawer .crackle-val, .player-shell.glass-ui ~ .drawer .setting-val { color: rgba(255, 255, 255, 0.96) !important; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) !important; }
-    .dot.active { outline: 2px solid #1c1c1e !important; outline-offset: 2px; }
-    .player-shell.glass-ui ~ .drawer .dot.active { outline-color: rgba(255, 255, 255, 0.92) !important; }
+    @media (orientation: landscape) {
+      .app { max-width: min(1020px,94vw); padding: calc(var(--safe-top) + 10px) 28px calc(var(--safe-bottom) + 18px); }
+      .top-bar { flex-wrap: nowrap; }
+      .offline-pill-btn { max-width: 132px; overflow: hidden; text-overflow: ellipsis; }
+      .main-layout { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr); align-items: center; gap: 32px; }
+      .stage { max-height: none; overflow: visible; padding: 14px 18px; }
+      .turntable { width: min(30vw, 42vh, 290px); height: min(30vw, 42vh, 290px); }
+      .cassette-deck { width: min(clamp(260px, 34vw, 330px), calc((100dvh - 230px) * 1.56)); }
+      .cassette-keys { width: min(clamp(260px, 34vw, 330px), calc((100dvh - 230px) * 1.56)); }
+      .cassette-stage { gap: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -385,7 +378,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
           </button>
           <button type="button" class="icon-btn" id="openSettingsTop" aria-label="Настройки">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
           </button>
         </div>
       </header>
@@ -686,7 +679,7 @@
         <div class="vp-social-grid">
           <button type="button" class="vp-social-btn" id="vpTgBtn">Telegram @egor23u</button>
           <button type="button" class="vp-social-btn" id="vpThBtn">Threads @egor1999u</button>
-          <button type="button" class="vp-social-btn full" id="vpWnReopenBtn">Что нового (v1.2.6)</button>
+          <button type="button" class="vp-social-btn full" id="vpWnReopenBtn">Что нового (v1.3.0-beta.2)</button>
         </div>
       </div>
     </div>
@@ -750,13 +743,13 @@
 
   <div class="vp-modal-backdrop" id="vpWhatsNewModal">
     <div class="vp-modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);">v1.2.6</span><button type="button" class="del-btn" style="color:#fff;" id="vpWnCloseX">✕</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);">v1.3.0-beta.2</span><button type="button" class="del-btn" style="color:#fff;" id="vpWnCloseX">✕</button></div>
       <h3 style="margin:0;">Что нового</h3>
       <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.5;color:rgba(255,255,255,.88);">
-        <li>10-полосный EQ с 24 пресетами, предусилитель и аудиоэффекты</li>
-        <li>ID3-парсер метаданных/обложек + SVG-заглушка</li>
-        <li>Библиотека с подразделами, удержанием для выделения и редактором трека</li>
-        <li>Жидкое стекло, свайпы от краёв, треск винила и 3D-переворот кассеты</li>
+        <li>Убрано дёргание винила и кассеты при пульсации и масштабировании</li>
+        <li>Снята обрезка деки и кассеты при максимальном масштабе в портрете и landscape</li>
+        <li>Стабилизирован 3D-переворот кассеты (SIDE A/B) и подключение Web Audio EQ</li>
+        <li>Сохранены Liquid Glass, офлайн-кэш IndexedDB и 10-полосный EQ</li>
       </ul>
       <button type="button" class="save-pos-btn" id="vpWnCloseBtn" style="padding:11px;font-size:14px;">Закрыть</button>
     </div>
@@ -767,7 +760,7 @@
 
   <script>
     const VP_VER = '1.3.0-beta.2';
-    const SEEN_KEY = 'vp_whats_new_seen_v126';
+    const SEEN_KEY = 'vp_whats_new_seen_v130b2';
     const AUTO_KEY = 'vp_auto_updates_enabled';
     const RELOAD_GUARD_KEY = 'vp_sw_reloaded_url';
     const DB_NAME = 'VinylPodOfflineDB';
@@ -910,10 +903,10 @@
       const useEnv = currentEnvelope && !usingDemoSynth;
       playerShell.classList.toggle('vp-beat-fallback', active && !useEnv);
       if (active) target = useEnv ? (currentEnvelope[Math.floor(audioEl.currentTime * ENVELOPE_FPS)] || 0.35) : (0.45 + 0.35 * Math.sin(ts * 0.0042));
-      smoothEnergy += (target - smoothEnergy) * 0.24;
+      smoothEnergy += (target - smoothEnergy) * 0.12;
       const s = document.documentElement.style;
-      s.setProperty('--pulse', (1 + smoothEnergy * 0.28).toFixed(3));
-      s.setProperty('--glow', (0.52 + smoothEnergy * 0.44).toFixed(3));
+      s.setProperty('--pulse', (1 + smoothEnergy * 0.14).toFixed(3));
+      s.setProperty('--glow', (0.52 + smoothEnergy * 0.38).toFixed(3));
       requestAnimationFrame(animateBeat);
     };
     requestAnimationFrame(animateBeat);
@@ -943,7 +936,7 @@
     const distCurveOn = distCurve(45);
     const makeIR = (key) => { const cfg = ROOM_CONFIG[key] || ROOM_CONFIG.mediumChamber, r = audioCtx.sampleRate, len = Math.floor(r * cfg.dur), b = audioCtx.createBuffer(2, len, r); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, cfg.dec); } return b; };
     const initGraph = () => {
-      if (srcNode || !audioEl.src) return; ensureCtx();
+      if (srcNode || !audioEl.src || audioEl.readyState < 1) return; ensureCtx();
       try {
         srcNode = audioCtx.createMediaElementSource(audioEl); preNode = audioCtx.createGain();
         eqFilters = EQ_FREQS.map((f, i) => { const b = audioCtx.createBiquadFilter(); b.type = i === 0 ? 'lowshelf' : (i === 9 ? 'highshelf' : 'peaking'); b.frequency.value = f; b.Q.value = 1.2; return b; });
@@ -1105,7 +1098,7 @@
     const togglePlay = () => {
       if (isPlaying) { audioEl.pause(); stopDemoSynth(); setPlayUI(false); return; }
       if (tracks.length && audioEl.src) {
-        ensureCtx();
+        ensureCtx(); applyGraph();
         audioEl.play().then(() => setPlayUI(true)).catch(() => { setPlayUI(false); showToast('Не удалось воспроизвести'); });
       } else if (tracks.length) {
         playTrackAt(currentIdx >= 0 ? currentIdx : 0, 'next');
@@ -1128,7 +1121,7 @@
       stopDemoSynth();
       currentIdx = (idx + tracks.length) % tracks.length; const t = tracks[currentIdx];
       vinylDiscShell.classList.add(dir === 'prev' ? 'slide-prev' : 'slide-next');
-      setTimeout(() => vinylDiscShell.classList.remove('slide-next', 'slide-prev'), 340);
+      setTimeout(() => vinylDiscShell.classList.remove('slide-next', 'slide-prev'), 380);
       $('vpMarquee_title').textContent = t.title; $('vpMarquee_artist').textContent = t.artist;
       cassFx(dir, () => { setCassetteLabel(t); flipCassetteSide(); });
       $('vinylLabel').style.backgroundImage = t.cover ? `url("${t.cover}")` : '';
@@ -1140,11 +1133,13 @@
         if (tracks[currentIdx]?.id !== t.id) return;
         if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
         currentBlobUrl = URL.createObjectURL(b); audioEl.src = currentBlobUrl;
-        applyGraph();
-        if (resumeTime > 0) audioEl.addEventListener('loadedmetadata', () => { audioEl.currentTime = Math.min(resumeTime, audioEl.duration || resumeTime); }, { once: true });
+        audioEl.addEventListener('loadedmetadata', () => {
+          if (resumeTime > 0) audioEl.currentTime = Math.min(resumeTime, audioEl.duration || resumeTime);
+          applyGraph();
+        }, { once: true });
         if (autoPlay) {
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-          audioEl.play().then(() => setPlayUI(true)).catch(() => setPlayUI(false));
+          ensureCtx();
+          audioEl.play().then(() => { applyGraph(); setPlayUI(true); }).catch(() => setPlayUI(false));
         }
         buildEnergyEnvelope(b);
       };
@@ -1204,7 +1199,7 @@
         row.innerHTML = `${selectMode ? `<input type="checkbox" class="track-chk" ${selectedIds.has(t.id) ? 'checked' : ''}>` : ''}<img class="track-cover" src="${esc(t.cover || makeDefaultCover(t.title, t.artist))}" alt=""><div class="track-item-info"><div class="track-item-title">${esc(t.title)}</div><div class="track-item-artist">${esc(t.artist)} • ${esc(t.genre || 'Audio')}</div></div><button type="button" class="track-more-btn${t.liked ? ' liked' : ''}" data-like aria-label="Избранное">${t.liked ? '♥' : '♡'}</button><button type="button" class="track-more-btn" data-edit aria-label="Редактировать">•••</button>`;
         let pt = null;
         row.addEventListener('pointerdown', () => { pt = setTimeout(() => { noClickUntil = Date.now() + 600; selectMode = true; selectedIds.add(t.id); renderLibrary(); }, 480); });
-        row.addEventListener('pointerup', () => clearTimeout(pt)); row.addEventListener('pointercancel', () => clearTimeout(pt)); row.addEventListener('pointermove', () => {}, { passive: true });
+        row.addEventListener('pointerup', () => clearTimeout(pt)); row.addEventListener('pointercancel', () => clearTimeout(pt));
         row.onclick = (e) => {
           if (Date.now() < noClickUntil) return;
           if (e.target.closest('[data-like]')) { t.liked = !t.liked; putMeta(t); renderLibrary(); return; }
@@ -1272,7 +1267,7 @@
     $('openOfflineInfoBtn').onclick = () => $('offlineInfoModal').classList.add('open'); $('closeOfflineInfoBtn').onclick = () => $('offlineInfoModal').classList.remove('open');
 
     const wnModal = $('vpWhatsNewModal');
-    const closeWn = () => { localStorage.setItem(SEEN_KEY, '1.2.6'); wnModal.classList.remove('open'); };
+    const closeWn = () => { localStorage.setItem(SEEN_KEY, VP_VER); wnModal.classList.remove('open'); };
     $('vpWnCloseBtn').onclick = $('vpWnCloseX').onclick = closeWn; $('vpWnReopenBtn').onclick = () => wnModal.classList.add('open');
 
     const paintMode = () => { setTimeout(() => refitCassette(), 0); playerShell.classList.toggle('mode-cassette', playerMode === 'cassette'); document.querySelectorAll('.mode-opt[data-mode]').forEach((x) => x.classList.toggle('active', x.dataset.mode === playerMode)); };
@@ -1360,7 +1355,7 @@
         if (ctrlUrl && sessionStorage.getItem(RELOAD_GUARD_KEY) === ctrlUrl) return;
         if (ctrlUrl) sessionStorage.setItem(RELOAD_GUARD_KEY, ctrlUrl);
         vpWaitingWorker = null; renderUpdateSection(false);
-        if (localStorage.getItem(SEEN_KEY) !== '1.2.6') wnModal.classList.add('open');
+        if (localStorage.getItem(SEEN_KEY) !== VP_VER) wnModal.classList.add('open');
       });
       window.addEventListener('load', () => {
         navigator.serviceWorker.register(`./sw.js?v=${VP_VER}`).then((reg) => {
@@ -1400,10 +1395,22 @@
     const cassFx = async (dir, swap) => {
       const d = cassetteDeck; if (!cassAnim || playerMode !== 'cassette' || fxBusy) { swap(); return; } fxBusy = true;
       try {
-        if (cassFlipSide) { d.classList.remove('fx-side-flip'); void d.offsetWidth; d.classList.add('fx-side-flip'); await wait(340); swap(); await wait(380); d.classList.remove('fx-side-flip'); return; }
-        d.dataset.fx = cassStyle; d.dataset.dir = dir;
-        if (cassStyle === 'rewind') { d.classList.add('fx-wind'); $('windTag').textContent = dir === 'prev' ? '◀◀' : '▶▶'; $('cassTitle').style.opacity = 0; $('cassArtist').style.opacity = 0; spoolLock = true; await tweenSpool(spoolP, dir === 'prev' ? 0 : 1, 900); swap(); drawSpool(0); await wait(250); spoolLock = false; d.classList.remove('fx-wind'); }
-        else { d.classList.add('fx-out'); await wait(460); swap(); d.style.transition = 'none'; d.classList.remove('fx-out'); d.classList.add('fx-in'); void d.offsetWidth; d.style.transition = ''; d.classList.remove('fx-in'); await wait(480); }
+        if (cassFlipSide) {
+          d.classList.remove('fx-side-flip'); void d.offsetWidth; d.classList.add('fx-side-flip');
+          await wait(340); swap(); await wait(380); d.classList.remove('fx-side-flip');
+        } else {
+          d.dataset.fx = cassStyle; d.dataset.dir = dir;
+          if (cassStyle === 'rewind') {
+            d.classList.add('fx-wind'); $('windTag').textContent = dir === 'prev' ? '◀◀' : '▶▶';
+            $('cassTitle').style.opacity = 0; $('cassArtist').style.opacity = 0; spoolLock = true;
+            await tweenSpool(spoolP, dir === 'prev' ? 0 : 1, 900); swap(); drawSpool(0); await wait(250);
+            spoolLock = false; d.classList.remove('fx-wind');
+          } else {
+            d.classList.add('fx-out'); await wait(460); swap(); d.style.transition = 'none';
+            d.classList.remove('fx-out'); d.classList.add('fx-in'); void d.offsetWidth; d.style.transition = '';
+            d.classList.remove('fx-in'); await wait(480);
+          }
+        }
       } finally { spoolLock = false; fxBusy = false; d.classList.remove('fx-wind', 'fx-out', 'fx-in', 'fx-side-flip'); }
     };
     $('cassAnimToggle').checked = cassAnim; $('cassFlipSideToggle').checked = cassFlipSide;
@@ -1430,7 +1437,7 @@
       } catch {}
       renderUpdateSection(false);
       if (isAutoUpdateEnabled()) checkSoftwareUpdate(false);
-      if (localStorage.getItem(SEEN_KEY) !== '1.2.6') setTimeout(() => wnModal.classList.add('open'), 350);
+      if (localStorage.getItem(SEEN_KEY) !== VP_VER) setTimeout(() => wnModal.classList.add('open'), 350);
     })();
   </script>
 </body>
