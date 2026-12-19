@@ -13,13 +13,13 @@
   "categories": ["music", "entertainment"],
   "icons": [
     {
-      "src": "./apple-touch-icon.png?v=1.3.4",
+      "src": "./apple-touch-icon.png?v=1.3.6",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./imresizer-resize-E11DC95C-D7A5-4A54-A9D0-C602B4D30D1F.jpg?v=1.3.4",
+      "src": "./imresizer-resize-E11DC95C-D7A5-4A54-A9D0-C602B4D30D1F.jpg?v=1.3.6",
       "sizes": "any",
       "type": "image/jpeg",
       "purpose": "any"
